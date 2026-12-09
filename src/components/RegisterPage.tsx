@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 
@@ -86,6 +87,8 @@ function buildWhatsAppMessage(values: FormValues): string {
 export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const updateField = <K extends keyof FormValues>(
@@ -150,14 +153,40 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     return nextErrors;
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError(null);
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
     setErrors({});
+    setIsSubmitting(true);
+
+    const capacitySummary =
+      values.role === 'KELOMPOK_TANI'
+        ? `${values.landAreaHa.trim()} ha / ${values.harvestPerSeasonKg.trim()} kg per musim`
+        : `${values.layingHensCount.trim()} ekor / ${values.monthlyCornNeedKg.trim()} kg per bulan`;
+
+    const { error } = await supabase.from('mitra').insert({
+      jenis: values.role === 'KELOMPOK_TANI' ? 'kelompok_tani' : 'peternak',
+      nama: values.name.trim(),
+      hp: values.phone.trim(),
+      kabupaten: values.regency.trim(),
+      kecamatan: values.district.trim(),
+      status_verifikasi: 'menunggu',
+      kapasitas: capacitySummary,
+      catatan: values.notes.trim() || null,
+    });
+
+    setIsSubmitting(false);
+
+    if (error) {
+      setSubmitError('Pendaftaran gagal disimpan. Periksa koneksi lalu coba lagi.');
+      return;
+    }
+
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -498,9 +527,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                       />
                     </div>
 
+                    {submitError && <p className="field-error">{submitError}</p>}
+
                     <div>
-                      <button type="submit" className="btn-primary">
-                        Kirim Pendaftaran
+                      <button
+                        type="submit"
+                        className="btn-primary"
+                        disabled={isSubmitting}
+                      >
+                        {isSubmitting ? 'Menyimpan...' : 'Kirim Pendaftaran'}
                       </button>
                     </div>
                   </div>
