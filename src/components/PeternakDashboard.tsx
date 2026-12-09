@@ -98,6 +98,52 @@ const PETERNAK_NAV: DashboardNavItem[] = [
 
 const TIMELINE_STEPS = ['DIBUAT', 'DITAHAN', 'DIKIRIM', 'DITERIMA', 'DILEPAS'];
 
+function getDayTwoReminder(order: PesananRow): string | null {
+  if (
+    order.status !== 'DIKIRIM' ||
+    order.serah_terima !== null ||
+    order.pengiriman.length === 0
+  ) {
+    return null;
+  }
+  const latestShipment = order.pengiriman.reduce((latest, shipment) =>
+    shipment.tanggal_kirim > latest ? shipment.tanggal_kirim : latest,
+    order.pengiriman[0].tanggal_kirim
+  );
+  const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(latestShipment);
+  if (!dateParts) return null;
+
+  const year = Number(dateParts[1]);
+  const month = Number(dateParts[2]);
+  const day = Number(dateParts[3]);
+  const shipmentDay = Date.UTC(year, month - 1, day);
+  const parsedShipment = new Date(shipmentDay);
+  if (
+    parsedShipment.getUTCFullYear() !== year ||
+    parsedShipment.getUTCMonth() !== month - 1 ||
+    parsedShipment.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  const today = new Date();
+  const todayDay = Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate()
+  );
+  const daysSince = Math.floor((todayDay - shipmentDay) / (24 * 60 * 60 * 1000));
+  if (daysSince < 2) return null;
+  const remaining = 3 - daysSince;
+  if (remaining > 0) {
+    return `Menunggu konfirmasi. Tenggat ${remaining} hari lagi.`;
+  }
+  if (remaining === 0) {
+    return 'Menunggu konfirmasi. Tenggat rilis otomatis hari ini.';
+  }
+  return 'Tenggat rilis otomatis sudah terlewati. Menunggu pemrosesan otomatis.';
+}
+
 export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   currentPath,
   onNavigate,
@@ -589,6 +635,18 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                               <span className="dash-status-badge highlight">
                                 {order.status}
                               </span>
+                              {getDayTwoReminder(order) && (
+                                <div
+                                  className="field-hint"
+                                  style={{
+                                    color: 'var(--danger)',
+                                    fontWeight: 600,
+                                    marginTop: '4px',
+                                  }}
+                                >
+                                  {getDayTwoReminder(order)}
+                                </div>
+                              )}
                             </td>
                             <td>
                               <button
@@ -1076,6 +1134,15 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                         </span>
                       )}
                     </div>
+
+                    {getDayTwoReminder(detailOrder) && (
+                      <div className="rule-banner" style={{ marginBottom: '16px' }}>
+                        <AlertTriangle size={18} color="#FFA000" aria-hidden="true" style={{ flexShrink: 0 }} />
+                        <p>
+                          {getDayTwoReminder(detailOrder)}. Dana akan dirilis otomatis 3 hari setelah pengiriman jika belum ada konfirmasi terima.
+                        </p>
+                      </div>
+                    )}
 
                     <div className="dash-price-triple">
                       <span>
