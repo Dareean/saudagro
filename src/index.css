@@ -814,3 +814,220 @@ button {
 .back-link:hover {
   text-decoration: underline;
 }
+
+/* Dashboard Shared Styles (Brand Kit v1) */
+.dash-role-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  background-color: rgba(0, 75, 43, 0.08);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.dash-user-name {
+  display: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+
+@media (min-width: 640px) {
+  .dash-user-name {
+    display: inline;
+  }
+}
+
+.dash-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+
+.dash-outline-btn:hover {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.dash-subnav-bar {
+  background-color: var(--surface-white);
+  border-top: 1px solid var(--border-color);
+}
+
+.dash-subnav-inner {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.dash-subnav-link {
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.dash-subnav-link:hover {
+  color: var(--brand-primary);
+  background-color: rgba(0, 75, 43, 0.05);
+}
+
+.dash-subnav-link.active {
+  background-color: var(--brand-primary);
+  color: var(--surface-white);
+  font-weight: 600;
+}
+
+.dash-main {
+  padding: 28px 0 64px;
+  flex: 1;
+}
+
+.dash-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dash-title {
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+}
+
+@media (min-width: 768px) {
+  .dash-title {
+    font-size: 1.75rem;
+  }
+}
+
+.dash-grid-asymmetric {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 840px) {
+  .dash-grid-asymmetric {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+.dash-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+.dash-card-primary {
+  background-color: var(--brand-primary);
+  color: var(--surface-white);
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+
+.dash-card-primary h2,
+.dash-card-primary h3 {
+  color: var(--surface-white);
+}
+
+.dash-kpi-value {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--brand-primary);
+}
+
+.dash-card-primary .dash-kpi-value {
+  color: var(--brand-highlight);
+}
+
+.dash-status-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: rgba(0, 75, 43, 0.08);
+  color: var(--brand-primary);
+}
+
+.dash-status-badge.accent {
+  background-color: rgba(44, 146, 0, 0.12);
+  color: var(--brand-accent);
+}
+
+.dash-status-badge.highlight {
+  background-color: rgba(255, 160, 0, 0.18);
+  color: var(--brand-dark);
+}
+
+.dash-status-badge.danger {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.dash-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.dash-table th,
+.dash-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: top;
+}
+
+.dash-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.dash-empty {
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  background-color: var(--brand-cream);
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+}
+
+.dash-price-triple {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.dash-price-triple span {
+  background-color: var(--brand-cream);
+  padding: 4px 10px;
+  border-radius: 6px;
+}

@@ -9,6 +9,10 @@ import { LandingPage } from './components/LandingPage';
 import { RegisterPage } from './components/RegisterPage';
 import { AuthPage } from './components/AuthPage';
 import { RoleDashboardShell } from './components/RoleDashboardShell';
+import { TaniDashboard } from './components/TaniDashboard';
+import { PeternakDashboard } from './components/PeternakDashboard';
+import { SengketaPage } from './components/SengketaPage';
+import { HargaPage } from './components/HargaPage';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -16,6 +20,9 @@ function normalizePath(path: string): string {
     clean === '/daftar' ||
     clean === '/masuk' ||
     clean === '/verifikasi' ||
+    clean === '/harga' ||
+    clean === '/sengketa' ||
+    clean.startsWith('/sengketa/') ||
     clean === '/tani' ||
     clean.startsWith('/tani/') ||
     clean === '/peternak' ||
@@ -29,7 +36,7 @@ function normalizePath(path: string): string {
 }
 
 interface RoleGuardProps {
-  allowedRole: MitraJenis;
+  allowedRole?: MitraJenis;
   onNavigate: (to: string) => void;
   children: React.ReactNode;
 }
@@ -51,12 +58,12 @@ const RoleGuard: React.FC<RoleGuardProps> = ({
       onNavigate('/daftar');
       return;
     }
-    if (mitra.jenis !== allowedRole) {
+    if (allowedRole && mitra.jenis !== allowedRole) {
       onNavigate(getDashboardPathForRole(mitra.jenis));
     }
   }, [loading, session, mitra, allowedRole, onNavigate]);
 
-  if (loading || !session || !mitra || mitra.jenis !== allowedRole) {
+  if (loading || !session || !mitra || (allowedRole && mitra.jenis !== allowedRole)) {
     return null;
   }
 
@@ -124,10 +131,34 @@ const AppRoutes: React.FC = () => {
     );
   }
 
+  if (pathname === '/harga') {
+    return (
+      <RoleGuard onNavigate={navigate}>
+        <HargaPage currentPath="/harga" onNavigate={navigate} />
+      </RoleGuard>
+    );
+  }
+
+  if (pathname === '/admin/harga') {
+    return (
+      <RoleGuard allowedRole="admin" onNavigate={navigate}>
+        <HargaPage currentPath="/admin/harga" onNavigate={navigate} />
+      </RoleGuard>
+    );
+  }
+
+  if (pathname === '/sengketa' || pathname.startsWith('/sengketa/')) {
+    return (
+      <RoleGuard onNavigate={navigate}>
+        <SengketaPage currentPath={pathname} onNavigate={navigate} />
+      </RoleGuard>
+    );
+  }
+
   if (pathname === '/tani' || pathname.startsWith('/tani/')) {
     return (
       <RoleGuard allowedRole="kelompok_tani" onNavigate={navigate}>
-        <RoleDashboardShell expectedRole="kelompok_tani" onNavigate={navigate} />
+        <TaniDashboard currentPath={pathname} onNavigate={navigate} />
       </RoleGuard>
     );
   }
@@ -135,7 +166,7 @@ const AppRoutes: React.FC = () => {
   if (pathname === '/peternak' || pathname.startsWith('/peternak/')) {
     return (
       <RoleGuard allowedRole="peternak" onNavigate={navigate}>
-        <RoleDashboardShell expectedRole="peternak" onNavigate={navigate} />
+        <PeternakDashboard currentPath={pathname} onNavigate={navigate} />
       </RoleGuard>
     );
   }
