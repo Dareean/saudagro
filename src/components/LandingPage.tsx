@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ShieldCheck, Wheat } from 'lucide-react';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -34,14 +34,122 @@ const STEPS = [
   },
 ];
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
+  const [loaderVisible, setLoaderVisible] = useState(
+    () => !prefersReducedMotion()
+  );
+  const [loaderExiting, setLoaderExiting] = useState(false);
+
+  useEffect(() => {
+    if (!loaderVisible) return;
+
+    const exitTimer = window.setTimeout(() => setLoaderExiting(true), 1000);
+    const hideTimer = window.setTimeout(() => setLoaderVisible(false), 1240);
+
+    return () => {
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [loaderVisible]);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
+    if (motionPreference.matches || !('IntersectionObserver' in window)) return;
+
+    const revealTargets = document.querySelectorAll<HTMLElement>(
+      '[data-scroll-reveal]'
+    );
+    const activeFrames = new Set<number>();
+    const animateCount = (element: HTMLElement) => {
+      const target = Number(element.dataset.countTo);
+      if (!Number.isFinite(target)) return;
+
+      const prefix = element.dataset.countPrefix ?? '';
+      const suffix = element.dataset.countSuffix ?? '';
+      const startedAt = performance.now();
+      let frameId = 0;
+
+      const update = (time: number) => {
+        if (frameId) activeFrames.delete(frameId);
+        const progress = Math.min((time - startedAt) / 600, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        const value = Math.round(target * easedProgress);
+        element.textContent = `${prefix}${value}${suffix}`;
+
+        if (progress < 1 && !motionPreference.matches) {
+          frameId = window.requestAnimationFrame(update);
+          activeFrames.add(frameId);
+        } else if (motionPreference.matches) {
+          element.textContent = `${prefix}${target}${suffix}`;
+        }
+      };
+
+      frameId = window.requestAnimationFrame(update);
+      activeFrames.add(frameId);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          const target = entry.target as HTMLElement;
+          target.classList.add('is-visible');
+          const counter = target.querySelector<HTMLElement>('[data-count-to]');
+          if (counter && !counter.dataset.counted) {
+            counter.dataset.counted = 'true';
+            animateCount(counter);
+          }
+          observer.unobserve(target);
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+    );
+
+    document.documentElement.classList.add('landing-motion-ready');
+    revealTargets.forEach((target) => observer.observe(target));
+
+    return () => {
+      observer.disconnect();
+      activeFrames.forEach((frameId) => window.cancelAnimationFrame(frameId));
+      document.documentElement.classList.remove('landing-motion-ready');
+    };
+  }, []);
+
   return (
     <div className="page-shell">
-      <SiteHeader currentPath="/" onNavigate={onNavigate} />
+      {loaderVisible && (
+        <div
+          className={`landing-loader${loaderExiting ? ' is-exiting' : ''}`}
+          role="status"
+          aria-label="Memuat Saudagro"
+          aria-hidden={loaderExiting}
+        >
+          <div className="landing-loader-panel">
+            <img src="/logo/04-submark-ikon.png" alt="" />
+            <span className="landing-loader-name">Saudagro</span>
+            <span className="landing-loader-route-label">Petani → Peternak</span>
+            <span className="landing-loader-track" aria-hidden="true">
+              <span className="landing-loader-progress" />
+              <ArrowRight className="landing-loader-arrow" size={18} />
+            </span>
+          </div>
+        </div>
+      )}
+      <SiteHeader currentPath="/" onNavigate={onNavigate} showLogin />
 
       <main>
         {/* Hero */}
-        <section className="hero-section">
+        <section className="hero-section" data-scroll-reveal>
           <div className="container hero-grid">
             <div>
               <span className="hero-badge">Uji coba terbatas Tahap 1</span>
@@ -51,7 +159,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <p className="hero-subtitle">
                 Saudagro Palu adalah social enterprise agritech yang menghubungkan petani jagung di Sigi dengan peternak ayam petelur secara adil. Penyerapan hasil panen berjalan dalam kapasitas terkonsolidasi sesuai komitmen pesanan peternak.
               </p>
-              <div className="hero-actions">
+              <div
+                className="hero-actions"
+                data-scroll-reveal
+                style={{ transitionDelay: '100ms' }}
+              >
                 <button
                   type="button"
                   className="btn-primary"
@@ -91,16 +203,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         <section id="cara-kerja" className="section">
           <div className="container">
             <div className="section-header">
-              <p className="section-eyebrow">Cara Kerja</p>
-              <h2 className="section-title">Empat langkah kemitraan</h2>
+              <p className="section-eyebrow" data-scroll-reveal>
+                Cara Kerja
+              </p>
+              <h2 className="section-title" data-scroll-reveal>
+                Empat langkah kemitraan
+              </h2>
               <p className="section-desc">
                 Petani jagung dan peternak menjalankan alur transaksi terstruktur dari pendaftaran hingga serah terima barang.
               </p>
             </div>
 
             <div className="steps-grid">
-              {STEPS.map((step) => (
-                <article key={step.number} className="step-card">
+              {STEPS.map((step, index) => (
+                <article
+                  key={step.number}
+                  className="step-card"
+                  data-scroll-reveal
+                  style={{ transitionDelay: `${index * 90}ms` }}
+                >
                   <span className="step-number">{step.number}</span>
                   <h3 className="step-title">{step.title}</h3>
                   <p className="step-text">{step.description}</p>
@@ -114,31 +235,57 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         <section className="section section-surface">
           <div className="container pricing-layout">
             <div>
-              <p className="section-eyebrow">Harga Transparan</p>
-              <h2 className="section-title">Tiga angka terbuka di setiap pesanan</h2>
+              <p className="section-eyebrow" data-scroll-reveal>
+                Harga Transparan
+              </p>
+              <h2 className="section-title" data-scroll-reveal>
+                Tiga angka terbuka di setiap pesanan
+              </h2>
               <p className="section-desc">
                 Setiap transaksi menampilkan tiga angka terpisah agar petani dan peternak dapat memverifikasi keadilan harga secara langsung.
               </p>
             </div>
 
             <div className="price-breakdown">
-              <div className="price-row">
+              <div
+                className="price-row"
+                data-scroll-reveal
+                style={{ transitionDelay: '0ms' }}
+              >
                 <div>
                   <p className="price-row-label">Harga petani</p>
                   <p className="price-row-note">Nilai yang diterima langsung oleh petani atau kelompok tani</p>
                 </div>
-                <span className="price-row-tag">1</span>
+                <span className="price-row-tag" data-count-to="1" aria-label="1">
+                  1
+                </span>
               </div>
 
-              <div className="price-row">
+              <div
+                className="price-row"
+                data-scroll-reveal
+                style={{ transitionDelay: '90ms' }}
+              >
                 <div>
                   <p className="price-row-label">Margin Saudagro</p>
                   <p className="price-row-note">Biaya operasional dan konsolidasi yang dibatasi terbuka</p>
                 </div>
-                <span className="price-row-tag">Maks. 5%</span>
+                <span
+                  className="price-row-tag"
+                  data-count-to="5"
+                  data-count-prefix="Maks. "
+                  data-count-suffix="%"
+                  aria-label="Maksimal 5 persen"
+                >
+                  Maks. 5%
+                </span>
               </div>
 
-              <div className="price-row highlight">
+              <div
+                className="price-row highlight"
+                data-scroll-reveal
+                style={{ transitionDelay: '180ms' }}
+              >
                 <div>
                   <p className="price-row-label">Harga jual</p>
                   <p className="price-row-note">Total harga yang dibayar peternak sesuai rincian di atas</p>

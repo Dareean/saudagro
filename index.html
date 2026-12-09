@@ -16,9 +16,207 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      .static-landing {
+        color: #002515;
+        background: #f7f4ec;
+        font-family: Inter, sans-serif;
+      }
+
+      .static-landing a {
+        color: #004b2b;
+      }
+
+      .static-landing header,
+      .static-landing footer,
+      .static-landing section {
+        padding: 24px max(24px, calc((100% - 1120px) / 2));
+      }
+
+      .static-landing header,
+      .static-landing footer {
+        background: #f7f4ec;
+      }
+
+      .static-landing nav,
+      .static-landing .static-actions,
+      .static-landing .static-prices,
+      .static-landing .static-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .static-landing nav {
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .static-landing section {
+        padding-top: 40px;
+        padding-bottom: 40px;
+      }
+
+      .static-landing .static-hero {
+        color: #fff;
+        background: #004b2b;
+      }
+
+      .static-landing .static-hero a {
+        color: #002515;
+      }
+
+      .static-landing .static-cta {
+        display: inline-block;
+        padding: 12px 18px;
+        border-radius: 8px;
+        background: #ffa000;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .static-landing .static-surface {
+        background: #fff;
+      }
+
+      .static-landing .static-prices > div,
+      .static-landing .static-items > div {
+        flex: 1 1 220px;
+        padding: 16px;
+        border: 1px solid #d9e2d9;
+        border-radius: 10px;
+      }
+
+      @media (min-width: 760px) {
+        .static-landing .static-steps {
+          columns: 2;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="static-landing">
+        <header>
+          <nav aria-label="Navigasi utama">
+            <a href="/" aria-label="Beranda Saudagro Palu">
+              <img src="/logo/02-secondary-horizontal.png" alt="Saudagro Palu" width="120" />
+            </a>
+            <a href="/">Beranda</a>
+            <a href="/#cara-kerja">Cara Kerja</a>
+            <a href="/daftar">Daftar</a>
+            <a href="/masuk">Masuk</a>
+            <a class="static-cta" href="/daftar">Daftar sebagai Mitra</a>
+          </nav>
+        </header>
+        <main>
+          <section class="static-hero">
+            <p>Uji coba terbatas Tahap 1</p>
+            <h1>Rantai pasok jagung dari petani Sigi ke peternak ayam petelur di Palu.</h1>
+            <p>
+              Saudagro Palu adalah social enterprise agritech yang menghubungkan petani jagung di Sigi dengan peternak ayam petelur secara adil. Penyerapan hasil panen berjalan dalam kapasitas terkonsolidasi sesuai komitmen pesanan peternak.
+            </p>
+            <p class="static-actions">
+              <a class="static-cta" href="/daftar">Daftar sebagai Mitra</a>
+              <a href="/#cara-kerja">Lihat cara kerja</a>
+            </p>
+            <p>
+              Fokus Tahap 1 hanya pada pasokan jagung untuk peternak ayam petelur di Palu dan sekitarnya.
+            </p>
+          </section>
+          <section id="cara-kerja">
+            <h2>Cara Kerja</h2>
+            <h3>Empat langkah kemitraan</h3>
+            <p>
+              Petani jagung dan peternak menjalankan alur transaksi terstruktur dari pendaftaran hingga serah terima barang.
+            </p>
+            <ol class="static-steps">
+              <li>
+                <h3>Daftar sebagai mitra</h3>
+                <p>Petani jagung atau peternak mengisi data usaha dan kapasitas melalui formulir pendaftaran.</p>
+              </li>
+              <li>
+                <h3>Verifikasi</h3>
+                <p>Tim Saudagro memeriksa kelengkapan data kelompok tani atau peternak sebelum kemitraan aktif.</p>
+              </li>
+              <li>
+                <h3>Buat komitmen pesanan atau daftarkan lot jagung</h3>
+                <p>Peternak mengajukan komitmen kebutuhan jagung, dan petani mendaftarkan lot yang siap panen.</p>
+              </li>
+              <li>
+                <h3>Pengiriman dan serah terima</h3>
+                <p>Tim mengantarkan lot jagung ke peternak dan mencatat serah terima dengan berita acara serta foto.</p>
+              </li>
+            </ol>
+          </section>
+          <section class="static-surface">
+            <h2>Harga Transparan</h2>
+            <h3>Tiga angka terbuka di setiap pesanan</h3>
+            <p>
+              Setiap transaksi menampilkan tiga angka terpisah agar petani dan peternak dapat memverifikasi keadilan harga secara langsung.
+            </p>
+            <div class="static-prices">
+              <div>
+                <h3>Harga petani</h3>
+                <p>Nilai yang diterima langsung oleh petani atau kelompok tani</p>
+                <strong>1</strong>
+              </div>
+              <div>
+                <h3>Margin Saudagro</h3>
+                <p>Biaya operasional dan konsolidasi yang dibatasi terbuka</p>
+                <strong>Maks. 5%</strong>
+              </div>
+              <div>
+                <h3>Harga jual</h3>
+                <p>Total harga yang dibayar peternak sesuai rincian di atas</p>
+                <strong>Terverifikasi</strong>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Layanan Anggota</h2>
+            <h3>Dua fungsi utama Saudagro</h3>
+            <div class="static-items">
+              <div>
+                <h3>Pembelian pakan kolektif untuk anggota</h3>
+                <p>
+                  Saudagro mengoordinasikan pembelian pakan kolektif bagi anggota peternak, mencakup jagung, dedak, dan konsentrat dari luar dengan komposisi acuan berikut.
+                </p>
+                <p>15 Dedak · 35 Konsentrat · 50 Jagung</p>
+              </div>
+              <div>
+                <h3>Kelas dan konsultasi gratis bulanan</h3>
+                <p>
+                  Petani dan peternak anggota mengikuti kelas teknis dan sesi konsultasi gratis setiap bulan untuk menjaga kualitas budidaya dan pakan.
+                </p>
+              </div>
+            </div>
+          </section>
+          <section class="static-surface">
+            <p>
+              Aturan mutu telur 7 hari: peternak mitra wajib menjaga perputaran stok telur maksimal 7 hari sejak produksi.
+            </p>
+            <h2>Ekonomi Sirkular</h2>
+            <h3>Pemanfaatan limbah ternak</h3>
+            <div class="static-items">
+              <div>
+                <strong>Kotoran ternak</strong>
+                <p>Diolah menjadi pupuk organik untuk lahan pertanian.</p>
+              </div>
+              <div>
+                <strong>Cangkang telur</strong>
+                <p>Diolah menjadi suplemen pakan atau tepung kalsium.</p>
+              </div>
+            </div>
+          </section>
+        </main>
+        <footer>
+          <p>Saudagro Palu</p>
+          <p>Palu, Sulawesi Tengah</p>
+          <a class="static-cta" href="/daftar">Daftar sebagai Mitra</a>
+        </footer>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

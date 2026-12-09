@@ -9,6 +9,7 @@ export interface MitraProfile {
   user_id: string | null;
   jenis: MitraJenis;
   nama: string;
+  email: string | null;
   hp: string;
   kabupaten: string;
   kecamatan: string;
@@ -50,7 +51,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const { data: existing } = await supabase
       .from('mitra')
-      .select('id, user_id, jenis, nama, hp, kabupaten, kecamatan, desa, status_verifikasi, kapasitas, catatan')
+      .select('id, user_id, jenis, nama, email, hp, kabupaten, kecamatan, desa, status_verifikasi, kapasitas, catatan')
       .or(`user_id.eq.${user.id},id.eq.${user.id}`)
       .limit(1)
       .maybeSingle();
@@ -65,7 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const { data: linked } = await supabase
       .from('mitra')
-      .select('id, user_id, jenis, nama, hp, kabupaten, kecamatan, desa, status_verifikasi, kapasitas, catatan')
+      .select('id, user_id, jenis, nama, email, hp, kabupaten, kecamatan, desa, status_verifikasi, kapasitas, catatan')
       .or(`user_id.eq.${user.id},id.eq.${user.id}`)
       .limit(1)
       .maybeSingle();

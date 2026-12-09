@@ -74,7 +74,7 @@ const AppRoutes: React.FC = () => {
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
-  const [pendingPhone, setPendingPhone] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
 
   useEffect(() => {
     const handlePopState = () => {
@@ -113,8 +113,8 @@ const AppRoutes: React.FC = () => {
     return (
       <AuthPage
         mode="masuk"
-        pendingPhone={pendingPhone}
-        onPendingPhoneChange={setPendingPhone}
+        pendingEmail={pendingEmail}
+        onPendingEmailChange={setPendingEmail}
         onNavigate={navigate}
       />
     );
@@ -124,8 +124,8 @@ const AppRoutes: React.FC = () => {
     return (
       <AuthPage
         mode="verifikasi"
-        pendingPhone={pendingPhone}
-        onPendingPhoneChange={setPendingPhone}
+        pendingEmail={pendingEmail}
+        onPendingEmailChange={setPendingEmail}
         onNavigate={navigate}
       />
     );

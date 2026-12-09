@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, KeyRound, Phone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, KeyRound, Mail } from 'lucide-react';
+import { isValidEmail } from '../lib/email';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { SiteHeader } from './SiteHeader';
@@ -7,44 +8,28 @@ import { SiteFooter } from './SiteFooter';
 
 interface AuthPageProps {
   mode: 'masuk' | 'verifikasi';
-  pendingPhone: string;
-  onPendingPhoneChange: (phone: string) => void;
+  pendingEmail: string;
+  onPendingEmailChange: (email: string) => void;
   onNavigate: (to: string) => void;
-}
-
-export function normalizePhoneToE164(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.startsWith('0')) {
-    return `+62${digits.slice(1)}`;
-  }
-  if (digits.startsWith('62')) {
-    return `+${digits}`;
-  }
-  return `+${digits}`;
-}
-
-function isValidIndonesianPhone(raw: string): boolean {
-  const cleaned = raw.replace(/[\s-]/g, '');
-  return /^(08|\+628|628)[0-9]{7,12}$/.test(cleaned);
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   mode,
-  pendingPhone,
-  onPendingPhoneChange,
+  pendingEmail,
+  onPendingEmailChange,
   onNavigate,
 }) => {
   const { mitra, loading, refreshMitra } = useAuth();
-  const [phoneInput, setPhoneInput] = useState(pendingPhone);
+  const [emailInput, setEmailInput] = useState(pendingEmail);
   const [otpCode, setOtpCode] = useState('');
   const [otpCountdown, setOtpCountdown] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
-    setPhoneInput(pendingPhone);
+    setEmailInput(pendingEmail);
     setFormError(null);
-  }, [pendingPhone, mode]);
+  }, [pendingEmail, mode]);
 
   useEffect(() => {
     if (!loading && mitra) {
@@ -62,18 +47,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     e.preventDefault();
     setFormError(null);
 
-    if (!isValidIndonesianPhone(phoneInput)) {
-      setFormError(
-        'Masukkan nomor HP atau WhatsApp Indonesia yang valid (awalan 08 atau +62).'
-      );
+    const email = emailInput.trim().toLowerCase();
+    if (!isValidEmail(email)) {
+      setFormError('Masukkan alamat email yang valid.');
       return;
     }
 
-    const e164Phone = normalizePhoneToE164(phoneInput);
     setIsSubmitting(true);
 
     const { error } = await supabase.auth.signInWithOtp({
-      phone: e164Phone,
+      email,
     });
 
     setIsSubmitting(false);
@@ -83,7 +66,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       return;
     }
 
-    onPendingPhoneChange(e164Phone);
+    onPendingEmailChange(email);
     setOtpCountdown(60);
     onNavigate('/verifikasi');
   };
@@ -92,9 +75,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     e.preventDefault();
     setFormError(null);
 
-    const targetPhone = pendingPhone || normalizePhoneToE164(phoneInput);
-    if (!targetPhone || targetPhone.length < 10) {
-      setFormError('Nomor HP belum diisi. Kembali ke halaman masuk terlebih dahulu.');
+    const targetEmail = (pendingEmail || emailInput).trim().toLowerCase();
+    if (!isValidEmail(targetEmail)) {
+      setFormError('Alamat email belum valid. Kembali ke halaman masuk terlebih dahulu.');
       return;
     }
 
@@ -107,9 +90,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setIsSubmitting(true);
 
     const { data, error } = await supabase.auth.verifyOtp({
-      phone: targetPhone,
+      email: targetEmail,
       token: cleanToken,
-      type: 'sms',
+      type: 'email',
     });
 
     if (error) {
@@ -129,11 +112,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   };
 
   const handleResendOtp = async () => {
-    if (otpCountdown > 0 || !pendingPhone) return;
+    if (otpCountdown > 0 || !pendingEmail) return;
     setFormError(null);
     setIsSubmitting(true);
     const { error } = await supabase.auth.signInWithOtp({
-      phone: pendingPhone,
+      email: pendingEmail,
     });
     setIsSubmitting(false);
     if (error) {
@@ -159,7 +142,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               }}
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              {mode === 'verifikasi' ? 'Ganti nomor HP' : 'Kembali ke beranda'}
+              {mode === 'verifikasi' ? 'Ganti email' : 'Kembali ke beranda'}
             </a>
 
             {mode === 'masuk' ? (
@@ -168,16 +151,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   Masuk ke Saudagro
                 </h1>
                 <p className="section-desc" style={{ marginBottom: '24px' }}>
-                  Masukkan nomor HP atau WhatsApp yang terdaftar untuk menerima kode OTP.
+                  Masukkan email terdaftar untuk menerima kode OTP.
                 </p>
 
                 <form onSubmit={handleSendOtp} noValidate className="form-grid">
                   <div className="field-group">
-                    <label htmlFor="login-phone" className="field-label">
-                      Nomor HP / WhatsApp *
+                    <label htmlFor="login-email" className="field-label">
+                      Email *
                     </label>
                     <div style={{ position: 'relative' }}>
-                      <Phone
+                      <Mail
                         size={16}
                         aria-hidden="true"
                         style={{
@@ -189,17 +172,18 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                         }}
                       />
                       <input
-                        id="login-phone"
-                        type="tel"
+                        id="login-email"
+                        type="email"
+                        autoComplete="email"
                         className={`field-input${formError ? ' error' : ''}`}
                         style={{ paddingLeft: '38px' }}
-                        placeholder="081100000101 atau +6281100000101"
-                        value={phoneInput}
-                        onChange={(e) => setPhoneInput(e.target.value)}
+                        placeholder="nama@email.com"
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
                       />
                     </div>
                     <span className="field-hint">
-                      Gunakan nomor Indonesia berawalan 08 atau +62.
+                      Kode OTP akan dikirim ke alamat email ini.
                     </span>
                   </div>
 
@@ -236,7 +220,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 </h1>
                 <p className="section-desc" style={{ marginBottom: '24px' }}>
                   Masukkan 6 digit kode OTP yang dikirim ke{' '}
-                  <strong>{pendingPhone || phoneInput}</strong>.
+                  <strong>{pendingEmail || emailInput}</strong>.
                 </p>
 
                 <form onSubmit={handleVerifyOtp} noValidate className="form-grid">

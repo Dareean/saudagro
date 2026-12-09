@@ -4,11 +4,13 @@ import { Menu, X } from 'lucide-react';
 interface SiteHeaderProps {
   currentPath: string;
   onNavigate: (to: string) => void;
+  showLogin?: boolean;
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   currentPath,
   onNavigate,
+  showLogin = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -60,6 +62,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         </nav>
 
         <div className="header-actions">
+          {showLogin && (
+            <a
+              href="/masuk"
+              className="btn-header-login"
+              onClick={(e) => handleNavClick(e, '/masuk')}
+            >
+              Masuk
+            </a>
+          )}
           <button
             type="button"
             className="btn-primary btn-header"
@@ -106,6 +117,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Daftar
           </a>
+          {showLogin && (
+            <a
+              href="/masuk"
+              className="nav-link"
+              onClick={(e) => handleNavClick(e, '/masuk')}
+            >
+              Masuk
+            </a>
+          )}
         </nav>
       )}
     </header>

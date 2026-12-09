@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
+import { isValidEmail } from '../lib/email';
 import { supabase } from '../lib/supabase';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -11,6 +12,7 @@ type PartnerRole = 'KELOMPOK_TANI' | 'PETERNAK';
 interface FormValues {
   role: PartnerRole;
   name: string;
+  email: string;
   phone: string;
   regency: string;
   district: string;
@@ -30,6 +32,7 @@ interface RegisterPageProps {
 const INITIAL_VALUES: FormValues = {
   role: 'KELOMPOK_TANI',
   name: '',
+  email: '',
   phone: '',
   regency: '',
   district: '',
@@ -60,6 +63,7 @@ function buildWhatsAppMessage(values: FormValues): string {
     '',
     `Peran: ${roleLabel}`,
     `Nama: ${values.name.trim()}`,
+    `Email: ${values.email.trim().toLowerCase()}`,
     `Nomor HP/WhatsApp: ${values.phone.trim()}`,
     `Kabupaten/Kota: ${values.regency.trim()}`,
     `Kecamatan: ${values.district.trim()}`,
@@ -119,6 +123,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
       nextErrors.name = 'Nama lengkap atau nama kelompok wajib diisi.';
     }
 
+    if (!values.email.trim()) {
+      nextErrors.email = 'Email wajib diisi untuk login.';
+    } else if (!isValidEmail(values.email.trim())) {
+      nextErrors.email = 'Masukkan alamat email yang valid.';
+    }
+
     if (!values.phone.trim()) {
       nextErrors.phone = 'Nomor HP atau WhatsApp wajib diisi.';
     } else if (!isValidIndonesianPhone(values.phone)) {
@@ -172,6 +182,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     const { error } = await supabase.from('mitra').insert({
       jenis: values.role === 'KELOMPOK_TANI' ? 'kelompok_tani' : 'peternak',
       nama: values.name.trim(),
+      email: values.email.trim().toLowerCase(),
       hp: values.phone.trim(),
       kabupaten: values.regency.trim(),
       kecamatan: values.district.trim(),
@@ -242,6 +253,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                   <div className="summary-row">
                     <span className="summary-key">Nama</span>
                     <span className="summary-val">{values.name.trim()}</span>
+                  </div>
+                  <div className="summary-row">
+                    <span className="summary-key">Email</span>
+                    <span className="summary-val">{values.email.trim().toLowerCase()}</span>
                   </div>
                   <div className="summary-row">
                     <span className="summary-key">Nomor HP / WhatsApp</span>
@@ -363,6 +378,25 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         onChange={(e) => updateField('name', e.target.value)}
                       />
                       {errors.name && <span className="field-error">{errors.name}</span>}
+                    </div>
+
+                    <div className="field-group">
+                      <label htmlFor="partner-email" className="field-label">
+                        Email untuk login *
+                      </label>
+                      <input
+                        id="partner-email"
+                        type="email"
+                        autoComplete="email"
+                        className={`field-input${errors.email ? ' error' : ''}`}
+                        placeholder="nama@email.com"
+                        value={values.email}
+                        onChange={(e) => updateField('email', e.target.value)}
+                      />
+                      <span className="field-hint">
+                        Kode OTP untuk masuk akan dikirim ke email ini.
+                      </span>
+                      {errors.email && <span className="field-error">{errors.email}</span>}
                     </div>
 
                     <div className="field-group">

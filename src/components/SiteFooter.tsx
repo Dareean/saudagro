@@ -17,6 +17,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <a
           href="/daftar"
           className="footer-link"
+          data-scroll-reveal
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/daftar');
