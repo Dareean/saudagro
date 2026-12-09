@@ -23,7 +23,7 @@ interface AuthContextValue {
   user: User | null;
   mitra: MitraProfile | null;
   loading: boolean;
-  refreshMitra: () => Promise<MitraProfile | null>;
+  refreshMitra: (user?: User | null) => Promise<MitraProfile | null>;
   signOut: () => Promise<void>;
 }
 
@@ -100,8 +100,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [loadMitraForUser]);
 
-  const refreshMitra = useCallback(async () => {
-    return loadMitraForUser(session?.user ?? null);
+  const refreshMitra = useCallback(async (user?: User | null) => {
+    return loadMitraForUser(user === undefined ? session?.user ?? null : user);
   }, [loadMitraForUser, session?.user]);
 
   const signOut = useCallback(async () => {

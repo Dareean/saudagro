@@ -256,20 +256,31 @@ insert into public.pesanan (
   2500000,
   125000,
   2625000,
-  'DITAHAN'
+  'DIBUAT'
 )
 on conflict (id) do nothing;
 
 -- 6. Dana contoh fiktif
 insert into public.dana (
   id, pesanan_id, jumlah, status
-) values (
+) select
   '77777777-7777-7777-7777-777777777701',
-  '66666666-6666-6666-6666-666666666601',
+  p.id,
   2625000,
   'DITAHAN'
-)
+from public.pesanan p
+where p.id = '66666666-6666-6666-6666-666666666601'
+  and p.status = 'DIBUAT'
 on conflict (id) do nothing;
+
+update public.pesanan p
+set status = 'DITAHAN'
+where p.id = '66666666-6666-6666-6666-666666666601'
+  and p.status = 'DIBUAT'
+  and exists (
+    select 1 from public.dana d
+    where d.pesanan_id = p.id and d.status = 'DITAHAN'
+  );
 
 -- 7. Pengiriman contoh fiktif
 insert into public.pengiriman (

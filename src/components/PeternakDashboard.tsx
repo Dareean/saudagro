@@ -136,10 +136,10 @@ function getDayTwoReminder(order: PesananRow): string | null {
   if (daysSince < 2) return null;
   const remaining = 3 - daysSince;
   if (remaining > 0) {
-    return `Menunggu konfirmasi. Tenggat ${remaining} hari lagi.`;
+    return `Menunggu konfirmasi — tenggat ${remaining} hari`;
   }
   if (remaining === 0) {
-    return 'Menunggu konfirmasi. Tenggat rilis otomatis hari ini.';
+    return 'Menunggu konfirmasi — tenggat 0 hari';
   }
   return 'Tenggat rilis otomatis sudah terlewati. Menunggu pemrosesan otomatis.';
 }
@@ -396,12 +396,6 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       return;
     }
 
-    await supabase.from('dana').insert({
-      pesanan_id: createdOrder.id,
-      jumlah: hargaTotal,
-      status: 'DITERIMA',
-    });
-
     setOrderCreating(false);
     setOrderingLot(null);
     setOrderQtyKg('');
@@ -412,26 +406,52 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
   const handleRecordTransfer = async (order: PesananRow) => {
     setErrorMsg(null);
-    const { error: oErr } = await supabase
+    if (order.status !== 'DIBUAT') {
+      setErrorMsg('Transfer hanya dapat dicatat untuk pesanan yang baru dibuat.');
+      return;
+    }
+
+    const danaResult = order.dana
+      ? await supabase
+          .from('dana')
+          .update({ status: 'DITAHAN' })
+          .eq('id', order.dana.id)
+          .in('status', ['DITERIMA', 'DITAHAN'])
+          .select('id')
+          .maybeSingle()
+      : await supabase
+          .from('dana')
+          .insert({
+            pesanan_id: order.id,
+            jumlah: order.harga_total,
+            status: 'DITAHAN',
+          })
+          .select('id')
+          .single();
+
+    if (danaResult.error) {
+      setErrorMsg(danaResult.error.message);
+      return;
+    }
+    if (!danaResult.data) {
+      setErrorMsg('Dana tidak dapat ditahan. Muat ulang sebelum mencoba lagi.');
+      return;
+    }
+
+    const { data: updatedOrder, error: oErr } = await supabase
       .from('pesanan')
       .update({ status: 'DITAHAN' })
-      .eq('id', order.id);
+      .eq('id', order.id)
+      .eq('status', 'DIBUAT')
+      .select('id')
+      .maybeSingle();
     if (oErr) {
       setErrorMsg(oErr.message);
       return;
     }
-
-    if (order.dana) {
-      await supabase
-        .from('dana')
-        .update({ status: 'DITAHAN' })
-        .eq('id', order.dana.id);
-    } else {
-      await supabase.from('dana').insert({
-        pesanan_id: order.id,
-        jumlah: order.harga_total,
-        status: 'DITAHAN',
-      });
+    if (!updatedOrder) {
+      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      return;
     }
 
     await loadData();
@@ -441,6 +461,11 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
     e.preventDefault();
     setErrorMsg(null);
     const weight = Number(beratTimbang);
+
+    if (order.status !== 'DIKIRIM' || order.dana?.status !== 'DITAHAN') {
+      setErrorMsg('Konfirmasi terima hanya tersedia setelah pengiriman dan dana ditahan.');
+      return;
+    }
 
     if (!(weight > 0) || !fotoTerimaUrl.trim() || !beritaAcaraUrl.trim()) {
       setErrorMsg(
@@ -465,22 +490,36 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       return;
     }
 
-    const { error: oErr } = await supabase
+    const { data: updatedOrder, error: oErr } = await supabase
       .from('pesanan')
       .update({ status: 'DITERIMA' })
-      .eq('id', order.id);
+      .eq('id', order.id)
+      .eq('status', 'DIKIRIM')
+      .select('id')
+      .maybeSingle();
 
     if (oErr) {
       setConfirmSaving(false);
       setErrorMsg(oErr.message);
       return;
     }
+    if (!updatedOrder) {
+      setConfirmSaving(false);
+      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      return;
+    }
 
     if (order.dana) {
-      await supabase
+      const { error: danaErr } = await supabase
         .from('dana')
         .update({ status: 'DILEPAS' })
-        .eq('id', order.dana.id);
+        .eq('id', order.dana.id)
+        .eq('status', 'DITAHAN');
+      if (danaErr) {
+        setConfirmSaving(false);
+        setErrorMsg(danaErr.message);
+        return;
+      }
     }
 
     setConfirmSaving(false);
@@ -1173,7 +1212,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                   </section>
 
                   {/* Konfirmasi Terima form */}
-                  {['DITAHAN', 'DIKIRIM'].includes(detailOrder.status) && (
+                  {detailOrder.status === 'DIKIRIM' && (
                     <section className="dash-card">
                       <h2 style={{ fontSize: '1.15rem', marginBottom: '8px' }}>
                         Konfirmasi Terima Jagung

@@ -116,7 +116,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       supabase
         .from('pesanan')
         .select('id, kode, harga_total, status, dana(*)')
-        .in('status', ['DITAHAN', 'DIKIRIM', 'DITERIMA'])
+        .in('status', ['DITAHAN', 'DIKIRIM'])
         .order('dibuat_pada', { ascending: false }),
     ]);
 
@@ -145,7 +145,11 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
         ...p,
         dana: Array.isArray(p.dana) ? p.dana[0] ?? null : p.dana ?? null,
       }));
-      setOrders(normalizedOrds as PesananOption[]);
+      setOrders(
+        (normalizedOrds as PesananOption[]).filter(
+          (order) => order.dana?.status === 'DITAHAN'
+        )
+      );
     }
 
     setLoading(false);
@@ -168,6 +172,15 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
     }
 
     const targetOrder = orders.find((o) => o.id === selectedOrderId);
+    if (
+      !targetOrder ||
+      !['DITAHAN', 'DIKIRIM'].includes(targetOrder.status) ||
+      targetOrder.dana?.status !== 'DITAHAN'
+    ) {
+      setErrorMsg('Sengketa hanya dapat diajukan untuk pesanan aktif dengan dana ditahan.');
+      return;
+    }
+
     setSubmitting(true);
 
     const { data: created, error: insErr } = await supabase
@@ -189,17 +202,18 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       return;
     }
 
-    // Set pesanan status to SENGKETA and keep dana DITAHAN
-    await supabase
+    const { data: updatedOrder, error: orderErr } = await supabase
       .from('pesanan')
       .update({ status: 'SENGKETA' })
-      .eq('id', selectedOrderId);
+      .eq('id', selectedOrderId)
+      .eq('status', targetOrder.status)
+      .select('id')
+      .maybeSingle();
 
-    if (targetOrder?.dana) {
-      await supabase
-        .from('dana')
-        .update({ status: 'DITAHAN' })
-        .eq('id', targetOrder.dana.id);
+    if (orderErr || !updatedOrder) {
+      setSubmitting(false);
+      setErrorMsg(orderErr?.message || 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      return;
     }
 
     setSubmitting(false);
@@ -252,17 +266,31 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       return;
     }
 
-    const nextPesananStatus = putusanDana === 'DILEPAS' ? 'DILEPAS' : 'BATAL';
-    await supabase
-      .from('pesanan')
-      .update({ status: nextPesananStatus })
-      .eq('id', dispute.pesanan_id);
-
     if (dispute.pesanan?.dana) {
-      await supabase
+      const { error: danaErr } = await supabase
         .from('dana')
         .update({ status: putusanDana })
-        .eq('id', dispute.pesanan.dana.id);
+        .eq('id', dispute.pesanan.dana.id)
+        .eq('status', 'DITAHAN');
+      if (danaErr) {
+        setDeciding(false);
+        setErrorMsg(danaErr.message);
+        return;
+      }
+    }
+
+    const nextPesananStatus = putusanDana === 'DILEPAS' ? 'DILEPAS' : 'BATAL';
+    const { data: updatedOrder, error: orderErr } = await supabase
+      .from('pesanan')
+      .update({ status: nextPesananStatus })
+      .eq('id', dispute.pesanan_id)
+      .eq('status', 'SENGKETA')
+      .select('id')
+      .maybeSingle();
+    if (orderErr || !updatedOrder) {
+      setDeciding(false);
+      setErrorMsg(orderErr?.message || 'Status sengketa berubah. Muat ulang sebelum mencoba lagi.');
+      return;
     }
 
     setDeciding(false);

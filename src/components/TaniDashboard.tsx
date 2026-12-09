@@ -44,6 +44,7 @@ interface PesananRow {
   margin: number;
   harga_total: number;
   status: string;
+  tani_konfirmasi_pada: string | null;
   dibuat_pada: string;
   lot: { kode: string; asal: string } | null;
   pengiriman: PengirimanRow[];
@@ -130,7 +131,7 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
       supabase
         .from('pesanan')
         .select(
-          'id, kode, kuantitas_kg, harga_petani, margin, harga_total, status, dibuat_pada, lot:lot_id(kode, asal), pengiriman(*), dana(*)'
+          'id, kode, kuantitas_kg, harga_petani, margin, harga_total, status, tani_konfirmasi_pada, dibuat_pada, lot:lot_id(kode, asal), pengiriman(*), dana(*)'
         )
         .eq('kelompok_tani_id', mitra.id)
         .order('dibuat_pada', { ascending: false }),
@@ -252,14 +253,22 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
   const handleConfirmAvailability = async (orderId: string) => {
     setOrderSavingId(orderId);
     setErrorMsg(null);
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('pesanan')
-      .update({ status: 'DITAHAN' })
-      .eq('id', orderId);
+      .update({ tani_konfirmasi_pada: new Date().toISOString() })
+      .eq('id', orderId)
+      .in('status', ['DIBUAT', 'DITAHAN'])
+      .is('tani_konfirmasi_pada', null)
+      .select('id')
+      .maybeSingle();
 
     setOrderSavingId(null);
     if (error) {
       setErrorMsg(error.message);
+      return;
+    }
+    if (!data) {
+      setErrorMsg('Pesanan tidak lagi menunggu konfirmasi ketersediaan.');
       return;
     }
     await loadData();
@@ -267,6 +276,17 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
 
   const handleDispatchOrder = async (e: React.FormEvent, orderId: string) => {
     e.preventDefault();
+    const order = orders.find((item) => item.id === orderId);
+    if (
+      !order ||
+      order.status !== 'DITAHAN' ||
+      !order.tani_konfirmasi_pada
+    ) {
+      setErrorMsg(
+        'Dana harus ditahan dan ketersediaan dikonfirmasi sebelum pengiriman.'
+      );
+      return;
+    }
     if (!shipDate || !shipCarrier.trim()) {
       setErrorMsg('Tanggal kirim dan nama pengangkut wajib diisi.');
       return;
@@ -289,14 +309,22 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
       return;
     }
 
-    const { error: orderErr } = await supabase
+    const { data: updatedOrder, error: orderErr } = await supabase
       .from('pesanan')
       .update({ status: 'DIKIRIM' })
-      .eq('id', orderId);
+      .eq('id', orderId)
+      .eq('status', 'DITAHAN')
+      .not('tani_konfirmasi_pada', 'is', null)
+      .select('id')
+      .maybeSingle();
 
     setOrderSavingId(null);
     if (orderErr) {
       setErrorMsg(orderErr.message);
+      return;
+    }
+    if (!updatedOrder) {
+      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
@@ -788,7 +816,8 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                         </div>
 
                         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                          {order.status === 'DIBUAT' && (
+                          {['DIBUAT', 'DITAHAN'].includes(order.status) &&
+                            !order.tani_konfirmasi_pada && (
                             <button
                               type="button"
                               className="btn-primary"
@@ -801,7 +830,8 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                             </button>
                           )}
 
-                          {order.status === 'DITAHAN' && (
+                          {order.status === 'DITAHAN' &&
+                            order.tani_konfirmasi_pada && (
                             <button
                               type="button"
                               className="btn-primary"
@@ -816,6 +846,11 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                           )}
                         </div>
                       </div>
+                      {order.tani_konfirmasi_pada && (
+                        <p className="field-hint">
+                          Ketersediaan dikonfirmasi {formatDate(order.tani_konfirmasi_pada)}.
+                        </p>
+                      )}
 
                       <div className="dash-price-triple">
                         <span>

@@ -8,7 +8,6 @@ import {
 import { LandingPage } from './components/LandingPage';
 import { RegisterPage } from './components/RegisterPage';
 import { AuthPage } from './components/AuthPage';
-import { RoleDashboardShell } from './components/RoleDashboardShell';
 import { TaniDashboard } from './components/TaniDashboard';
 import { PeternakDashboard } from './components/PeternakDashboard';
 import { SengketaPage } from './components/SengketaPage';

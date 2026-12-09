@@ -325,12 +325,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       return;
     }
 
-    await supabase.from('dana').insert({
-      pesanan_id: createdOrder.id,
-      jumlah: hargaTotal,
-      status: 'DITERIMA',
-    });
-
     await supabase.from('pengiriman').insert({
       pesanan_id: createdOrder.id,
       tanggal_kirim: schedDate,
@@ -358,26 +352,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleManualRelease = async (order: PesananRow) => {
-    if (order.status === 'SENGKETA') return;
+    if (order.status !== 'DITERIMA' || order.dana?.status !== 'DITAHAN') {
+      setErrorMsg('Rilis manual hanya tersedia untuk dana ditahan setelah pesanan diterima.');
+      return;
+    }
     setReleasingId(order.id);
     setErrorMsg(null);
 
-    const { error: oErr } = await supabase
+    const { error: dErr } = await supabase
+      .from('dana')
+      .update({ status: 'DILEPAS' })
+      .eq('id', order.dana.id)
+      .eq('status', 'DITAHAN');
+
+    if (dErr) {
+      setReleasingId(null);
+      setErrorMsg(dErr.message);
+      return;
+    }
+
+    const { data: updatedOrder, error: oErr } = await supabase
       .from('pesanan')
       .update({ status: 'DILEPAS' })
-      .eq('id', order.id);
+      .eq('id', order.id)
+      .eq('status', 'DITERIMA')
+      .select('id')
+      .maybeSingle();
 
     if (oErr) {
       setReleasingId(null);
       setErrorMsg(oErr.message);
       return;
     }
-
-    if (order.dana) {
-      await supabase
-        .from('dana')
-        .update({ status: 'DILEPAS' })
-        .eq('id', order.dana.id);
+    if (!updatedOrder) {
+      setReleasingId(null);
+      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      return;
     }
 
     setReleasingId(null);
@@ -508,7 +518,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Papan konsolidasi gets the largest primary visual space */}
               <div className="dash-grid-asymmetric">
                 <section className="dash-card-primary">
                   <p className="section-eyebrow" style={{ color: '#FFA000' }}>
@@ -981,10 +990,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {orders.map((o) => {
                         const dStatus = o.dana?.status ?? 'BELUM_ADA';
                         const canManualRelease =
-                          o.status !== 'SENGKETA' &&
-                          o.status !== 'BATAL' &&
-                          dStatus !== 'DILEPAS' &&
-                          dStatus !== 'DIKEMBALIKAN';
+                          o.status === 'DITERIMA' && dStatus === 'DITAHAN';
                         return (
                           <tr key={o.id}>
                             <td>

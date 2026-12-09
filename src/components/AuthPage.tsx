@@ -106,7 +106,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
     setIsSubmitting(true);
 
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       phone: targetPhone,
       token: cleanToken,
       type: 'sms',
@@ -118,7 +118,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       return;
     }
 
-    const profile = await refreshMitra();
+    const profile = await refreshMitra(data.user);
     setIsSubmitting(false);
 
     if (profile) {
