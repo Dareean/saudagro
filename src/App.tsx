@@ -13,6 +13,7 @@ import { TaniDashboard } from './components/TaniDashboard';
 import { PeternakDashboard } from './components/PeternakDashboard';
 import { SengketaPage } from './components/SengketaPage';
 import { HargaPage } from './components/HargaPage';
+import { AdminDashboard } from './components/AdminDashboard';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -174,7 +175,7 @@ const AppRoutes: React.FC = () => {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return (
       <RoleGuard allowedRole="admin" onNavigate={navigate}>
-        <RoleDashboardShell expectedRole="admin" onNavigate={navigate} />
+        <AdminDashboard currentPath={pathname} onNavigate={navigate} />
       </RoleGuard>
     );
   }
