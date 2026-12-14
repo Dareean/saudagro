@@ -25,7 +25,9 @@ interface FormValues {
   notes: string;
 }
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+type FormErrors = Partial<Record<keyof FormValues, string>> & {
+  agreed?: string;
+};
 
 interface RegisterPageProps {
   onNavigate: (to: string) => void;
@@ -78,6 +80,11 @@ function buildWhatsAppMessage(values: FormValues): string {
     lines.push(`Catatan: ${values.notes.trim()}`);
   }
 
+  lines.push(
+    '',
+    'Saya sudah membaca dan menyetujui Syarat dan Ketentuan serta Kebijakan Privasi Saudagro.'
+  );
+
   return lines.join('\n');
 }
 
@@ -87,6 +94,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const updateField = <K extends keyof FormValues>(
     field: K,
@@ -151,6 +159,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
       if (!isPositiveNumber(values.monthlyCornNeedKg)) {
         nextErrors.monthlyCornNeedKg = 'Masukkan kebutuhan jagung per bulan dalam kg (lebih dari 0).';
       }
+    }
+
+    if (!agreed) {
+      nextErrors.agreed =
+        'Centang persetujuan Syarat dan Ketentuan serta Kebijakan Privasi untuk melanjutkan pendaftaran.';
     }
 
     return nextErrors;
@@ -555,6 +568,40 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         value={values.notes}
                         onChange={(e) => updateField('notes', e.target.value)}
                       />
+                    </div>
+
+                    <div className={`consent-field${errors.agreed ? ' error' : ''}`}>
+                      <label htmlFor="partner-agreement" className="consent-label">
+                        <input
+                          id="partner-agreement"
+                          type="checkbox"
+                          checked={agreed}
+                          aria-invalid={Boolean(errors.agreed)}
+                          aria-describedby={errors.agreed ? 'partner-agreement-error' : undefined}
+                          onChange={(e) => {
+                            setAgreed(e.target.checked);
+                            if (e.target.checked) {
+                              setErrors((prev) => ({ ...prev, agreed: undefined }));
+                            }
+                          }}
+                        />
+                        <span>
+                          Saya sudah membaca dan menyetujui{' '}
+                          <a href="/syarat-ketentuan" target="_blank" rel="noreferrer">
+                            Syarat dan Ketentuan
+                          </a>{' '}
+                          serta{' '}
+                          <a href="/privasi" target="_blank" rel="noreferrer">
+                            Kebijakan Privasi
+                          </a>{' '}
+                          Saudagro. *
+                        </span>
+                      </label>
+                      {errors.agreed && (
+                        <span id="partner-agreement-error" className="field-error" role="alert">
+                          {errors.agreed}
+                        </span>
+                      )}
                     </div>
 
                     {submitError && <p className="field-error">{submitError}</p>}

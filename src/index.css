@@ -4081,3 +4081,48 @@ body:has(.ag-landing) { background:#f6f8f1; }
 /* Celah flex untuk dropdown daftar isi tidak boleh menggeser menu
    Beranda dibanding halaman lain saat dropdown belum terbuka. */
 .site-header .toc-dropdown { margin-left: calc(-6px + 6px * var(--toc-p)); }
+
+/* ===== Syarat & Ketentuan dan Privasi: terang, lengkung, terbaca ===== */
+.legal-main { flex:1; padding:clamp(28px,5vw,56px) clamp(18px,5vw,48px) clamp(64px,8vw,96px); }
+.legal-hero { max-width:1120px; margin:0 auto; background:linear-gradient(145deg,#063d22,#002515 74%); color:#f3f8ee; border-radius:56px 56px 56px 18px; padding:clamp(34px,6vw,64px); box-shadow:0 28px 60px -34px rgba(0,37,21,.65); }
+.legal-hero .tt-eyebrow { color:#b9e58d; }
+.legal-hero h1 { color:#fff; font-size:clamp(2.2rem,5vw,4rem); margin:12px 0 16px; }
+.legal-intro { max-width:68ch; font-size:clamp(1rem,2vw,1.14rem); line-height:1.75; color:rgba(243,248,238,.88); }
+.legal-updated { margin-top:22px; font-size:.9rem; font-weight:700; color:#d9efc7; }
+.legal-layout { max-width:1120px; margin:clamp(28px,5vw,48px) auto 0; display:grid; grid-template-columns:270px minmax(0,1fr); gap:clamp(24px,4vw,48px); align-items:start; }
+.legal-toc { position:sticky; top:96px; display:grid; gap:4px; background:rgba(255,255,255,.72); border:1px solid rgba(0,75,43,.12); border-radius:32px 32px 32px 12px; padding:24px; }
+.legal-toc strong { font-family:var(--font-display); color:var(--brand-primary); margin-bottom:8px; }
+.legal-toc a { padding:7px 9px; border-radius:12px; font-size:.92rem; line-height:1.45; color:#405447; }
+.legal-toc a:hover { background:rgba(44,146,0,.11); color:var(--brand-primary); }
+.legal-sections { display:grid; gap:18px; min-width:0; }
+.legal-section { scroll-margin-top:104px; display:grid; grid-template-columns:52px minmax(0,1fr); gap:18px; background:#fff; border:1px solid rgba(0,75,43,.1); border-radius:38px 38px 38px 14px; padding:clamp(24px,4vw,36px); box-shadow:0 18px 42px -34px rgba(0,37,21,.5); }
+.legal-section:nth-child(even) { border-radius:38px 14px 38px 38px; }
+.legal-number { display:grid; place-items:center; width:48px; height:48px; border-radius:50% 50% 50% 14px; background:#e4f2d8; color:var(--brand-primary); font-family:var(--font-display); font-size:1.25rem; font-weight:800; }
+.legal-section h2 { font-size:clamp(1.3rem,2.6vw,1.7rem); margin:4px 0 12px; }
+.legal-section p { line-height:1.78; color:#33473a; margin-bottom:12px; }
+.legal-section p:last-child { margin-bottom:0; }
+.legal-contact { background:#eef6e6; }
+.legal-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+.legal-wa,.legal-other { display:inline-flex; align-items:center; gap:9px; min-height:50px; border-radius:999px; padding:12px 20px; font-weight:800; }
+.legal-other { border:1.5px solid rgba(0,75,43,.3); background:#fff; color:var(--brand-primary); }
+.legal-other:hover { border-color:var(--brand-primary); }
+.legal-footnote { border-left:4px solid var(--brand-highlight); background:#fff8e8; border-radius:0 20px 20px 0; padding:16px 18px; line-height:1.65; color:#5b4a1e; font-size:.94rem; }
+.sg-footer-bottom a { color:#d9efc7; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.sg-footer-bottom a:hover { color:#fff; }
+.consent-field { border:1.5px solid var(--border-strong); border-radius:var(--radius-lg); background:rgba(44,146,0,.05); padding:16px 18px; }
+.consent-field.error { border-color:var(--danger); background:var(--danger-bg); }
+.consent-label { display:flex; align-items:flex-start; gap:12px; cursor:pointer; line-height:1.6; color:var(--brand-dark); font-size:.96rem; }
+.consent-label input { flex:none; width:22px; height:22px; margin-top:2px; accent-color:var(--brand-primary); cursor:pointer; }
+.consent-label a { color:var(--brand-primary); font-weight:800; text-decoration:underline; text-underline-offset:3px; }
+.consent-field .field-error { display:block; margin-top:10px; padding-left:34px; }
+@media (max-width:860px) {
+  .legal-layout { grid-template-columns:1fr; }
+  .legal-toc { position:static; }
+  .legal-hero { border-radius:40px 40px 40px 14px; }
+}
+@media (max-width:560px) {
+  .legal-section { grid-template-columns:1fr; gap:12px; border-radius:32px 32px 32px 12px; }
+  .legal-section:nth-child(even) { border-radius:32px 12px 32px 32px; }
+  .legal-number { width:42px; height:42px; }
+  .consent-field .field-error { padding-left:0; }
+}

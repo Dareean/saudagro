@@ -41,6 +41,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
             <a href="/#cara-kerja" onClick={go('/#cara-kerja')}>Cara Kerja</a>
             <a href="/kelas" onClick={go('/kelas')}>Kelas Gratis</a>
             <a href="/tentang" onClick={go('/tentang')}>Tentang</a>
+            <a href="/syarat-ketentuan" onClick={go('/syarat-ketentuan')}>Syarat dan Ketentuan</a>
+            <a href="/privasi" onClick={go('/privasi')}>Kebijakan Privasi</a>
             <a href="/daftar" onClick={go('/daftar')}>Daftar</a>
             <a href="/masuk" onClick={go('/masuk')}>Masuk</a>
           </nav>
@@ -66,6 +68,11 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
 
         <div className="sg-footer-bottom">
           <span>© 2026 Saudagro Palu</span>
+          <span>
+            <a href="/syarat-ketentuan" onClick={go('/syarat-ketentuan')}>Syarat dan Ketentuan</a>
+            {' · '}
+            <a href="/privasi" onClick={go('/privasi')}>Kebijakan Privasi</a>
+          </span>
           <span>Harga petani, margin, dan harga peternak tampil terbuka.</span>
           <span>Foto ilustrasi, akan diganti foto mitra.</span>
         </div>

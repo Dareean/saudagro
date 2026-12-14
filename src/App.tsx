@@ -15,6 +15,7 @@ import { HargaPage } from './components/HargaPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
 import { TentangPage } from './components/TentangPage';
+import { LegalPage } from './components/LegalPage';
 import { DemoBanner } from './components/DemoBanner';
 import { LoadingState } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
@@ -28,6 +29,8 @@ function normalizePath(path: string): string {
     clean === '/harga' ||
     clean === '/kelas' ||
     clean === '/tentang' ||
+    clean === '/syarat-ketentuan' ||
+    clean === '/privasi' ||
     clean === '/sengketa' ||
     clean.startsWith('/sengketa/') ||
     clean === '/tani' ||
@@ -242,6 +245,14 @@ const AppRoutes: React.FC = () => {
 
   if (pathname === '/tentang') {
     return <TentangPage onNavigate={navigate} />;
+  }
+
+  if (pathname === '/syarat-ketentuan') {
+    return <LegalPage kind="syarat" onNavigate={navigate} />;
+  }
+
+  if (pathname === '/privasi') {
+    return <LegalPage kind="privasi" onNavigate={navigate} />;
   }
 
   if (pathname === '/harga') {
