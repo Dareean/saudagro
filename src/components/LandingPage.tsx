@@ -1,66 +1,84 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { motion } from 'motion/react';
+
+const HargaChart = lazy(() => import('./HargaChart'));
+const PhotoCarousel = lazy(() => import('./PhotoCarousel'));
+gsap.registerPlugin(ScrollTrigger);
+import {
+  ArrowRight, BadgeCheck, Check, Egg, GraduationCap, HandCoins,
+  MessageCircle, Plus, ReceiptText, Sprout, Wheat,
+} from 'lucide-react';
 import { supabase, IS_DEMO } from '../lib/supabase';
-import { ADMIN_WA_NUMBER, hitungHarga, hitungTotalPesanan } from '../lib/core';
-import { formatRupiah, formatDate, formatNumber } from '../lib/format';
+import { ADMIN_WA_NUMBER, hitungHarga } from '../lib/core';
+import { formatRupiah, formatDate } from '../lib/format';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
-import { ScaleDial } from './ScaleDial';
+import { SkeletonPrice } from './Loading';
 import { BackToTop } from './PageTransition';
 
 interface LandingPageProps { onNavigate: (to: string) => void; }
 
-type Role = 'petani' | 'peternak';
+const STEPS = [
+  ['Daftar sebagai mitra', 'Petani jagung atau peternak mengisi data usaha dan kapasitas melalui formulir pendaftaran.'],
+  ['Verifikasi data', 'Tim Saudagro memeriksa kelengkapan data kelompok tani atau peternak sebelum kemitraan aktif.'],
+  ['Sepakat pada harga', 'Peternak mengajukan kebutuhan jagung, petani mendaftarkan lot siap panen. Harga tiga angka dilihat dua pihak sebelum sepakat.'],
+  ['Kirim dan serah terima', 'Lot jagung diantar ke kandang. Serah terima dicatat dengan timbang, berita acara, dan foto.'],
+];
 
-/**
- * Landing "Jarum Terbuka" (arah taste dari Claude, 14 Des 2026).
- * Gambar utamanya aturan harga itu sendiri: muka timbangan 100 garis,
- * satu putaran = harga dibayar peternak, busur hijau diterima petani,
- * irisan oranye margin Saudagro. Oranye hanya berarti potongan Saudagro.
- * Margin maks. 5% dari harga petani, jadi irisan oranye sekitar 4,76
- * dari 100 garis, dihitung dari data, bukan digambar tetap.
- */
+const FAQ = [
+  ['Siapa saja yang bisa jadi mitra?', 'Petani atau kelompok tani jagung dan peternak ayam petelur dari wilayah mana saja. Uji coba Tahap 1 dimulai di Sigi dan Palu, dan pengaktifan mitra dari wilayah lain mengikuti verifikasi serta kesiapan rute pengiriman.'],
+  ['Bagaimana harga jagung ditentukan?', 'Dari harga referensi mingguan: harga petani mitra dan harga pasar di wilayah kemitraan. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.'],
+  ['Kapan petani menerima dana?', 'Dana ditahan sampai jagung diterima dan serah terima tercatat. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.'],
+  ['Kalau jagung tidak sesuai mutu, bagaimana?', 'Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.'],
+  ['Apakah kelas bulanannya berbayar?', 'Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.'],
+];
+
+const PHOTO = {
+  field: 'https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1600',
+  cob: 'https://images.pexels.com/photos/37924359/pexels-photo-37924359.jpeg?auto=compress&cs=tinysrgb&w=900',
+  hen: 'https://images.pexels.com/photos/2255459/pexels-photo-2255459.jpeg?auto=compress&cs=tinysrgb&w=900',
+  egg: 'https://images.pexels.com/photos/10276378/pexels-photo-10276378.jpeg?auto=compress&cs=tinysrgb&w=900',
+};
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
   const [hargaLoading, setHargaLoading] = useState(true);
-  const [role, setRole] = useState<Role>('petani');
-  const [kg, setKg] = useState(1000);
-  const [pastHero, setPastHero] = useState(false);
+  const [showStickyCta, setShowStickyCta] = useState(false);
   const [showToc, setShowToc] = useState(false);
-  const [activeSection, setActiveSection] = useState('hitung');
-  const [disputeOpen, setDisputeOpen] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
+  const [activeSection, setActiveSection] = useState('layanan');
+  const [barsMounted, setBarsMounted] = useState(false);
+  const [selectedRatio, setSelectedRatio] = useState<string | null>(null);
+  const [hargaHistory, setHargaHistory] = useState<{ harga_per_kg: number; berlaku_dari: string }[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let active = true;
-    supabase.from('harga_referensi').select('harga_per_kg, berlaku_dari')
-      .order('berlaku_dari', { ascending: true }).limit(12)
-      .then(({ data }) => {
-        if (!active) return;
-        const rows = (data as { harga_per_kg: number; berlaku_dari: string }[]) || [];
-        if (rows.length) setHargaRef(rows[rows.length - 1]);
-        setHargaLoading(false);
-      });
-    return () => { active = false; };
+    const onScroll = () => setShowStickyCta(window.scrollY > 560);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    const hero = heroRef.current;
+    const hero = document.querySelector('.hero-section');
     if (!hero) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-        setPastHero(past);
-        setShowToc(past);
-      },
-      { rootMargin: '-72px 0px 0px 0px' },
+      ([entry]) => setShowToc(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { rootMargin: '-120px 0px 0px 0px' },
     );
     observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const ids = ['hitung', 'cara-kerja', 'pakan', 'aturan', 'kelas'];
+    const raf = requestAnimationFrame(() => setBarsMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    const ids = ['layanan', 'apa-itu', 'cara-kerja', 'harga', 'faq'];
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) setActiveSection(e.target.id); }),
       { rootMargin: '-30% 0px -60% 0px' },
@@ -69,401 +87,405 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    supabase.from('harga_referensi').select('harga_per_kg, berlaku_dari')
+      .order('berlaku_dari', { ascending: true }).limit(12)
+      .then(({ data }) => {
+        if (!active) return;
+        const rows = (data as { harga_per_kg: number; berlaku_dari: string }[]) || [];
+        setHargaHistory(rows);
+        if (rows.length) setHargaRef(rows[rows.length - 1]);
+        setHargaLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+
+  // GSAP + ScrollTrigger + Lenis: gerak premium, mati total di reduced-motion.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // anchors dimatikan: navigasi hash ditangani App. Bila Lenis ikut
+    // menangani klik anchor, tujuannya dihitung saat drawer mobile masih
+    // terbuka dan scroll meleset setinggi drawer.
+    const lenis = new Lenis({ duration: 1.15, anchors: false });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    const ctx = gsap.context(() => {
+      gsap.from('.ag-hero-copy > *', { y: 34, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+      gsap.from('.ag-glass', { y: 44, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.45 });
+      gsap.to('.ag-hero-photo', { yPercent: 12, ease: 'none',
+        scrollTrigger: { trigger: '.ag-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      // Rute perjalanan jagung menggambar mengikuti scroll di bagian cara kerja,
+      // versi berkelok desktop dan versi vertikal mobile.
+      gsap.utils.toArray<SVGPathElement>('.ag-route-path').forEach((path) => {
+        gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
+          scrollTrigger: { trigger: '#cara-kerja', start: 'top 72%', end: 'bottom 60%', scrub: 0.6 } });
+      });
+      gsap.utils.toArray<HTMLElement>('.ag-stop-dot').forEach((dot) => {
+        gsap.from(dot, { scale: 0, duration: 0.45, ease: 'back.out(2.2)',
+          scrollTrigger: { trigger: dot, start: 'top 82%' } });
+      });
+      gsap.utils.toArray<HTMLElement>('.ag-card, .ag-steps li, .ag-arch, .ag-phone, .ag-panel').forEach((el, i) => {
+        gsap.from(el, { y: 40, opacity: 0, duration: 0.8, delay: (i % 4) * 0.08, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%' } });
+      });
+      // Angka band statistik menghitung naik saat terlihat.
+      gsap.utils.toArray<HTMLElement>('.ag-band strong[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count || 0);
+        const suffix = el.dataset.suffix || '';
+        const obj = { v: 0 };
+        gsap.to(obj, { v: target, duration: 1.4, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%' },
+          onUpdate: () => { el.textContent = `${Math.round(obj.v)}${suffix}`; } });
+      });
+    }, rootRef);
+    return () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
+  }, []);
+
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
-  const farmerShare = harga ? harga.hargaPetaniPerKg / harga.hargaJualPerKg : 0;
-  const marginShare = harga ? harga.marginPerKg / harga.hargaJualPerKg : 0;
-  const marginLines = (marginShare * 100).toFixed(2).replace('.', ',');
-  const total = hargaRef && kg > 0 ? hitungTotalPesanan(hargaRef.harga_per_kg, kg) : null;
   const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro, saya mau bertanya soal kemitraan.')}`;
   const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(to); };
-  const daftarLabel = role === 'petani' ? 'Daftar sebagai petani mitra' : 'Daftar sebagai peternak mitra';
-
-  const dialLabel = harga && hargaRef
-    ? `Muka timbangan 100 garis. Satu putaran penuh adalah ${formatRupiah(harga.hargaJualPerKg)} per kg yang dibayar peternak. Bagian hijau ${formatRupiah(hargaRef.harga_per_kg)} diterima petani. Irisan oranye ${formatRupiah(harga.marginPerKg)}, yaitu margin Saudagro maksimal 5 persen dari harga petani, sekitar ${marginLines} dari 100 garis.`
-    : 'Muka timbangan dengan jarum di nol. Harga acuan minggu ini belum diumumkan.';
 
   return (
-    <div className="page-shell jarum-landing">
+    <div className="page-shell ag-landing" ref={rootRef}>
       <SiteHeader
         currentPath="/" onNavigate={onNavigate} showLogin
-        variant="jarum" pastHero={pastHero}
-        hargaAcuan={harga && hargaRef ? {
-          label: `${formatRupiah(harga.hargaJualPerKg)}/kg`,
-          farmerShare, marginShare,
-        } : null}
         tocVisible={showToc} tocActiveId={activeSection}
         tocItems={[
-          { id: 'hitung', label: 'Hitung punyamu' },
+          { id: 'layanan', label: 'Layanan mitra' },
+          { id: 'apa-itu', label: 'Apa itu Saudagro' },
           { id: 'cara-kerja', label: 'Cara kerja' },
-          { id: 'pakan', label: 'Pakan bareng' },
-          { id: 'aturan', label: 'Aturan main' },
-          { id: 'kelas', label: 'Kelas gratis' },
+          { id: 'harga', label: 'Harga transparan' },
+          { id: 'faq', label: 'Tanya jawab' },
         ]}
       />
       <main>
-        {/* 1. HERO: judul, pilihan peran, timbangan, tiga angka, satu tombol */}
-        <section className="jarum-hero" ref={heroRef}>
-          <div className="jarum-wrap jarum-hero-grid">
-            <div className="jarum-hero-copy">
-              <h1>Jagung dari petani, langsung ke peternak ayam petelur</h1>
-              <div className="jarum-role" role="radiogroup" aria-label="Saya datang sebagai">
-                <button
-                  type="button" role="radio" aria-checked={role === 'petani'}
-                  className={role === 'petani' ? 'on' : ''}
-                  onClick={() => setRole('petani')}
-                >
-                  Saya jual jagung
-                </button>
-                <button
-                  type="button" role="radio" aria-checked={role === 'peternak'}
-                  className={role === 'peternak' ? 'on' : ''}
-                  onClick={() => setRole('peternak')}
-                >
-                  Saya beli pakan
-                </button>
+        {/* HERO terang lapang: foto ladang memudar ke latar, kartu kaca harga */}
+        <section className="hero-section ag-hero">
+          <img className="ag-hero-photo" src={PHOTO.field} alt="Ladang jagung hijau membentang sampai ke horizon" loading="eager" />
+          <div className="container ag-hero-inner">
+            <div className="ag-hero-copy">
+              <h1>Jagung dari ladang petani,<span>sampai ke kandang peternak.</span></h1>
+              <p className="ag-lede">
+                Saudagro mempertemukan petani jagung dan peternak ayam petelur
+                dari berbagai wilayah dalam satu kemitraan. Uji coba Tahap 1
+                dimulai di Sigi dan Palu. Harga tiga angka, terbuka, dan margin
+                kami <strong>maksimal 5 persen</strong> tampil terpisah di
+                setiap pesanan.
+              </p>
+              <div className="ag-actions">
+                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate('/daftar')}>
+                  Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
+                </motion.button>
+                <a href="/#cara-kerja" className="ag-btn ag-btn-ghost" onClick={go('/#cara-kerja')}>
+                  Lihat cara kerja
+                </a>
               </div>
-              {harga && hargaRef ? (
-                <>
-                  <dl className="jarum-three">
-                    <div className="jarum-three-farmer">
-                      <dt>Diterima petani</dt>
-                      <dd>{formatRupiah(hargaRef.harga_per_kg)}<span>/kg</span></dd>
-                    </div>
-                    <div className="jarum-three-margin">
-                      <dt>Margin Saudagro, maks. 5% dari harga petani</dt>
-                      <dd>{formatRupiah(harga.marginPerKg)}<span>/kg</span></dd>
-                    </div>
-                    <div className="jarum-three-total">
-                      <dt>Dibayar peternak</dt>
-                      <dd>{formatRupiah(harga.hargaJualPerKg)}<span>/kg</span></dd>
-                    </div>
-                  </dl>
-                  <p className="jarum-price-date">
-                    Harga acuan, berlaku {formatDate(hargaRef.berlaku_dari)}.
-                    {IS_DEMO ? ' Data contoh mode demo.' : ''}
-                  </p>
-                </>
-              ) : (
-                <p className="jarum-price-date" aria-live="polite">
-                  {hargaLoading
-                    ? 'Memuat harga acuan minggu ini…'
-                    : 'Harga minggu ini belum diumumkan. Tanya admin lewat WhatsApp untuk angka terbaru.'}
-                </p>
-              )}
-              <button type="button" className="jarum-cta" onClick={() => onNavigate('/daftar')}>
-                {daftarLabel} <ArrowRight size={18} aria-hidden="true" />
-              </button>
             </div>
-            <figure className="jarum-hero-dial">
-              <ScaleDial
-                farmerShare={farmerShare}
-                marginShare={marginShare}
-                label={dialLabel}
-                swingKey={role}
-                centerTop={harga ? 'Dibayar peternak' : undefined}
-                centerMain={harga ? formatRupiah(harga.hargaJualPerKg) : undefined}
-              />
-              <figcaption>
-                {harga
-                  ? <>Satu putaran penuh adalah harga dibayar peternak. Hijau diterima petani.
-                    Irisan oranye adalah margin Saudagro, sekitar <strong>{marginLines} dari 100 garis</strong>.
-                    Hitung sendiri garisnya.</>
-                  : 'Jarum di nol sampai harga acuan minggu ini diumumkan.'}
-              </figcaption>
-            </figure>
+            <aside className="ag-glass" aria-label="Harga referensi jagung minggu ini">
+              {hargaRef && harga ? (
+                <>
+                  <div className="ag-glass-head">
+                    <span>Harga referensi jagung</span>
+                    <em>{IS_DEMO ? 'Data contoh' : 'Mingguan'}</em>
+                  </div>
+                  <p className="ag-glass-price">{formatRupiah(hargaRef.harga_per_kg)}<span>/kg diterima petani</span></p>
+                  <dl>
+                    <div><dt>Margin Saudagro, maks. 5%</dt><dd>+{formatRupiah(harga.marginPerKg)}</dd></div>
+                    <div><dt>Dibayar peternak</dt><dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd></div>
+                  </dl>
+                  <p className="ag-glass-foot">Berlaku dari {formatDate(hargaRef.berlaku_dari)}, diperbarui tiap minggu.</p>
+                </>
+              ) : hargaLoading ? <SkeletonPrice /> : (
+                <p className="ag-glass-empty">Harga referensi minggu ini diumumkan admin kepada mitra terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.</p>
+              )}
+            </aside>
           </div>
-          <svg className="jarum-hero-arc" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,90 L0,90 Q720,-70 1440,90 Z" />
+          <svg className="ag-scallop" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path className="ag-scallop-back" d="M0,120 L0,78 Q90,8 180,78 T360,78 T540,78 T720,78 T900,78 T1080,78 T1260,78 T1440,78 L1440,120 Z" />
+            <path d="M0,120 L0,92 Q60,18 120,92 T240,92 T360,92 T480,92 T600,92 T720,92 T840,92 T960,92 T1080,92 T1200,92 T1320,92 T1440,92 L1440,120 Z" />
           </svg>
         </section>
 
-        {/* 2. KALKULATOR */}
-        <section id="hitung" className="jarum-section">
-          <div className="jarum-wrap jarum-calc-grid">
-            <div>
-              <h2>Hitung punyamu</h2>
-              <p className="jarum-lede">
-                Isi berapa kilo jagungnya. Keluar rupiah untuk ketiga pihak,
-                termasuk potongan Saudagro dalam rupiah, bukan cuma persen.
-              </p>
-              <label className="jarum-kg-label" htmlFor="jarum-kg">Jumlah jagung (kg)</label>
-              <div className="jarum-kg-row">
-                <input
-                  id="jarum-kg" type="number" inputMode="numeric" min={1} max={100000}
-                  value={kg}
-                  onChange={(e) => setKg(Math.max(0, Math.min(100000, Number(e.target.value) || 0)))}
-                />
-                <span>kg</span>
-              </div>
-              <input
-                type="range" min={100} max={10000} step={100} value={Math.min(10000, Math.max(100, kg))}
-                aria-label="Geser jumlah jagung dalam kilogram"
-                onChange={(e) => setKg(Number(e.target.value))}
-                className="jarum-range"
-              />
-              <div className="jarum-range-scale" aria-hidden="true"><span>100 kg</span><span>10.000 kg</span></div>
+        {/* LAYANAN */}
+        <section id="layanan" className="ag-section ag-services">
+          <img className="ag-services-bg" src={PHOTO.hen} alt="" aria-hidden="true" loading="lazy" />
+          <div className="container">
+            <p className="ag-eyebrow"><Sprout size={15} aria-hidden="true" /> Yang mitra dapatkan</p>
+            <h2 className="ag-h2 ag-center">Kemitraan yang angkanya bisa diperiksa</h2>
+            <p className="ag-sub ag-center">Empat aturan main yang membuat petani dan peternak berani sepakat.</p>
+            <div className="ag-cards">
+              {[
+                [ReceiptText, 'Harga Tiga Angka Terbuka', 'Harga petani, margin Saudagro maksimal 5 persen, dan harga dibayar peternak tampil terpisah di setiap pesanan.'],
+                [HandCoins, 'Dana Rilis 3 Hari', 'Dana ditahan sampai serah terima tercatat. Belum ada konfirmasi dalam 3 hari, dana rilis otomatis ke petani.'],
+                [Egg, 'Mutu Telur 7 Hari', 'Peternak mitra menjaga perputaran stok telur maksimal 7 hari sejak produksi, supaya telur tetap segar.'],
+                [GraduationCap, 'Kelas Gratis Bulanan', 'Kelas teknis dan konsultasi gratis tiap bulan untuk petani dan peternak anggota.'],
+              ].map(([Icon, title, text]) => {
+                const I = Icon as typeof ReceiptText;
+                return (
+                  <motion.article className="ag-card" key={title as string} whileHover={{ y: -6 }} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}>
+                    <span className="ag-card-icon"><I size={24} strokeWidth={1.7} aria-hidden="true" /></span>
+                    <h3>{title as string}</h3>
+                    <p>{text as string}</p>
+                  </motion.article>
+                );
+              })}
             </div>
-            <div className="jarum-calc-result" aria-live="polite">
-              {total && hargaRef ? (
-                <>
-                  <p className="jarum-calc-for">
-                    Untuk {formatNumber(kg)} kg pada harga acuan {formatDate(hargaRef.berlaku_dari)}
-                    {IS_DEMO ? ' (data contoh)' : ''}:
-                  </p>
-                  <dl className="jarum-three jarum-three-big">
-                    <div className="jarum-three-farmer">
-                      <dt>Diterima petani</dt><dd>{formatRupiah(total.hargaPetani)}</dd>
-                    </div>
-                    <div className="jarum-three-margin">
-                      <dt>Margin Saudagro, maks. 5% dari harga petani</dt><dd>{formatRupiah(total.margin)}</dd>
-                    </div>
-                    <div className="jarum-three-total">
-                      <dt>Dibayar peternak</dt><dd>{formatRupiah(total.hargaTotal)}</dd>
-                    </div>
-                  </dl>
-                  <ScaleDial
-                    mini farmerShare={farmerShare} marginShare={marginShare}
-                    label={dialLabel} swingKey={kg} className="jarum-calc-dial"
-                  />
-                </>
-              ) : (
-                <p className="jarum-lede">
-                  Harga minggu ini belum diumumkan, jadi hitungannya belum bisa
-                  ditampilkan. Jarum tetap di nol, kami tidak mengarang angka.
-                </p>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. CARA KERJA: garis hari, petani kiri, peternak kanan */}
-        <section id="cara-kerja" className="jarum-section jarum-work">
-          <div className="jarum-wrap">
-            <h2>Cara kerja, dari pesan sampai dana cair</h2>
-            <p className="jarum-lede">
-              Petani di kiri garis, peternak di kanan. Jarak antar hari
-              mengikuti waktu nyata: tiga hari dari serah terima ke dana cair.
+            <p className="ag-center ag-more">
+              <a href="/kelas" onClick={go('/kelas')}>Lihat kelas gratis mitra <ArrowRight size={16} aria-hidden="true" /></a>
             </p>
-            <div className="jarum-timeline">
-              <div className="jarum-tl-head" aria-hidden="true">
-                <span>Petani</span><span>Peternak</span>
-              </div>
 
-              <div className="jarum-tl-row right">
-                <div className="jarum-tl-card">
-                  <h3>Pesan, tiga angka terlihat</h3>
-                  <p>
-                    Peternak mengajukan kebutuhan jagung, petani mendaftarkan lot
-                    siap panen. Harga petani, margin Saudagro maksimal 5 persen
-                    dari harga petani, dan harga dibayar peternak dilihat dua
-                    pihak sebelum sepakat.
-                  </p>
-                </div>
-              </div>
-
-              <div className="jarum-tl-h0">
-                <p className="jarum-tl-day">H0</p>
-                <h3>Serah terima: ditimbang dan difoto</h3>
-                <p>
-                  Jagung diantar ke kandang. Di titik ini dua pihak bertemu:
-                  hasil timbang dan foto serah terima dicatat, lalu dana
-                  peternak ditahan sampai jagung diterima.
-                </p>
-                <figure className="jarum-tl-photo">
-                  <img
-                    src="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=900"
-                    alt="Ladang jagung hijau di lahan petani" loading="lazy"
-                  />
-                  <figcaption>Foto ilustrasi, akan diganti foto serah terima mitra.</figcaption>
-                </figure>
-                <button
-                  type="button" className="jarum-dispute-toggle"
-                  aria-expanded={disputeOpen}
-                  onClick={() => setDisputeOpen((v) => !v)}
-                >
-                  Ada yang tidak cocok? {disputeOpen ? 'Tutup' : 'Lihat jalurnya'}
-                </button>
-                {disputeOpen && (
-                  <div className="jarum-dispute">
-                    <p>
-                      Peternak mengajukan sengketa dari halaman pesanan dan
-                      mengirim bukti timbang, foto, dan catatan serah terima.
-                    </p>
-                    <p>
-                      <strong>Sengketa aktif menahan dana.</strong> Dana tidak
-                      rilis pada jadwal hari ketiga selama sengketa berjalan.
-                      Ketua Saudagro memutuskan maksimal 7 hari sejak sengketa
-                      diajukan lengkap dengan buktinya, dan dana mengikuti
-                      putusan itu.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="jarum-tl-row left">
-                <div className="jarum-tl-card">
-                  <p className="jarum-tl-day">H+1</p>
-                  <h3>Menunggu konfirmasi</h3>
-                  <p>Peternak memeriksa jagung yang diterima. Dana masih ditahan.</p>
-                </div>
-              </div>
-
-              <div className="jarum-tl-row right">
-                <div className="jarum-tl-card">
-                  <p className="jarum-tl-day">H+2</p>
-                  <h3>Pengingat dikirim</h3>
-                  <p>Belum ada konfirmasi, pengingat dikirim supaya tidak ada yang lupa.</p>
-                </div>
-              </div>
-
-              <div className="jarum-tl-row left jarum-tl-final">
-                <div className="jarum-tl-card">
-                  <p className="jarum-tl-day">H+3</p>
-                  <h3>Dana cair ke petani</h3>
-                  <p>
-                    Bila peternak belum konfirmasi dalam 3 hari setelah serah
-                    terima tercatat, dana rilis otomatis ke petani, kecuali
-                    ada sengketa aktif yang menahannya.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4. PAKAN BARENG: 20 blok @5 kg */}
-        <section id="pakan" className="jarum-section">
-          <div className="jarum-wrap">
-            <h2>Pakan bareng, 100 kg dihitung dengan mata</h2>
-            <p className="jarum-lede">
-              Pakan dibeli kolektif dengan komposisi acuan 15 dedak, 35
-              konsentrat, 50 jagung. Di bawah ini 100 kg sebagai 20 blok,
-              satu blok 5 kg. Hitung bloknya.
-            </p>
-            <div
-              className="jarum-blocks" role="img"
-              aria-label="Komposisi acuan pakan 100 kilogram: 3 blok dedak sama dengan 15 kilogram, 7 blok konsentrat sama dengan 35 kilogram, 10 blok jagung sama dengan 50 kilogram."
-            >
-              {Array.from({ length: 20 }, (_, i) => (
-                <span
-                  key={i} aria-hidden="true"
-                  className={`jarum-block ${i < 3 ? 'dedak' : i < 10 ? 'konsentrat' : 'jagung'}`}
-                >
-                  5
-                </span>
+            <div className="ag-band" aria-label="Angka aturan kemitraan Saudagro">
+              {([
+                [5, '%', 'Margin maksimal, tampil terpisah'],
+                [3, ' hari', 'Dana rilis otomatis'],
+                [7, ' hari', 'Batas stok telur mitra'],
+                [50, '%', 'Jagung dalam acuan pakan'],
+              ] as const).map(([num, suffix, label]) => (
+                <div key={label}><strong data-count={num} data-suffix={suffix}>{num}{suffix}</strong><span>{label}</span></div>
               ))}
             </div>
-            <ul className="jarum-blocks-legend">
-              <li><i className="dedak" /> Dedak, 3 blok, 15 kg</li>
-              <li><i className="konsentrat" /> Konsentrat, 7 blok, 35 kg</li>
-              <li><i className="jagung" /> Jagung dari petani mitra, 10 blok, 50 kg</li>
-            </ul>
-            <p className="jarum-note">Komposisi acuan, dasar hitung yang sama untuk semua anggota.</p>
           </div>
         </section>
 
-        {/* 5. ATURAN MAIN: tiga kalimat besar */}
-        <section id="aturan" className="jarum-section jarum-rules">
-          <div className="jarum-wrap">
-            <h2>Aturan main yang bisa ditagih</h2>
-            <ol className="jarum-rules-list">
-              <li>
-                <span aria-hidden="true">1</span>
-                <p>
-                  Telur tidak dibeli lewat Saudagro. Aturan 7 hari adalah
-                  aturan mutu peternak mitra: perputaran stok telur maksimal
-                  7 hari sejak produksi, supaya telur tetap segar.
-                </p>
-              </li>
-              <li>
-                <span aria-hidden="true">2</span>
-                <p>
-                  Setiap serah terima ditimbang dan difoto. Catatannya bisa
-                  diperiksa petani dan peternak.
-                </p>
-              </li>
-              <li>
-                <span aria-hidden="true">3</span>
-                <p>
-                  Sengketa menahan dana dan diputuskan ketua maksimal 7 hari
-                  berdasarkan bukti. Dana mengikuti putusan.
-                </p>
-              </li>
-            </ol>
-          </div>
-        </section>
-
-        {/* 6. KELAS GRATIS */}
-        <section id="kelas" className="jarum-section jarum-class">
-          <div className="jarum-wrap jarum-class-grid">
-            <div>
-              <h2>Kelas gratis tiap bulan</h2>
-              <p className="jarum-lede">
-                Kelas teknis dan konsultasi untuk petani dan peternak mitra,
-                tanpa biaya. Alasan datang tanpa harus transaksi dulu.
-              </p>
-            </div>
-            <div className="jarum-class-next">
-              <p className="jarum-class-when">Jadwal berikutnya belum diumumkan.</p>
+        {/* TEKNOLOGI: ponsel dashboard mitra + panel kemitraan */}
+        <section id="apa-itu" className="ag-section ag-tech">
+          <div className="container ag-tech-grid">
+            <div className="ag-tech-copy">
+              <p className="ag-eyebrow">Sederhana, jelas, tercatat</p>
+              <h2 className="ag-h2">Harga dan pesanan,<span>terlihat dari ponsel Anda.</span></h2>
               <p>
-                Jadwal resmi diumumkan admin. Lihat halaman kelas, atau tanya
-                langsung lewat WhatsApp.
+                Saudagro adalah kemitraan rantai pasok jagung antara petani
+                jagung dan peternak ayam petelur, dari wilayah mana saja.
+                Perjalanan awalnya dimulai dari petani Sigi ke peternak Palu.
+                Mitra melihat harga
+                referensi mingguan, mengajukan pesanan atau lot panen, dan
+                mengikuti dana sampai rilis, semua dari satu tempat.
               </p>
-              <p className="jarum-class-links">
-                <a href="/kelas" onClick={go('/kelas')}>Lihat kelas gratis <ArrowRight size={16} aria-hidden="true" /></a>
-                <a href={waLink} target="_blank" rel="noreferrer">
-                  <MessageCircle size={16} aria-hidden="true" /> Tanya admin di WhatsApp
-                </a>
-              </p>
+              <div className="ag-arches" aria-hidden="true">
+                <img className="ag-arch ag-arch-tall" src={PHOTO.cob} alt="" loading="lazy" />
+                <img className="ag-arch ag-arch-round" src={PHOTO.egg} alt="" loading="lazy" />
+              </div>
+              <Suspense fallback={null}>
+                <PhotoCarousel photos={[
+                  { src: PHOTO.field, alt: 'Ladang jagung hijau membentang', caption: 'Ladang jagung petani mitra' },
+                  { src: PHOTO.cob, alt: 'Tongkol jagung matang oranye', caption: 'Panen jagung siap lot' },
+                  { src: PHOTO.hen, alt: 'Ayam petelur cokelat di kandang', caption: 'Kandang peternak mitra' },
+                  { src: PHOTO.egg, alt: 'Telur cokelat dalam tray', caption: 'Telur segar maksimal 7 hari' },
+                ]} />
+              </Suspense>
+              <ul className="ag-checks">
+                {['Harga terlihat sebelum pesan', 'Serah terima tercatat dengan timbang dan foto', 'Mudah dipakai dari ponsel'].map((t) => (
+                  <li key={t}><span><Check size={14} aria-hidden="true" /></span>{t}</li>
+                ))}
+              </ul>
+              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate('/daftar')}>
+                Mulai daftar mitra <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="ag-devices">
+              <div className="ag-phone" aria-label="Contoh tampilan dashboard mitra Saudagro di ponsel">
+                <div className="ag-phone-notch" aria-hidden="true" />
+                <p className="ag-phone-hello">Halo, Mitra Saudagro</p>
+                <p className="ag-phone-sub">Ringkasan kemitraan Anda</p>
+                <div className="ag-phone-card">
+                  <span>Harga referensi jagung</span>
+                  <strong>{hargaRef ? `${formatRupiah(hargaRef.harga_per_kg)}/kg` : 'Mingguan'}</strong>
+                  <small>{IS_DEMO ? 'Data contoh mode demo' : 'Diperbarui tiap minggu'}</small>
+                </div>
+                <div className="ag-phone-rows">
+                  <div><span>Pesanan aktif</span><strong>Menunggu kirim</strong></div>
+                  <div><span>Dana ditahan</span><strong>Rilis maks. 3 hari</strong></div>
+                  <div><span>Kelas bulan ini</span><strong>Gratis untuk mitra</strong></div>
+                </div>
+                <div className="ag-phone-nav" aria-hidden="true">
+                  <span className="on">Beranda</span><span>Pesanan</span><span>Dana</span><span>Kelas</span>
+                </div>
+              </div>
+
+              <div className="ag-panel">
+                <p className="ag-panel-title">Ringkasan kemitraan petani dan peternak</p>
+                <img src={PHOTO.hen} alt="Ayam petelur cokelat berkumpul di area kandang" loading="lazy" />
+                <span className="ag-panel-label">Foto ilustrasi</span>
+                <dl>
+                  <div><dt><Wheat size={15} aria-hidden="true" /> Petani jagung</dt><dd>Lot jagung siap panen</dd></div>
+                  <div><dt><Egg size={15} aria-hidden="true" /> Peternak ayam petelur</dt><dd>Kebutuhan pakan tercatat</dd></div>
+                  <div><dt><BadgeCheck size={15} aria-hidden="true" /> Serah terima</dt><dd>Timbang, berita acara, foto</dd></div>
+                </dl>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 7. AJAKAN DAFTAR: pilihan peran terbawa dari hero */}
-        <section className="jarum-section jarum-join">
-          <div className="jarum-wrap">
-            <h2>
-              {role === 'petani'
-                ? 'Jual jagung dengan potongan yang bisa Anda hitung sendiri.'
-                : 'Beli pakan dengan potongan yang bisa Anda hitung sendiri.'}
-            </h2>
-            <p className="jarum-lede">
-              Mitra bisa berasal dari wilayah mana saja. Uji coba Tahap 1
-              dimulai di Sigi dan Palu sebagai wilayah awal, bukan batas
-              kemitraan. Data Anda diverifikasi tim Saudagro sebelum
-              kemitraan aktif.
-            </p>
-            <div className="jarum-role" role="radiogroup" aria-label="Saya datang sebagai">
-              <button
-                type="button" role="radio" aria-checked={role === 'petani'}
-                className={role === 'petani' ? 'on' : ''}
-                onClick={() => setRole('petani')}
-              >
-                Saya jual jagung
-              </button>
-              <button
-                type="button" role="radio" aria-checked={role === 'peternak'}
-                className={role === 'peternak' ? 'on' : ''}
-                onClick={() => setRole('peternak')}
-              >
-                Saya beli pakan
+        {/* CARA KERJA: perjalanan jagung petani ke peternak, rute jadi tulang punggung */}
+        <section id="cara-kerja" className="ag-section ag-journey">
+          <div className="container">
+            <div className="ag-journey-head">
+              <div>
+                <p className="ag-eyebrow">Cara kerja</p>
+                <h2 className="ag-h2">Dari daftar sampai jagung di kandang</h2>
+                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak di wilayah mana saja, mengikuti perjalanan jagungnya. Rute awal Tahap 1 berjalan dari Sigi ke Palu.</p>
+              </div>
+              <p className="ag-journey-legend" aria-hidden="true">
+                <span className="ag-legend-start"><i />Petani jagung</span>
+                <span className="ag-legend-arrow">→</span>
+                <span className="ag-legend-end"><i />Peternak ayam petelur</span>
+              </p>
+            </div>
+            <div className="ag-journey-board">
+              <svg className="ag-journey-route" viewBox="0 0 1200 620" preserveAspectRatio="none" aria-hidden="true">
+                <path className="ag-route-track" pathLength={1} d="M70,150 C260,60 330,300 520,330 C700,358 760,120 950,150 C1040,164 1100,240 1130,330" fill="none" />
+                <path className="ag-route-path" pathLength={1} d="M70,150 C260,60 330,300 520,330 C700,358 760,120 950,150 C1040,164 1100,240 1130,330" fill="none" />
+              </svg>
+              <svg className="ag-journey-route-v" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true">
+                <path className="ag-route-track" pathLength={1} d="M30,10 C52,220 8,420 30,620 C46,760 20,880 30,990" fill="none" />
+                <path className="ag-route-path" pathLength={1} d="M30,10 C52,220 8,420 30,620 C46,760 20,880 30,990" fill="none" />
+              </svg>
+              <ol className="ag-steps">
+                {STEPS.map(([title, text], i) => (
+                  <li key={title} className={`ag-stop ag-stop-${i + 1}`}>
+                    <span className="ag-stop-dot" aria-hidden="true" />
+                    <span className="ag-step-no" aria-hidden="true">{i + 1}</span>
+                    {i === 0 && (
+                      <figure className="ag-stop-photo ag-stop-arch">
+                        <img src={PHOTO.field} alt="Ladang jagung hijau di lahan petani" loading="lazy" />
+                        <figcaption>Foto ilustrasi</figcaption>
+                      </figure>
+                    )}
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                    {i === 2 && (
+                      <p className="ag-stop-price" aria-hidden="true">
+                        <span>Harga petani</span><i /><span>Margin maks. 5%</span><i /><span>Dibayar peternak</span>
+                      </p>
+                    )}
+                    {i === 3 && (
+                      <figure className="ag-stop-photo ag-stop-blob">
+                        <img src={PHOTO.hen} alt="Ayam petelur cokelat di area kandang peternak" loading="lazy" />
+                        <figcaption>Foto ilustrasi</figcaption>
+                      </figure>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* HARGA + PAKAN */}
+        <section id="harga" className="ag-section ag-soft">
+          <div className="container ag-price-grid">
+            <div>
+              <p className="ag-eyebrow">Harga transparan</p>
+              <h2 className="ag-h2">Tiga angka yang sama<span>dilihat dua pihak.</span></h2>
+              <p className="ag-body">
+                Harga referensi ditetapkan tiap minggu dari harga petani mitra
+                dan harga pasar di wilayah kemitraan. Pada awal Tahap 1,
+                acuannya harga petani Sigi dan pasar Palu. Margin Saudagro
+                dibatasi maksimal
+                5 persen dan tidak pernah disembunyikan di dalam harga.
+              </p>
+              {hargaRef && harga ? (
+                <dl className="ag-ledger">
+                  <div><dt>Harga petani</dt><dd>{formatRupiah(hargaRef.harga_per_kg)}/kg</dd></div>
+                  <div><dt>Margin Saudagro, maks. 5%</dt><dd>{formatRupiah(harga.marginPerKg)}/kg</dd></div>
+                  <div className="ag-ledger-total"><dt>Dibayar peternak</dt><dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd></div>
+                </dl>
+              ) : (
+                <p className="ag-body">Harga referensi minggu ini diumumkan admin kepada mitra terdaftar.</p>
+              )}
+              <Suspense fallback={null}>
+                <HargaChart data={hargaHistory} demo={IS_DEMO} />
+              </Suspense>
+              {IS_DEMO && <p className="ag-note">Angka di halaman ini adalah data contoh mode demo. Belum ada uang mitra yang bergerak.</p>}
+            </div>
+            <div className="ag-feed">
+              <img src={PHOTO.cob} alt="Tongkol jagung matang berwarna oranye dengan kelobot terbuka" loading="lazy" />
+              <span className="ag-panel-label">Foto ilustrasi</span>
+              <h3>Pakan dibeli kolektif, acuannya terbuka</h3>
+              <p>Komposisi acuan pakan anggota tetap, supaya semua menghitung dari dasar yang sama. Ketuk satu bagian untuk menyorotnya.</p>
+              <div className="ratio-bar ag-ratio" role="img" aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung">
+                {([['dedak', '15', 'Dedak', 0], ['konsentrat', '35', 'Konsentrat', 45], ['jagung', '50', 'Jagung', 90]] as const).map(([key, num, name, delay]) => (
+                  <div key={key}
+                    className={`ratio-segment ${key}${selectedRatio && selectedRatio !== key ? ' is-dim' : ''}`}
+                    style={{ width: barsMounted ? `${num}%` : '0%', transitionDelay: `${delay}ms` }}>
+                    <span className="ratio-num">{num}</span>
+                    <span className="ratio-name">{name}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="ratio-legend" role="group" aria-label="Sorot komposisi pakan">
+                {([['dedak', 'Dedak', '15'], ['konsentrat', 'Konsentrat', '35'], ['jagung', 'Jagung dari petani mitra', '50']] as const).map(([key, label, value]) => (
+                  <button key={key} type="button" aria-pressed={selectedRatio === key}
+                    className={`ratio-legend-btn${selectedRatio === key ? ' active' : ''}`}
+                    onClick={() => setSelectedRatio(selectedRatio === key ? null : key)}>
+                    <span className={`dot ${key}`} /> {label} <strong>{value}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="ag-section">
+          <div className="container ag-faq-grid">
+            <div>
+              <p className="ag-eyebrow">Tanya jawab</p>
+              <h2 className="ag-h2">Yang paling sering<span>ditanyakan calon mitra.</span></h2>
+              <p className="ag-body">Belum terjawab di sini? Tanya admin Saudagro langsung lewat WhatsApp pada jam kerja.</p>
+              <a className="ag-wa" href={waLink} target="_blank" rel="noreferrer">
+                <MessageCircle size={17} aria-hidden="true" /> Tanya admin di WhatsApp
+              </a>
+              <figure className="ag-egg">
+                <img src={PHOTO.egg} alt="Telur ayam cokelat tersusun rapi dalam tray" loading="lazy" />
+                <figcaption>Telur peternak mitra <em>Foto ilustrasi</em></figcaption>
+              </figure>
+            </div>
+            <div className="ag-faq">
+              {FAQ.map(([q, a]) => (
+                <motion.details key={q} whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}>
+                  <summary>{q}<Plus size={18} aria-hidden="true" /></summary>
+                  <p>{a}</p>
+                </motion.details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* PENUTUP */}
+        <section className="ag-closing">
+          <div className="container">
+            <div className="ag-closing-strip">
+              <div className="ag-closing-copy">
+                <Sprout size={26} aria-hidden="true" />
+                <p><strong>Panen berikutnya, jual dengan harga yang bisa Anda lihat.</strong>
+                <span>Daftar sebagai mitra petani atau peternak, tim Saudagro memverifikasi data Anda.</span></p>
+              </div>
+              <div className="ag-closing-values" aria-hidden="true">
+                <span>Harga terbuka</span><span>Dana tercatat</span><span>Kelas gratis</span>
+              </div>
+              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate('/daftar')}>
+                Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
-            <button type="button" className="jarum-cta" onClick={() => onNavigate('/daftar')}>
-              {daftarLabel} <ArrowRight size={18} aria-hidden="true" />
-            </button>
           </div>
         </section>
       </main>
 
+      <div className={`mobile-cta-bar${showStickyCta ? ' is-shown' : ''}`} aria-hidden={!showStickyCta}>
+        <button type="button" className="btn-primary" onClick={() => onNavigate('/daftar')}>Daftar sebagai Mitra</button>
+        <a className="mobile-cta-wa" href={waLink} target="_blank" rel="noreferrer" aria-label="Chat admin Saudagro di WhatsApp">
+          <MessageCircle size={20} aria-hidden="true" /> WhatsApp
+        </a>
+      </div>
       <BackToTop />
-      <SiteFooter
-        onNavigate={onNavigate}
-        variant="jarum"
-        hargaAcuan={harga && hargaRef ? {
-          label: `${formatRupiah(harga.hargaJualPerKg)}/kg dibayar peternak, berlaku ${formatDate(hargaRef.berlaku_dari)}${IS_DEMO ? ' (data contoh)' : ''}`,
-        } : null}
-      />
+      <SiteFooter onNavigate={onNavigate} />
     </div>
   );
 };

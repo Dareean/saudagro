@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { ScaleDial } from './ScaleDial';
 
 export interface TocItem {
   id: string;
@@ -16,13 +15,6 @@ interface SiteHeaderProps {
   tocItems?: TocItem[];
   tocActiveId?: string;
   tocVisible?: boolean;
-  // Varian landing "Jarum Terbuka": bilah glass menempel di tepi atas,
-  // logo + Masuk + Menu; setelah hero lewat, tengahnya timbangan mini
-  // dan harga acuan, plus tombol Daftar hijau tua. Wadah .header-inner
-  // tetap sama persis dengan halaman lain.
-  variant?: 'jarum';
-  pastHero?: boolean;
-  hargaAcuan?: { label: string; farmerShare: number; marginShare: number } | null;
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
@@ -32,11 +24,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   tocItems,
   tocActiveId,
   tocVisible = false,
-  variant,
-  pastHero = false,
-  hargaAcuan = null,
 }) => {
-  const jarum = variant === 'jarum';
   const [menuOpen, setMenuOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
   const tocRef = useRef<HTMLDivElement>(null);
@@ -108,7 +96,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   };
 
   return (
-    <header ref={headerRef} className={`site-header${tocItems ? ' has-toc' : ''}${jarum ? ' jarum-header' : ''}${jarum && pastHero ? ' jarum-past-hero' : ''}`}>
+    <header ref={headerRef} className={`site-header${tocItems ? ' has-toc' : ''}`}>
       <div className="header-inner">
         <a
           href="/"
@@ -124,17 +112,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           />
         </a>
 
-        {jarum ? (
-          <div className="jarum-header-center" aria-hidden={!pastHero}>
-            {pastHero && hargaAcuan && (
-              <>
-                <ScaleDial mini farmerShare={hargaAcuan.farmerShare} marginShare={hargaAcuan.marginShare} label={`Timbangan mini harga acuan ${hargaAcuan.label}`} className="jarum-header-dial" />
-                <span className="jarum-header-price">Harga acuan <strong>{hargaAcuan.label}</strong></span>
-              </>
-            )}
-            {pastHero && !hargaAcuan && <span className="jarum-header-price">Harga minggu ini belum diumumkan</span>}
-          </div>
-        ) : (
         <nav className="header-nav" aria-label="Navigasi utama">
           <a
             href="/"
@@ -227,7 +204,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             </div>
           )}
         </nav>
-        )}
 
         <div className="header-actions">
           {showLogin && (
@@ -239,34 +215,31 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
               Masuk
             </a>
           )}
-          {(!jarum || pastHero) && (
-            <button
-              type="button"
-              className="btn-primary btn-header"
-              onClick={() => {
-                setMenuOpen(false);
-                onNavigate('/daftar');
-              }}
-            >
-              {jarum ? 'Daftar' : 'Daftar sebagai Mitra'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-primary btn-header"
+            onClick={() => {
+              setMenuOpen(false);
+              onNavigate('/daftar');
+            }}
+          >
+            Daftar sebagai Mitra
+          </button>
 
           <button
             type="button"
-            className={`mobile-menu-btn${jarum ? ' jarum-menu-btn' : ''}`}
+            className="mobile-menu-btn"
             aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            {jarum && <span>Menu</span>}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <nav className={`mobile-drawer${jarum ? ' jarum-drawer' : ''}`} aria-label="Menu navigasi">
+        <nav className="mobile-drawer" aria-label="Navigasi seluler">
           <a
             href="/"
             className="nav-link"
