@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Check, MessageCircle, Plus } from 'lucide-react';
 import { supabase, IS_DEMO } from '../lib/supabase';
 import { ADMIN_WA_NUMBER, hitungHarga } from '../lib/core';
 import { formatRupiah, formatDate } from '../lib/format';
@@ -39,65 +39,28 @@ const STEPS = [
   },
 ];
 
-/* Tongkol jagung sebagai pahlawan visual. Ilustrasi SVG jujur,
-   bukan foto. Biji digambar satu per satu dalam baris berselang. */
-const CornCob: React.FC = () => {
-  const rows = 15;
-  const cols = 8;
-  const kernels: React.ReactNode[] = [];
-  const tones = ['#ffa000', '#f59a00', '#ffb52e', '#f08c00'];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = 118 + c * 27 + (r % 2 ? 13 : 0);
-      const y = 92 + r * 27;
-      kernels.push(
-        <rect
-          key={`${r}-${c}`}
-          x={x}
-          y={y}
-          width="23"
-          height="23"
-          rx="8"
-          fill={tones[(r * 3 + c * 7) % tones.length]}
-        />
-      );
-    }
-  }
-  return (
-    <svg viewBox="0 0 460 620" role="img" aria-label="Ilustrasi tongkol jagung">
-      <defs>
-        <clipPath id="cob-clip">
-          <path d="M230 34 C 322 34 352 128 352 268 C 352 408 312 512 230 512 C 148 512 108 408 108 268 C 108 128 138 34 230 34 Z" />
-        </clipPath>
-      </defs>
-      {/* rambut jagung */}
-      <g stroke="#2c9200" strokeWidth="5" fill="none" strokeLinecap="round" opacity="0.85">
-        <path d="M205 44 C 188 8, 160 2, 138 14" />
-        <path d="M230 38 C 226 4, 206 -4, 188 4" />
-        <path d="M256 44 C 272 8, 300 0, 322 12" />
-      </g>
-      <g clipPath="url(#cob-clip)">
-        <rect x="100" y="26" width="260" height="494" fill="#e8890c" />
-        {kernels}
-        <rect x="100" y="26" width="64" height="494" fill="#002515" opacity="0.14" />
-        <rect x="318" y="26" width="42" height="494" fill="#fff7e0" opacity="0.28" />
-      </g>
-      {/* kelobot */}
-      <path
-        d="M118 402 C 52 470, 34 560, 58 618 C 118 586, 176 520, 196 448 C 168 428, 140 414, 118 402 Z"
-        fill="#004b2b"
-      />
-      <path
-        d="M342 402 C 408 470, 426 560, 402 618 C 342 586, 284 520, 264 448 C 292 428, 320 414, 342 402 Z"
-        fill="#2c9200"
-      />
-      <path
-        d="M196 448 C 210 520, 216 574, 214 618 L 248 618 C 246 560, 252 500, 264 448 C 242 462, 218 462, 196 448 Z"
-        fill="#003a21"
-      />
-    </svg>
-  );
-};
+const FAQ = [
+  {
+    q: 'Siapa saja yang bisa jadi mitra?',
+    a: 'Petani atau kelompok tani jagung, dan peternak ayam petelur di Palu dan sekitarnya, termasuk Sigi. Pendaftaran diverifikasi tim Saudagro sebelum kemitraan aktif.',
+  },
+  {
+    q: 'Bagaimana harga jagung ditentukan?',
+    a: 'Dari harga referensi mingguan: harga petani di Sigi dan harga pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.',
+  },
+  {
+    q: 'Kapan petani menerima dana?',
+    a: 'Dana ditahan sampai jagung diterima dan serah terima tercatat dengan timbang dan berita acara. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.',
+  },
+  {
+    q: 'Kalau jagung tidak sesuai mutu, bagaimana?',
+    a: 'Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.',
+  },
+  {
+    q: 'Apakah kelas bulanannya berbayar?',
+    a: 'Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.',
+  },
+];
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
@@ -107,7 +70,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [activeSection, setActiveSection] = useState('apa-itu');
   const [barsMounted, setBarsMounted] = useState(false);
   const [selectedRatio, setSelectedRatio] = useState<string | null>(null);
-  const [selectedPrice, setSelectedPrice] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 560);
@@ -166,9 +128,78 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   }, []);
 
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
+  const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`;
+
+  /* Panel harga: antarmuka produk yang benar-benar dipakai mitra,
+     bukan ilustrasi. Tiga angka terbuka, margin tampil terpisah. */
+  const pricePanel = (
+    <div className="md-price-panel">
+      <div className="md-price-head">
+        <div>
+          <p className="md-price-title">Harga referensi jagung</p>
+          <p className="md-price-sub">
+            {hargaRef
+              ? `Berlaku dari ${formatDate(hargaRef.berlaku_dari)} · diperbarui tiap minggu`
+              : 'Diperbarui tiap minggu'}
+          </p>
+        </div>
+        {IS_DEMO && <span className="md-demo-chip">Data contoh</span>}
+      </div>
+
+      {hargaRef && harga ? (
+        <>
+          <p className="md-price-giant">
+            {formatRupiah(hargaRef.harga_per_kg)}
+            <span>/kg diterima petani</span>
+          </p>
+          <dl className="md-price-rows">
+            <div>
+              <dt>
+                Harga petani
+                <span className="md-bar"><span style={{ width: '95%' }} /></span>
+              </dt>
+              <dd>{formatRupiah(hargaRef.harga_per_kg)}</dd>
+            </div>
+            <div>
+              <dt>
+                Margin Saudagro, maks. 5%
+                <span className="md-bar md-bar-margin"><span style={{ width: '5%' }} /></span>
+              </dt>
+              <dd>+{formatRupiah(harga.marginPerKg)}</dd>
+            </div>
+            <div className="md-price-total">
+              <dt>Dibayar peternak</dt>
+              <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
+            </div>
+          </dl>
+        </>
+      ) : hargaLoading ? (
+        <SkeletonPrice />
+      ) : (
+        <p className="md-price-empty">
+          Harga referensi minggu ini diumumkan admin kepada mitra terdaftar.
+          Tanya langsung lewat WhatsApp untuk angka terbaru.
+        </p>
+      )}
+
+      <div className="md-route" aria-label="Rute jagung dari petani Sigi ke peternak Palu">
+        <span className="md-route-point">
+          <span className="md-route-dot is-sigi" />
+          <strong>Sigi</strong>
+          <small>Petani jagung</small>
+        </span>
+        <span className="md-route-line" aria-hidden="true" />
+        <span className="md-route-point is-end">
+          <span className="md-route-dot is-palu" />
+          <strong>Palu</strong>
+          <small>Peternak ayam petelur</small>
+        </span>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="page-shell ed-landing">
+    <div className="page-shell md-landing">
       <SiteHeader
         currentPath="/"
         onNavigate={onNavigate}
@@ -187,142 +218,70 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       />
 
       <main>
-        {/* ===== HERO: masthead + headline raksasa + jagung pahlawan ===== */}
-        <section className="hero-section ed-hero">
-          <div className="container">
-            <div className="ed-masthead">
-              <span>Sigi, Sulawesi Tengah</span>
-              <span className="ed-masthead-mid">Uji coba terbatas Tahap 1</span>
-              <span>Harga diperbarui tiap minggu</span>
+        <section className="hero-section md-hero">
+          <div className="container md-hero-grid">
+            <div className="md-hero-copy">
+              <p className="md-status">
+                <span className="md-status-dot" aria-hidden="true" />
+                Uji coba terbatas Tahap 1 di Sigi dan Palu
+              </p>
+              <h1>
+                Jagung petani Sigi, sampai ke kandang peternak Palu.
+              </h1>
+              <p className="md-lede">
+                Saudagro mempertemukan petani jagung dan peternak ayam
+                petelur dalam satu kemitraan. Harga tiga angka, terbuka.
+                Margin kami <strong>maksimal 5 persen</strong> dan tampil
+                terpisah di setiap pesanan.
+              </p>
+              <div className="md-hero-actions">
+                <button
+                  type="button"
+                  className="btn-primary md-cta"
+                  onClick={() => onNavigate('/daftar')}
+                >
+                  Daftar sebagai Mitra
+                  <ArrowRight size={18} aria-hidden="true" />
+                </button>
+                <a
+                  href="/#cara-kerja"
+                  className="md-ghost-btn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/#cara-kerja');
+                  }}
+                >
+                  Lihat cara kerja
+                </a>
+              </div>
+              <ul className="md-hero-points">
+                <li><Check size={16} aria-hidden="true" /> Harga tiga angka terbuka</li>
+                <li><Check size={16} aria-hidden="true" /> Kelas gratis tiap bulan</li>
+                <li><Check size={16} aria-hidden="true" /> Serah terima tercatat</li>
+              </ul>
             </div>
-
-            <div className="ed-hero-grid">
-              <div className="ed-hero-copy">
-                <h1 className="ed-headline">
-                  Jagung petani <em>Sigi</em>, sampai ke kandang peternak{' '}
-                  <em>Palu</em>.
-                </h1>
-                <p className="ed-lede">
-                  Saudagro mempertemukan petani jagung dan peternak ayam
-                  petelur dalam satu kemitraan. Harga tiga angka, terbuka.
-                  Margin kami <strong>maksimal 5 persen</strong>, tampil
-                  terpisah di setiap pesanan.
-                </p>
-                <div className="ed-hero-actions">
-                  <button
-                    type="button"
-                    className="btn-primary ed-cta"
-                    onClick={() => onNavigate('/daftar')}
-                  >
-                    Daftar sebagai Mitra
-                    <ArrowRight size={19} aria-hidden="true" />
-                  </button>
-                  <a
-                    href="/#cara-kerja"
-                    className="ed-text-link"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate('/#cara-kerja');
-                    }}
-                  >
-                    Lihat cara kerja
-                  </a>
-                </div>
-                <p className="ed-hero-note">
-                  Kelas gratis tiap bulan. Serah terima tercatat dengan
-                  timbang dan berita acara.
-                </p>
-              </div>
-
-              <figure className="ed-cob">
-                <CornCob />
-                <figcaption>
-                  Ilustrasi tongkol jagung. Foto panen mitra menyusul.
-                </figcaption>
-              </figure>
-            </div>
-
-            {/* Harga sebagai headline koran + ledger nota timbang */}
-            <div className="ed-priceboard">
-              <div className="ed-priceboard-head">
-                <span>Harga referensi jagung minggu ini</span>
-                {IS_DEMO ? (
-                  <span className="ed-stamp">Data contoh</span>
-                ) : (
-                  hargaRef && <span>Berlaku dari {formatDate(hargaRef.berlaku_dari)}</span>
-                )}
-              </div>
-              {hargaRef && harga ? (
-                <div className="ed-priceboard-body">
-                  <p className="ed-price-giant">
-                    {formatRupiah(hargaRef.harga_per_kg)}
-                    <span className="ed-price-per">per kg, diterima petani</span>
-                  </p>
-                  <dl className="ed-ledger">
-                    <div>
-                      <dt>Harga petani{hargaRef ? `, berlaku dari ${formatDate(hargaRef.berlaku_dari)}` : ''}</dt>
-                      <dd>{formatRupiah(hargaRef.harga_per_kg)}/kg</dd>
-                    </div>
-                    <div>
-                      <dt>Margin Saudagro, maksimal 5 persen</dt>
-                      <dd>+ {formatRupiah(harga.marginPerKg)}/kg</dd>
-                    </div>
-                    <div className="ed-ledger-total">
-                      <dt>Dibayar peternak</dt>
-                      <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
-                    </div>
-                  </dl>
-                </div>
-              ) : hargaLoading ? (
-                <SkeletonPrice />
-              ) : (
-                <p className="ed-price-empty">
-                  Harga referensi minggu ini diumumkan admin kepada mitra
-                  terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.
-                </p>
-              )}
-              <div className="ed-route" aria-hidden="true">
-                <span className="ed-route-dot sigi" />
-                <span className="ed-route-line" />
-                <span className="ed-route-dot palu" />
-              </div>
-              <div className="ed-route-labels">
-                <span><strong>Sigi</strong> petani jagung</span>
-                <span><strong>Palu</strong> peternak ayam petelur</span>
-              </div>
-            </div>
+            {pricePanel}
           </div>
         </section>
 
-        {/* ===== BAB 1: MASALAH + APA ITU SAUDAGRO ===== */}
-        <section id="apa-itu" className="ed-section" aria-label="Apa itu Saudagro">
-          <div className="container">
-            <div className="ed-chapter">
-              <span className="ed-chapter-no">Bab 1</span>
-              <span>Masalahnya</span>
-            </div>
-            <h2 className="ed-h2">
-              Petani menjual murah, peternak membeli mahal. Di tengahnya,
-              tidak ada yang tahu harga sebenarnya.
-            </h2>
-            <div className="ed-columns">
-              <p className="ed-dropcap">
+        <section id="apa-itu" className="md-section" aria-label="Apa itu Saudagro">
+          <div className="container md-split">
+            <div className="md-split-head">
+              <h2>Apa itu Saudagro?</h2>
+              <p>
                 Rantai jagung dari Sigi ke Palu panjang, dan setiap mata
                 rantai mengambil potongan yang tidak pernah ditampilkan.
                 Petani menerima harga di bawah pasar. Peternak membayar di
                 atasnya. Dua-duanya menebak.
               </p>
               <p>
-                Saudagro memotong tebakan itu. Petani jagung di Sigi menjual
-                panennya lewat satu kemitraan. Peternak ayam petelur di Palu
-                membeli jagung yang sama untuk pakan. Harga referensi
-                ditetapkan tiap minggu dari harga petani di Sigi dan harga
-                pasar Palu, disetujui Ketua, dan dilihat dua pihak sebelum
+                Saudagro memotong tebakan itu. Petani menjual panennya lewat
+                satu kemitraan, peternak membeli jagung yang sama untuk
+                pakan, dan harga referensinya dilihat dua pihak sebelum
                 sepakat.
               </p>
             </div>
-
-            <dl className="ed-facts">
+            <dl className="md-facts">
               <div>
                 <dt>Harga tiga angka</dt>
                 <dd>
@@ -350,75 +309,63 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        {/* ===== BAB 2: CARA KERJA ===== */}
-        <section id="cara-kerja" className="ed-section ed-section-alt">
+        <section id="cara-kerja" className="md-section md-section-tint">
           <div className="container">
-            <div className="ed-chapter">
-              <span className="ed-chapter-no">Bab 2</span>
-              <span>Cara Saudagro bekerja</span>
+            <div className="md-section-head">
+              <h2>Empat langkah, dari daftar sampai jagung di kandang.</h2>
             </div>
-            <h2 className="ed-h2">Empat langkah, dari daftar sampai jagung di kandang.</h2>
-            <ol className="ed-steps">
+            <ol className="md-steps">
               {STEPS.map((step) => (
                 <li key={step.number}>
-                  <span className="ed-step-no" aria-hidden="true">{step.number}</span>
-                  <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
-                  </div>
+                  <span className="md-step-no" aria-hidden="true">{step.number}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* ===== BAB 3: BUKTI ===== */}
-        <section id="harga" className="ed-section">
-          <div className="container">
-            <div className="ed-chapter">
-              <span className="ed-chapter-no">Bab 3</span>
-              <span>Buktinya</span>
+        <section id="harga" className="md-section">
+          <div className="container md-split">
+            <div className="md-split-head">
+              <h2>Tiga angka terbuka di setiap pesanan.</h2>
+              <p>
+                Petani dan peternak memeriksa keadilan harga dari angka yang
+                sama. Margin Saudagro dibatasi dan tidak pernah disembunyikan
+                di dalam harga.
+              </p>
             </div>
-            <div className="ed-proof-grid">
+            <dl className="md-ledger">
               <div>
-                <h2 className="ed-h2">Tiga angka terbuka di setiap pesanan.</h2>
-                <p className="ed-body">
-                  Bukan janji transparansi. Angkanya sendiri yang
-                  ditampilkan, dan petani serta peternak memeriksa keadilan
-                  harga dari angka yang sama.
-                </p>
+                <dt>Harga petani<small>Nilai yang diterima langsung petani atau kelompok tani</small></dt>
+                <dd>Harga dasar</dd>
               </div>
-              <dl className="ed-ledger ed-ledger-big">
-                <div>
-                  <dt>Harga petani<small>Nilai yang diterima langsung petani atau kelompok tani</small></dt>
-                  <dd>Harga dasar</dd>
-                </div>
-                <div>
-                  <dt>Margin Saudagro<small>Biaya operasional dan konsolidasi, dibatasi terbuka</small></dt>
-                  <dd aria-label="Maksimal 5 persen">Maks. 5%</dd>
-                </div>
-                <div className="ed-ledger-total">
-                  <dt>Harga jual<small>Total yang dibayar peternak, sesuai rincian di atas</small></dt>
-                  <dd>Terverifikasi</dd>
-                </div>
-              </dl>
-            </div>
+              <div>
+                <dt>Margin Saudagro<small>Biaya operasional dan konsolidasi, dibatasi terbuka</small></dt>
+                <dd>Maks. 5%</dd>
+              </div>
+              <div className="md-ledger-total">
+                <dt>Harga jual<small>Total yang dibayar peternak, sesuai rincian di atas</small></dt>
+                <dd>Terverifikasi</dd>
+              </div>
+            </dl>
           </div>
         </section>
 
-        <section id="layanan" className="ed-section ed-section-alt">
+        <section id="layanan" className="md-section md-section-tint">
           <div className="container">
-            <div className="ed-feed-grid">
-              <div className="ed-feed-main">
-                <h2 className="ed-h2">Pakan dibeli kolektif, komposisinya acuan terbuka.</h2>
-                <p className="ed-body">
+            <div className="md-feed-grid">
+              <div>
+                <h2>Pakan dibeli kolektif, komposisinya acuan terbuka.</h2>
+                <p className="md-body">
                   Saudagro mengoordinasikan pembelian pakan kolektif bagi
                   anggota peternak: jagung dari petani Sigi, dedak, dan
                   konsentrat dari luar. Perbandingannya tetap, supaya semua
                   anggota menghitung dari acuan yang sama.
                 </p>
                 <div
-                  className="ratio-bar ed-ratio"
+                  className="ratio-bar md-ratio"
                   role="img"
                   aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung"
                 >
@@ -462,8 +409,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   ))}
                 </div>
               </div>
-              <aside className="ed-feed-side">
-                <p className="ed-side-kicker">Layanan anggota</p>
+              <aside className="md-class-panel">
                 <h3>Kelas dan konsultasi gratis, tiap bulan.</h3>
                 <p>
                   Petani dan peternak anggota mengikuti kelas teknis dan sesi
@@ -472,167 +418,137 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </p>
                 <a
                   href="/kelas"
-                  className="ed-text-link"
+                  className="md-text-link"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/kelas');
                   }}
                 >
                   Lihat jadwal kelas
+                  <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </aside>
             </div>
           </div>
         </section>
 
-        <section id="mutu" className="ed-section ed-dark">
+        <section id="mutu" className="md-section md-dark">
           <div className="container">
-            <div className="ed-rule-grid">
-              <p className="ed-rule-giant" aria-hidden="true">7<span>hari</span></p>
+            <h2 className="md-dark-title">
+              Jagung yang adil harganya harus berujung telur yang segar.
+            </h2>
+            <div className="md-rules">
               <div>
-                <h2 className="ed-h2 ed-h2-light">Telur tidak boleh menua di gudang.</h2>
-                <p className="ed-body ed-body-light">
-                  Aturan mutu Saudagro: peternak mitra wajib menjaga
-                  perputaran stok telur maksimal 7 hari sejak produksi.
-                  Jagung yang adil harganya harus berujung telur yang segar.
+                <p className="md-rule-num">7<span>hari</span></p>
+                <h3>Telur tidak boleh menua di gudang</h3>
+                <p>
+                  Peternak mitra wajib menjaga perputaran stok telur maksimal
+                  7 hari sejak produksi.
                 </p>
-                <dl className="ed-circular">
+              </div>
+              <div>
+                <p className="md-rule-num">3<span>hari</span></p>
+                <h3>Dana rilis otomatis</h3>
+                <p>
+                  Setelah serah terima tercatat, peternak punya 3 hari untuk
+                  konfirmasi. Lewat dari itu dana rilis ke petani, dengan
+                  pengingat di hari ke-2.
+                </p>
+              </div>
+              <div>
+                <p className="md-rule-num md-rule-num-word">Sirkular</p>
+                <h3>Limbah kembali ke lahan</h3>
+                <p>
+                  Kotoran ternak diolah menjadi pupuk organik. Cangkang telur
+                  menjadi suplemen pakan atau tepung kalsium.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="harga-mingguan" className="md-section">
+          <div className="container md-split">
+            <div className="md-split-head">
+              <h2>Harga jagung minggu ini, terbuka.</h2>
+              <p>
+                Harga referensi ditetapkan tiap minggu dari harga petani di
+                Sigi dan harga pasar Palu, disetujui Ketua. Petani dan
+                peternak melihat angka yang sama sebelum sepakat.
+              </p>
+              {IS_DEMO && (
+                <p className="md-demo-note">Angka di samping adalah data contoh mode demo.</p>
+              )}
+            </div>
+            <div>
+              {hargaRef && harga ? (
+                <dl className="md-ledger">
                   <div>
-                    <dt>Kotoran ternak</dt>
-                    <dd>Diolah menjadi pupuk organik untuk lahan pertanian.</dd>
+                    <dt>Harga petani<small>Berlaku dari {formatDate(hargaRef.berlaku_dari)}</small></dt>
+                    <dd>{formatRupiah(hargaRef.harga_per_kg)}/kg</dd>
                   </div>
                   <div>
-                    <dt>Cangkang telur</dt>
-                    <dd>Diolah menjadi suplemen pakan atau tepung kalsium.</dd>
+                    <dt>Margin Saudagro<small>Maksimal 5 persen, tampil terpisah</small></dt>
+                    <dd>{formatRupiah(harga.marginPerKg)}/kg</dd>
+                  </div>
+                  <div className="md-ledger-total">
+                    <dt>Dibayar peternak<small>Harga petani ditambah margin</small></dt>
+                    <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
                   </div>
                 </dl>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="harga-mingguan" className="ed-section">
-          <div className="container">
-            <div className="ed-proof-grid">
-              <div>
-                <h2 className="ed-h2">Harga jagung minggu ini, terbuka.</h2>
-                <p className="ed-body">
-                  Harga referensi ditetapkan tiap minggu dari harga petani di
-                  Sigi dan harga pasar Palu, disetujui Ketua. Petani dan
-                  peternak melihat angka yang sama sebelum sepakat.
+              ) : (
+                <p className="md-body">
+                  Harga referensi minggu ini diumumkan admin kepada mitra
+                  terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.
                 </p>
-                {IS_DEMO && (
-                  <p className="ed-demo-note">Angka di samping adalah data contoh mode demo.</p>
-                )}
-              </div>
-              <div>
-                {hargaRef && harga ? (
-                  <>
-                    <dl className="ed-ledger ed-ledger-big">
-                      <div>
-                        <dt>Harga petani<small>Berlaku dari {formatDate(hargaRef.berlaku_dari)}</small></dt>
-                        <dd>{formatRupiah(hargaRef.harga_per_kg)}/kg</dd>
-                      </div>
-                      <div>
-                        <dt>Margin Saudagro<small>Maksimal 5 persen, tampil terpisah</small></dt>
-                        <dd>{formatRupiah(harga.marginPerKg)}/kg</dd>
-                      </div>
-                      <div className="ed-ledger-total">
-                        <dt>Dibayar peternak<small>Harga petani ditambah margin</small></dt>
-                        <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
-                      </div>
-                    </dl>
-                    <div className="price-bars ed-price-bars" role="group" aria-label="Sorot komponen harga">
-                      {[
-                        ['petani', 'Harga petani', hargaRef.harga_per_kg],
-                        ['margin', 'Margin Saudagro', harga.marginPerKg],
-                        ['jual', 'Harga peternak', harga.hargaJualPerKg],
-                      ].map(([key, label, value], i) => (
-                        <button
-                          key={key as string}
-                          type="button"
-                          className={`price-bar-row${selectedPrice && selectedPrice !== key ? ' is-dim' : ''}${selectedPrice === key ? ' active' : ''}`}
-                          aria-pressed={selectedPrice === key}
-                          onClick={() => setSelectedPrice(selectedPrice === key ? null : (key as string))}
-                        >
-                          <span className="price-bar-label">{label}</span>
-                          <span className="price-bar-track">
-                            <span
-                              className={`price-bar-fill ${key}`}
-                              style={{
-                                width: barsMounted
-                                  ? `${Math.max(3, ((value as number) / harga.hargaJualPerKg) * 100)}%`
-                                  : '0%',
-                                transitionDelay: `${i * 45}ms`,
-                              }}
-                            />
-                          </span>
-                          <span className="price-bar-value">{formatRupiah(value as number)}/kg</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <p className="ed-body">
-                    Harga referensi minggu ini diumumkan admin kepada mitra
-                    terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.
-                  </p>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* ===== BAB 4: DAFTAR ===== */}
-        <section id="faq" className="ed-section ed-section-alt">
-          <div className="container">
-            <div className="ed-chapter">
-              <span className="ed-chapter-no">Bab 4</span>
-              <span>Sebelum daftar</span>
+        <section id="faq" className="md-section md-section-tint">
+          <div className="container md-split">
+            <div className="md-split-head">
+              <h2>Yang paling sering ditanyakan calon mitra.</h2>
+              <p>
+                Belum terjawab di sini? Tanya admin Saudagro langsung lewat
+                WhatsApp pada jam kerja.
+              </p>
+              <a className="md-text-link" href={waLink} target="_blank" rel="noreferrer">
+                <MessageCircle size={17} aria-hidden="true" />
+                Tanya admin di WhatsApp
+              </a>
             </div>
-            <h2 className="ed-h2">Yang paling sering ditanyakan calon mitra.</h2>
-            <div className="ed-faq">
-              <details>
-                <summary>Siapa saja yang bisa jadi mitra?</summary>
-                <p>Petani atau kelompok tani jagung, dan peternak ayam petelur di Palu dan sekitarnya, termasuk Sigi. Pendaftaran diverifikasi tim Saudagro sebelum kemitraan aktif.</p>
-              </details>
-              <details>
-                <summary>Bagaimana harga jagung ditentukan?</summary>
-                <p>Dari harga referensi mingguan: harga petani di Sigi dan harga pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.</p>
-              </details>
-              <details>
-                <summary>Kapan petani menerima dana?</summary>
-                <p>Dana ditahan sampai jagung diterima dan serah terima tercatat dengan timbang dan berita acara. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.</p>
-              </details>
-              <details>
-                <summary>Kalau jagung tidak sesuai mutu, bagaimana?</summary>
-                <p>Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.</p>
-              </details>
-              <details>
-                <summary>Apakah kelas bulanannya berbayar?</summary>
-                <p>Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.</p>
-              </details>
+            <div className="md-faq">
+              {FAQ.map((item) => (
+                <details key={item.q}>
+                  <summary>
+                    {item.q}
+                    <Plus size={18} aria-hidden="true" />
+                  </summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
             </div>
+          </div>
+        </section>
 
-            <div className="ed-closing">
-              <h2 className="ed-closing-title">
-                Panen berikutnya, jual dengan harga yang bisa Anda lihat.
-              </h2>
-              <div className="ed-hero-actions">
-                <button type="button" className="btn-primary ed-cta" onClick={() => onNavigate('/daftar')}>
-                  Daftar sebagai Mitra
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
-                <a
-                  className="ed-text-link"
-                  href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle size={17} aria-hidden="true" /> Tanya admin di WhatsApp
-                </a>
-              </div>
-              <p className="ed-hero-note">Admin Saudagro menjawab lewat WhatsApp pada jam kerja.</p>
+        <section className="md-closing">
+          <div className="container">
+            <h2>Panen berikutnya, jual dengan harga yang bisa Anda lihat.</h2>
+            <p>
+              Daftar sebagai mitra petani atau peternak. Tim Saudagro
+              memverifikasi data Anda sebelum kemitraan aktif.
+            </p>
+            <div className="md-hero-actions md-closing-actions">
+              <button type="button" className="btn-primary md-cta" onClick={() => onNavigate('/daftar')}>
+                Daftar sebagai Mitra
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+              <a className="md-ghost-btn" href={waLink} target="_blank" rel="noreferrer">
+                <MessageCircle size={17} aria-hidden="true" />
+                Tanya admin di WhatsApp
+              </a>
             </div>
           </div>
         </section>
@@ -644,7 +560,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </button>
         <a
           className="mobile-cta-wa"
-          href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`}
+          href={waLink}
           target="_blank"
           rel="noreferrer"
           aria-label="Chat admin Saudagro di WhatsApp"
