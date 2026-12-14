@@ -102,12 +102,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           href="/"
           className="brand-link"
           onClick={(e) => handleNavClick(e, '/')}
-          aria-label="Beranda Saudagro Palu"
+          aria-label="Beranda Saudagro"
         >
           {/* TODO: salin file logo Brand Kit v1 ke public/logo/ */}
           <img
             src="/logo/02-secondary-horizontal.png"
-            alt="Saudagro Palu"
+            alt="Saudagro"
             className="brand-logo"
           />
         </a>

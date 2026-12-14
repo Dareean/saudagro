@@ -1,7 +1,7 @@
 {
-  "name": "Saudagro Palu",
+  "name": "Saudagro",
   "short_name": "Saudagro",
-  "description": "Kemitraan jagung petani Sigi dan peternak ayam petelur Palu dengan harga tiga angka terbuka.",
+  "description": "Kemitraan petani jagung dan peternak ayam petelur dari berbagai wilayah dengan harga tiga angka terbuka. Uji coba Tahap 1 dimulai di Sigi dan Palu.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",

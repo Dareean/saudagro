@@ -54,7 +54,7 @@ function buildWhatsAppMessage(values: FormValues): string {
     values.role === 'KELOMPOK_TANI' ? 'Kelompok Tani' : 'Peternak';
 
   const lines = [
-    'Halo Admin Saudagro Palu, saya ingin mendaftar sebagai mitra.',
+    'Halo Admin Saudagro, saya ingin mendaftar sebagai mitra.',
     '',
     `Peran: ${roleLabel}`,
     `Nama: ${values.name.trim()}`,
@@ -251,7 +251,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                   <h1 style={{ fontSize: '1.625rem' }}>Pendaftaran siap dikirim</h1>
                 </div>
                 <p className="section-desc">
-                  Periksa ringkasan data Anda di bawah ini, lalu lanjutkan ke WhatsApp untuk mengirimkannya ke tim Saudagro Palu.
+                  Periksa ringkasan data Anda di bawah ini, lalu lanjutkan ke WhatsApp untuk mengirimkannya ke tim Saudagro.
                 </p>
 
                 <div className="summary-box">
@@ -380,8 +380,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         className={`field-input${errors.name ? ' error' : ''}`}
                         placeholder={
                           values.role === 'KELOMPOK_TANI'
-                            ? 'Contoh: Kelompok Tani Harapan Sigi'
-                            : 'Contoh: Budi Santoso / Peternakan Palu'
+                            ? 'Contoh: Kelompok Tani Harapan'
+                            : 'Contoh: Budi Santoso / Peternakan Berkah'
                         }
                         value={values.name}
                         onChange={(e) => updateField('name', e.target.value)}
@@ -435,7 +435,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                           id="partner-regency"
                           type="text"
                           className={`field-input${errors.regency ? ' error' : ''}`}
-                          placeholder="Contoh: Kabupaten Sigi / Kota Palu"
+                          placeholder="Contoh: kabupaten/kota tempat usaha Anda"
                           value={values.regency}
                           onChange={(e) => updateField('regency', e.target.value)}
                         />
@@ -452,7 +452,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                           id="partner-district"
                           type="text"
                           className={`field-input${errors.district ? ' error' : ''}`}
-                          placeholder="Contoh: Sigi Biromaru"
+                          placeholder="Contoh: kecamatan tempat usaha Anda"
                           value={values.district}
                           onChange={(e) => updateField('district', e.target.value)}
                         />

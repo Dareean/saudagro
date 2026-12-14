@@ -1,4 +1,4 @@
-# Brand Saudagro Palu — ringkasan untuk web
+# Brand Saudagro — ringkasan untuk web
 
 Sumber: Brand Kit v1 (2 Des 2026, draf kerja, belum disahkan tim inti).
 Dokumen lengkap ada di arsip tim. Ringkasan ini yang dipakai kode web.

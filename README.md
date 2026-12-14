@@ -1,6 +1,6 @@
-# Saudagro Palu — Web Tahap 1
+# Saudagro — Web Tahap 1
 
-Rantai pasok jagung petani Sigi ke peternak ayam petelur Palu.
+Kemitraan petani jagung dan peternak ayam petelur dari berbagai wilayah. Uji coba Tahap 1 dimulai di Sigi dan Palu sebagai wilayah awal, bukan batas kemitraan.
 Harga transparan tiga angka: harga petani, margin Saudagro maks 5 persen,
 harga yang dibayar peternak.
 
@@ -39,7 +39,7 @@ npm run build
 
 - Auto-rilis dana 3 hari setelah serah terima tercatat, pengingat hari ke-2.
 - Sengketa diputus Ketua maks 7 hari kalender, dana ditahan selama sengketa.
-- Harga referensi mingguan dari petani Sigi dan pasar Palu.
+- Harga referensi mingguan dari harga petani mitra dan harga pasar wilayah kemitraan; acuan awal Tahap 1 dari petani Sigi dan pasar Palu.
 - Login OTP email. Nomor HP untuk kontak WhatsApp.
 - Gerbang A belum lolos: jangan sentuh uang mitra nyata sebelum regulasi
   perantara dana jelas.

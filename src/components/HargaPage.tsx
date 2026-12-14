@@ -175,7 +175,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                   : 'Harga Referensi Jagung'}
               </h1>
               <p className="section-desc">
-                Harga acuan mingguan dari harga petani Sigi dan pasar Palu untuk pesanan baru. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
+                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
               </p>
             </div>
             {isAdmin && !isAdminRoute && (

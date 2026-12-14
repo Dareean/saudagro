@@ -11,7 +11,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
     e.preventDefault();
     onNavigate(to);
   };
-  const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`;
+  const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro, saya mau bertanya soal kemitraan.')}`;
 
   return (
     <footer className="site-footer sg-footer">
@@ -23,11 +23,12 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <div className="sg-footer-top">
           <div className="sg-footer-brand">
             <span className="footer-logo-chip">
-              <img src="/logo/02-secondary-horizontal.png" alt="Saudagro Palu" />
+              <img src="/logo/02-secondary-horizontal.png" alt="Saudagro" />
             </span>
             <p>
-              Kemitraan rantai pasok jagung dari petani Sigi ke peternak ayam
-              petelur di Palu. Harga tiga angka terbuka, margin maksimal
+              Kemitraan rantai pasok jagung antara petani jagung dan
+              peternak ayam petelur dari berbagai wilayah. Harga tiga angka
+              terbuka, margin maksimal
               5 persen tampil terpisah di setiap pesanan.
             </p>
             <a href="/daftar" className="sg-footer-cta" onClick={go('/daftar')}>
@@ -61,13 +62,13 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
               <MessageCircle size={16} aria-hidden="true" /> WhatsApp admin
               <span>+62 853-4072-5481</span>
             </a>
-            <p><MapPin size={16} aria-hidden="true" /> Sigi dan Palu, Sulawesi Tengah</p>
-            <p><Sprout size={16} aria-hidden="true" /> Uji coba terbatas Tahap 1 untuk petani jagung dan peternak ayam petelur.</p>
+            <p><MapPin size={16} aria-hidden="true" /> Dimulai di Sigi dan Palu, Sulawesi Tengah. Mitra dapat berasal dari wilayah lain.</p>
+            <p><Sprout size={16} aria-hidden="true" /> Uji coba terbatas Tahap 1, dimulai di Sigi dan Palu untuk petani jagung dan peternak ayam petelur.</p>
           </div>
         </div>
 
         <div className="sg-footer-bottom">
-          <span>© 2026 Saudagro Palu</span>
+          <span>© 2026 Saudagro</span>
           <span>
             <a href="/syarat-ketentuan" onClick={go('/syarat-ketentuan')}>Syarat dan Ketentuan</a>
             {' · '}

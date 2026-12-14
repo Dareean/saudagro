@@ -36,7 +36,7 @@ export const KelasPage: React.FC<KelasPageProps> = ({ onNavigate }) => {
     Number.isFinite(total) && total > 0 ? komposisiPakan(total) : null;
 
   const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(
-    'Halo Admin Saudagro Palu, saya ingin ikut kelas dan konsultasi gratis bulanan.'
+    'Halo Admin Saudagro, saya ingin ikut kelas dan konsultasi gratis bulanan.'
   )}`;
 
   return (
@@ -137,7 +137,7 @@ export const KelasPage: React.FC<KelasPageProps> = ({ onNavigate }) => {
                   <div className="price-row highlight">
                     <div>
                       <p className="price-row-label">Jagung (50)</p>
-                      <p className="price-row-note">Dari petani mitra di Sigi</p>
+                      <p className="price-row-note">Dari petani mitra</p>
                     </div>
                     <span className="price-row-tag">{formatNumber(komposisi.jagungKg)} kg</span>
                   </div>

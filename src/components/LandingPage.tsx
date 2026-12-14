@@ -29,8 +29,8 @@ const STEPS = [
 ];
 
 const FAQ = [
-  ['Siapa saja yang bisa jadi mitra?', 'Petani atau kelompok tani jagung, dan peternak ayam petelur di Palu dan sekitarnya, termasuk Sigi. Pendaftaran diverifikasi tim Saudagro sebelum kemitraan aktif.'],
-  ['Bagaimana harga jagung ditentukan?', 'Dari harga referensi mingguan: harga petani di Sigi dan harga pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.'],
+  ['Siapa saja yang bisa jadi mitra?', 'Petani atau kelompok tani jagung dan peternak ayam petelur dari wilayah mana saja. Uji coba Tahap 1 dimulai di Sigi dan Palu, dan pengaktifan mitra dari wilayah lain mengikuti verifikasi serta kesiapan rute pengiriman.'],
+  ['Bagaimana harga jagung ditentukan?', 'Dari harga referensi mingguan: harga petani mitra dan harga pasar di wilayah kemitraan. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.'],
   ['Kapan petani menerima dana?', 'Dana ditahan sampai jagung diterima dan serah terima tercatat. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.'],
   ['Kalau jagung tidak sesuai mutu, bagaimana?', 'Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.'],
   ['Apakah kelas bulanannya berbayar?', 'Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.'],
@@ -119,7 +119,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       gsap.from('.ag-glass', { y: 44, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.45 });
       gsap.to('.ag-hero-photo', { yPercent: 12, ease: 'none',
         scrollTrigger: { trigger: '.ag-hero', start: 'top top', end: 'bottom top', scrub: true } });
-      // Rute Sigi ke Palu menggambar mengikuti scroll di bagian cara kerja,
+      // Rute perjalanan jagung menggambar mengikuti scroll di bagian cara kerja,
       // versi berkelok desktop dan versi vertikal mobile.
       gsap.utils.toArray<SVGPathElement>('.ag-route-path').forEach((path) => {
         gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
@@ -147,7 +147,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   }, []);
 
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
-  const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`;
+  const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro, saya mau bertanya soal kemitraan.')}`;
   const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(to); };
 
   return (
@@ -169,10 +169,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           <img className="ag-hero-photo" src={PHOTO.field} alt="Ladang jagung hijau membentang sampai ke horizon" loading="eager" />
           <div className="container ag-hero-inner">
             <div className="ag-hero-copy">
-              <h1>Jagung petani Sigi,<span>sampai ke kandang peternak Palu.</span></h1>
+              <h1>Jagung dari ladang petani,<span>sampai ke kandang peternak.</span></h1>
               <p className="ag-lede">
                 Saudagro mempertemukan petani jagung dan peternak ayam petelur
-                dalam satu kemitraan. Harga tiga angka, terbuka, dan margin
+                dari berbagai wilayah dalam satu kemitraan. Uji coba Tahap 1
+                dimulai di Sigi dan Palu. Harga tiga angka, terbuka, dan margin
                 kami <strong>maksimal 5 persen</strong> tampil terpisah di
                 setiap pesanan.
               </p>
@@ -258,8 +259,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <p className="ag-eyebrow">Sederhana, jelas, tercatat</p>
               <h2 className="ag-h2">Harga dan pesanan,<span>terlihat dari ponsel Anda.</span></h2>
               <p>
-                Saudagro adalah kemitraan rantai pasok jagung antara petani di
-                Sigi dan peternak ayam petelur di Palu. Mitra melihat harga
+                Saudagro adalah kemitraan rantai pasok jagung antara petani
+                jagung dan peternak ayam petelur, dari wilayah mana saja.
+                Perjalanan awalnya dimulai dari petani Sigi ke peternak Palu.
+                Mitra melihat harga
                 referensi mingguan, mengajukan pesanan atau lot panen, dan
                 mengikuti dana sampai rilis, semua dari satu tempat.
               </p>
@@ -269,9 +272,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </div>
               <Suspense fallback={null}>
                 <PhotoCarousel photos={[
-                  { src: PHOTO.field, alt: 'Ladang jagung hijau membentang', caption: 'Ladang jagung petani Sigi' },
+                  { src: PHOTO.field, alt: 'Ladang jagung hijau membentang', caption: 'Ladang jagung petani mitra' },
                   { src: PHOTO.cob, alt: 'Tongkol jagung matang oranye', caption: 'Panen jagung siap lot' },
-                  { src: PHOTO.hen, alt: 'Ayam petelur cokelat di kandang', caption: 'Kandang peternak Palu' },
+                  { src: PHOTO.hen, alt: 'Ayam petelur cokelat di kandang', caption: 'Kandang peternak mitra' },
                   { src: PHOTO.egg, alt: 'Telur cokelat dalam tray', caption: 'Telur segar maksimal 7 hari' },
                 ]} />
               </Suspense>
@@ -306,12 +309,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </div>
 
               <div className="ag-panel">
-                <p className="ag-panel-title">Ringkasan kemitraan Sigi ke Palu</p>
+                <p className="ag-panel-title">Ringkasan kemitraan petani dan peternak</p>
                 <img src={PHOTO.hen} alt="Ayam petelur cokelat berkumpul di area kandang" loading="lazy" />
                 <span className="ag-panel-label">Foto ilustrasi</span>
                 <dl>
-                  <div><dt><Wheat size={15} aria-hidden="true" /> Petani Sigi</dt><dd>Lot jagung siap panen</dd></div>
-                  <div><dt><Egg size={15} aria-hidden="true" /> Peternak Palu</dt><dd>Kebutuhan pakan tercatat</dd></div>
+                  <div><dt><Wheat size={15} aria-hidden="true" /> Petani jagung</dt><dd>Lot jagung siap panen</dd></div>
+                  <div><dt><Egg size={15} aria-hidden="true" /> Peternak ayam petelur</dt><dd>Kebutuhan pakan tercatat</dd></div>
                   <div><dt><BadgeCheck size={15} aria-hidden="true" /> Serah terima</dt><dd>Timbang, berita acara, foto</dd></div>
                 </dl>
               </div>
@@ -319,19 +322,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        {/* CARA KERJA: perjalanan Sigi ke Palu, rute jadi tulang punggung */}
+        {/* CARA KERJA: perjalanan jagung petani ke peternak, rute jadi tulang punggung */}
         <section id="cara-kerja" className="ag-section ag-journey">
           <div className="container">
             <div className="ag-journey-head">
               <div>
                 <p className="ag-eyebrow">Cara kerja</p>
                 <h2 className="ag-h2">Dari daftar sampai jagung di kandang</h2>
-                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak, mengikuti perjalanan jagungnya.</p>
+                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak di wilayah mana saja, mengikuti perjalanan jagungnya. Rute awal Tahap 1 berjalan dari Sigi ke Palu.</p>
               </div>
               <p className="ag-journey-legend" aria-hidden="true">
-                <span className="ag-legend-start"><i />Sigi, petani jagung</span>
+                <span className="ag-legend-start"><i />Petani jagung</span>
                 <span className="ag-legend-arrow">→</span>
-                <span className="ag-legend-end"><i />Palu, peternak petelur</span>
+                <span className="ag-legend-end"><i />Peternak ayam petelur</span>
               </p>
             </div>
             <div className="ag-journey-board">
@@ -381,8 +384,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <p className="ag-eyebrow">Harga transparan</p>
               <h2 className="ag-h2">Tiga angka yang sama<span>dilihat dua pihak.</span></h2>
               <p className="ag-body">
-                Harga referensi ditetapkan tiap minggu dari harga petani di
-                Sigi dan harga pasar Palu. Margin Saudagro dibatasi maksimal
+                Harga referensi ditetapkan tiap minggu dari harga petani mitra
+                dan harga pasar di wilayah kemitraan. Pada awal Tahap 1,
+                acuannya harga petani Sigi dan pasar Palu. Margin Saudagro
+                dibatasi maksimal
                 5 persen dan tidak pernah disembunyikan di dalam harga.
               </p>
               {hargaRef && harga ? (
@@ -415,7 +420,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 ))}
               </div>
               <div className="ratio-legend" role="group" aria-label="Sorot komposisi pakan">
-                {([['dedak', 'Dedak', '15'], ['konsentrat', 'Konsentrat', '35'], ['jagung', 'Jagung dari petani Sigi', '50']] as const).map(([key, label, value]) => (
+                {([['dedak', 'Dedak', '15'], ['konsentrat', 'Konsentrat', '35'], ['jagung', 'Jagung dari petani mitra', '50']] as const).map(([key, label, value]) => (
                   <button key={key} type="button" aria-pressed={selectedRatio === key}
                     className={`ratio-legend-btn${selectedRatio === key ? ' active' : ''}`}
                     onClick={() => setSelectedRatio(selectedRatio === key ? null : key)}>

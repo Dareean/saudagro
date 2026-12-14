@@ -18,7 +18,8 @@ const SYARAT: LegalSection[] = [
   {
     judul: 'Tentang uji coba Tahap 1',
     isi: [
-      'Saudagro mempertemukan petani jagung di Sigi dan peternak ayam petelur di Palu dalam satu kemitraan rantai pasok.',
+      'Saudagro mempertemukan petani jagung dan peternak ayam petelur dari berbagai wilayah dalam satu kemitraan rantai pasok.',
+      'Uji coba Tahap 1 dimulai di Sigi dan Palu sebagai wilayah awal, bukan batas kemitraan. Petani dan peternak dari wilayah lain dapat mendaftar; pengaktifan kemitraan mengikuti verifikasi data dan kesiapan rute pengiriman.',
       'Saat ini Saudagro berjalan sebagai uji coba terbatas Tahap 1. Layanan, jadwal, dan aturan dapat disesuaikan selama masa uji coba. Perubahan penting akan diumumkan kepada mitra.',
     ],
   },
@@ -144,8 +145,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind, onNavigate }) => {
   const path = isSyarat ? '/syarat-ketentuan' : '/privasi';
   const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(
     isSyarat
-      ? 'Halo Admin Saudagro Palu, saya mau bertanya soal Syarat dan Ketentuan kemitraan.'
-      : 'Halo Admin Saudagro Palu, saya mau bertanya soal data dan privasi mitra.'
+      ? 'Halo Admin Saudagro, saya mau bertanya soal Syarat dan Ketentuan kemitraan.'
+      : 'Halo Admin Saudagro, saya mau bertanya soal data dan privasi mitra.'
   )}`;
 
   return (
@@ -164,7 +165,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ kind, onNavigate }) => {
           </p>
           <p className="legal-updated">
             Terakhir diperbarui: 14 Desember 2026 · Uji coba terbatas Tahap 1
-            di Sigi dan Palu
+            dimulai di Sigi dan Palu
           </p>
         </section>
 

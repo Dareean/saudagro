@@ -45,7 +45,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {/* TODO: salin file logo Brand Kit v1 ke public/logo/ */}
               <img
                 src="/logo/02-secondary-horizontal.png"
-                alt="Saudagro Palu"
+                alt="Saudagro"
                 className="brand-logo"
               />
             </a>

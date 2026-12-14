@@ -119,11 +119,11 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
         <div className="tt-split-text">
           <p className="tt-eyebrow tt-eyebrow-left">Tentang Kami</p>
           <h2 className="tt-heading">
-            Jagung petani Sigi, sampai ke kandang peternak Palu
+            Jagung dari ladang petani, sampai ke kandang peternak
           </h2>
           <p>
-            Saudagro mempertemukan petani jagung di Sigi dan peternak ayam
-            petelur di Palu dalam satu kemitraan rantai pasok. Petani
+            Saudagro mempertemukan petani jagung dan peternak ayam petelur
+            dari berbagai wilayah dalam satu kemitraan rantai pasok. Petani
             mendaftarkan lot jagung yang siap panen, peternak mengajukan
             kebutuhan pakannya, dan tim Saudagro mengoordinasikan pengiriman
             serta serah terimanya dengan catatan timbang dan foto.
@@ -132,8 +132,10 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
             Kami membatasi margin maksimal 5 persen dan menampilkannya
             terpisah di setiap pesanan, supaya kedua pihak bisa memeriksa
             sendiri keadilan harganya. Saat ini Saudagro berjalan sebagai
-            uji coba terbatas Tahap 1 untuk petani jagung dan peternak ayam
-            petelur di Sigi dan Palu.
+            uji coba terbatas Tahap 1 yang dimulai di Sigi dan Palu.
+            Sigi dan Palu adalah wilayah awal, bukan batas kemitraan:
+            petani dan peternak dari wilayah lain dapat mendaftar, dan
+            pengaktifannya mengikuti verifikasi serta kesiapan rute.
           </p>
         </div>
         <figure className="tt-blob-wrap">
