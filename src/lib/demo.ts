@@ -263,6 +263,18 @@ class DemoQuery implements PromiseLike<{ data: unknown; error: { message: string
       return { data: null, error: null };
     }
     let result = this.applyFilters([...rows]);
+    if (this.table === 'sengketa') {
+      const store3 = db();
+      result = result.map((row) => {
+        const pesanan = store3.pesanan.find((x) => x.id === row.pesanan_id) ?? null;
+        return {
+          ...row,
+          pesanan: pesanan
+            ? { ...pesanan, dana: store3.dana.filter((d) => d.pesanan_id === pesanan.id) }
+            : null,
+        };
+      });
+    }
     if (this.table === 'pesanan') {
       const store2 = db();
       result = result.map((row) => ({
