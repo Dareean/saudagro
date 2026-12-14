@@ -1,18 +1,53 @@
-import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
+
+export interface TocItem {
+  id: string;
+  label: string;
+}
 
 interface SiteHeaderProps {
   currentPath: string;
   onNavigate: (to: string) => void;
   showLogin?: boolean;
+  // Daftar isi landing terintegrasi di navbar yang sama (dropdown
+  // "Isi halaman"), bukan bar kedua. Hanya tampil setelah hero terlewati.
+  tocItems?: TocItem[];
+  tocActiveId?: string;
+  tocVisible?: boolean;
 }
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   currentPath,
   onNavigate,
   showLogin = false,
+  tocItems,
+  tocActiveId,
+  tocVisible = false,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
+  const tocRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!tocVisible) setTocOpen(false);
+  }, [tocVisible]);
+
+  useEffect(() => {
+    if (!tocOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (tocRef.current && !tocRef.current.contains(e.target as Node)) setTocOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTocOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [tocOpen]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
     e.preventDefault();
@@ -69,6 +104,47 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Daftar
           </a>
+          {tocItems && tocVisible && (
+            <div
+              className="toc-dropdown"
+              ref={tocRef}
+              onMouseEnter={() => setTocOpen(true)}
+              onMouseLeave={() => setTocOpen(false)}
+            >
+              <button
+                type="button"
+                className={`nav-link toc-toggle${tocOpen ? ' open' : ''}`}
+                aria-haspopup="true"
+                aria-expanded={tocOpen}
+                onClick={() => setTocOpen((prev) => !prev)}
+              >
+                Isi halaman
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
+              <div
+                className={`toc-panel${tocOpen ? ' open' : ''}`}
+                role="menu"
+                aria-label="Daftar isi halaman"
+              >
+                {tocItems.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`/#${item.id}`}
+                    role="menuitem"
+                    className={`toc-item${tocActiveId === item.id ? ' active' : ''}`}
+                    aria-current={tocActiveId === item.id ? 'true' : undefined}
+                    tabIndex={tocOpen ? 0 : -1}
+                    onClick={(e) => {
+                      setTocOpen(false);
+                      handleNavClick(e, `/#${item.id}`);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
 
         <div className="header-actions">
@@ -142,6 +218,22 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             >
               Masuk
             </a>
+          )}
+          {tocItems && (
+            <>
+              <span className="mobile-toc-label">Isi halaman</span>
+              {tocItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`/#${item.id}`}
+                  className={`nav-link mobile-toc-link${tocActiveId === item.id ? ' active' : ''}`}
+                  aria-current={tocActiveId === item.id ? 'true' : undefined}
+                  onClick={(e) => handleNavClick(e, `/#${item.id}`)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </>
           )}
         </nav>
       )}

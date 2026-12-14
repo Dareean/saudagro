@@ -44,6 +44,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
   const [hargaLoading, setHargaLoading] = useState(true);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const [showToc, setShowToc] = useState(false);
   const [activeSection, setActiveSection] = useState('apa-itu');
   const [barsMounted, setBarsMounted] = useState(false);
   const [selectedRatio, setSelectedRatio] = useState<string | null>(null);
@@ -54,6 +55,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Daftar isi baru muncul setelah hero terlewati, supaya layar pertama
+  // hanya punya satu navbar dan tidak membingungkan calon pengguna.
+  useEffect(() => {
+    const hero = document.querySelector('.hero-section');
+    if (!hero) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowToc(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { rootMargin: '-120px 0px 0px 0px' }
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
   }, []);
 
   // Bar grafik masuk dengan stagger 45ms per bar saat mount (ala HMTI),
@@ -99,35 +113,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-shell">
-      <SiteHeader currentPath="/" onNavigate={onNavigate} showLogin />
+      <SiteHeader
+        currentPath="/"
+        onNavigate={onNavigate}
+        showLogin
+        tocVisible={showToc}
+        tocActiveId={activeSection}
+        tocItems={[
+          { id: 'apa-itu', label: 'Apa itu Saudagro' },
+          { id: 'cara-kerja', label: 'Cara kerja' },
+          { id: 'harga', label: 'Harga transparan' },
+          { id: 'layanan', label: 'Layanan anggota' },
+          { id: 'mutu', label: 'Mutu telur' },
+          { id: 'harga-mingguan', label: 'Harga mingguan' },
+          { id: 'faq', label: 'Tanya jawab' },
+        ]}
+      />
 
-      <nav className="landing-toc" aria-label="Daftar isi halaman">
-        <div className="container landing-toc-inner">
-          <span className="landing-toc-label">Daftar isi</span>
-          {[
-            ['apa-itu', 'Apa itu Saudagro'],
-            ['cara-kerja', 'Cara kerja'],
-            ['harga', 'Harga transparan'],
-            ['layanan', 'Layanan anggota'],
-            ['mutu', 'Mutu telur'],
-            ['harga-mingguan', 'Harga mingguan'],
-            ['faq', 'Tanya jawab'],
-          ].map(([id, label]) => (
-            <a
-              key={id}
-              href={`/#${id}`}
-              className={`landing-toc-link${activeSection === id ? ' active' : ''}`}
-              aria-current={activeSection === id ? 'true' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(`/#${id}`);
-              }}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-      </nav>
 
       <main>
         {/* Hero */}

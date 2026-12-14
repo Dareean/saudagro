@@ -156,13 +156,13 @@ img {
 /* ---------- Navbar melayang glass ala iOS ---------- */
 .site-header {
   position: sticky;
-  top: 12px;
+  top: 10px;
   z-index: 40;
   align-self: center;
-  width: min(1180px, calc(100% - 24px));
-  margin: 12px auto 0;
-  border-radius: 34px;
-  overflow: hidden;
+  width: min(1120px, calc(100% - 24px));
+  margin: 10px auto 0;
+  border-radius: 28px;
+  overflow: visible;
   isolation: isolate;
   background-color: rgba(255, 253, 248, 0.74);
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
@@ -183,6 +183,7 @@ img {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   z-index: -1;
   background: linear-gradient(
     112deg,
@@ -238,7 +239,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 68px;
+  min-height: 56px;
 }
 
 .brand-link {
@@ -255,7 +256,7 @@ img {
 }
 
 .brand-logo {
-  height: 42px;
+  height: 34px;
   width: auto;
   display: block;
   object-fit: contain;
@@ -263,7 +264,7 @@ img {
 
 @media (min-width: 768px) {
   .brand-logo {
-    height: 50px;
+    height: 38px;
   }
 }
 
@@ -287,10 +288,10 @@ img {
 .nav-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 17px;
+  min-height: 38px;
+  padding: 6px 14px;
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   position: relative;
   color: rgba(0, 37, 21, 0.62);
@@ -339,8 +340,8 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -411,9 +412,9 @@ img {
 }
 
 .btn-header {
-  min-height: 48px;
-  padding: 11px 20px;
-  font-size: 0.92rem;
+  min-height: 40px;
+  padding: 8px 17px;
+  font-size: 0.88rem;
   white-space: nowrap;
 }
 
@@ -428,12 +429,12 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 11px 20px;
+  min-height: 40px;
+  padding: 8px 17px;
   border: 1.5px solid rgba(0, 75, 43, 0.55);
   border-radius: 999px;
   color: var(--brand-primary);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
@@ -1768,7 +1769,7 @@ img {
 }
 
 .field-label {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--brand-dark);
 }
@@ -2575,55 +2576,77 @@ select.field-input {
   to { transform: scaleX(1); }
 }
 
-/* ---------- Daftar isi landing + scrollspy ala HMTI ---------- */
-.landing-toc {
-  position: sticky;
-  top: 92px;
-  z-index: 35;
-  margin-top: 10px;
+/* ---------- Daftar isi terintegrasi di navbar yang sama ---------- */
+.toc-dropdown {
+  position: relative;
+  display: inline-flex;
+  animation: toc-in 0.3s ease;
 }
 
-.landing-toc-inner {
+@keyframes toc-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.toc-toggle {
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.toc-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.toc-toggle.open svg {
+  transform: rotate(180deg);
+}
+
+.toc-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 224px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(255, 253, 248, 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 24px 48px -20px rgba(0, 37, 21, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Dropdown fade opacity saja ala HMTI, tanpa slide. */
+  transition: opacity 0.22s ease, visibility 0.22s;
+  z-index: 45;
+}
+
+.toc-panel.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.toc-item {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-radius: 999px;
-  background: rgba(255, 253, 248, 0.72);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 14px 32px -18px rgba(0, 37, 21, 0.4);
-}
-
-.landing-toc-inner::-webkit-scrollbar { display: none; }
-
-.landing-toc-label {
-  flex: none;
-  padding: 0 10px 0 14px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(0, 37, 21, 0.55);
-}
-
-.landing-toc-link {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
   min-height: 40px;
-  padding: 7px 15px;
-  border-radius: 999px;
+  padding: 7px 14px;
+  border-radius: 12px;
   font-size: 0.9rem;
   font-weight: 600;
-  color: rgba(0, 37, 21, 0.66);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: rgba(0, 37, 21, 0.72);
 }
 
-.landing-toc-link:hover {
+.toc-item + .toc-item {
+  border-top: 1px solid rgba(0, 75, 43, 0.07);
+}
+
+.toc-item:hover {
   color: var(--brand-dark);
   background-color: rgba(44, 146, 0, 0.1);
   background-image: repeating-conic-gradient(
@@ -2633,14 +2656,37 @@ select.field-input {
   background-size: 6px 6px;
 }
 
-.landing-toc-link.active {
+.toc-item.active {
   background: var(--brand-primary);
   background-image: none;
   color: #fff;
 }
 
+.mobile-toc-label {
+  padding: 14px 14px 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 37, 21, 0.5);
+}
+
+.mobile-drawer .mobile-toc-link {
+  min-height: 44px;
+  font-size: 0.95rem;
+}
+
+.mobile-drawer .mobile-toc-link.active {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.mobile-drawer .mobile-toc-link.active::after {
+  display: none;
+}
+
 .section[id] {
-  scroll-margin-top: 168px;
+  scroll-margin-top: 110px;
 }
 
 /* ---------- Back to top: cincin progress scroll ---------- */
