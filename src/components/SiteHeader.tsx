@@ -56,7 +56,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   };
 
   return (
-    <header className="site-header">
+    <header className={`site-header${tocItems ? ' has-toc' : ''}`}>
       <div className="container header-inner">
         <a
           href="/"
