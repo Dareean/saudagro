@@ -201,15 +201,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             <path d="M0,120 L0,92 Q60,18 120,92 T240,92 T360,92 T480,92 T600,92 T720,92 T840,92 T960,92 T1080,92 T1200,92 T1320,92 T1440,92 L1440,120 Z" />
           </svg>
         </section>
-        <div className="ag-ticker" aria-hidden="true">
-          <div className="ag-ticker-track">
-            {[0, 1].map((dup) => (
-              <span key={dup}>
-                Harga referensi mingguan&nbsp;·&nbsp;Margin maksimal 5 persen&nbsp;·&nbsp;Dana rilis 3 hari&nbsp;·&nbsp;Mutu telur 7 hari&nbsp;·&nbsp;Kelas gratis tiap bulan&nbsp;·&nbsp;Sigi ke Palu&nbsp;·&nbsp;
-              </span>
-            ))}
-          </div>
-        </div>
 
         {/* LAYANAN */}
         <section id="layanan" className="ag-section ag-services">

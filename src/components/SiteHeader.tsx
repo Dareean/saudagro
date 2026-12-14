@@ -30,23 +30,40 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const tocRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
-  // Morph navbar mengikuti scroll: --nav-p 0 di hero, 1 setelah 260px.
-  // CSS menginterpolasi lebar, radius, kepekatan glass, blur, dan bayangan.
+  // Morph navbar mengikuti scroll secara kontinu: --nav-p 0 di hero,
+  // 1 setelah 420px; --toc-p membuka "Isi halaman" bertahap 520-740px
+  // supaya menu tidak melompat saat item itu muncul. Nilai di-lerp tiap
+  // frame menuju target scroll, jadi tidak ada langkah kasar di titik mana pun.
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
+    const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.style.setProperty('--nav-p', '1');
-      return;
+      const apply = () => {
+        el.style.setProperty('--nav-p', clamp01(window.scrollY / 420).toFixed(3));
+        el.style.setProperty('--toc-p', clamp01((window.scrollY - 520) / 220).toFixed(3));
+      };
+      apply();
+      window.addEventListener('scroll', apply, { passive: true });
+      return () => window.removeEventListener('scroll', apply);
     }
     let raf = 0;
-    const update = () => {
-      const p = Math.min(1, Math.max(0, window.scrollY / 260));
-      el.style.setProperty('--nav-p', p.toFixed(3));
-      raf = 0;
+    let navP = clamp01(window.scrollY / 420);
+    let tocP = clamp01((window.scrollY - 520) / 220);
+    const tick = () => {
+      const navTarget = clamp01(window.scrollY / 420);
+      const tocTarget = clamp01((window.scrollY - 520) / 220);
+      navP += (navTarget - navP) * 0.16;
+      tocP += (tocTarget - tocP) * 0.16;
+      if (Math.abs(navTarget - navP) < 0.0005) navP = navTarget;
+      if (Math.abs(tocTarget - tocP) < 0.0005) tocP = tocTarget;
+      el.style.setProperty('--nav-p', navP.toFixed(4));
+      el.style.setProperty('--toc-p', tocP.toFixed(4));
+      raf = navP !== navTarget || tocP !== tocTarget ? requestAnimationFrame(tick) : 0;
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    el.style.setProperty('--nav-p', navP.toFixed(4));
+    el.style.setProperty('--toc-p', tocP.toFixed(4));
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
@@ -126,23 +143,26 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Daftar
           </a>
-          {tocItems && tocVisible && (
+          {tocItems && (
             <div
-              className="toc-dropdown"
+              className={`toc-dropdown${tocVisible ? ' toc-ready' : ''}`}
               ref={tocRef}
               onMouseEnter={() => setTocOpen(true)}
               onMouseLeave={() => setTocOpen(false)}
             >
-              <button
-                type="button"
-                className={`nav-link toc-toggle${tocOpen ? ' open' : ''}`}
-                aria-haspopup="true"
-                aria-expanded={tocOpen}
-                onClick={() => setTocOpen((prev) => !prev)}
-              >
-                Isi halaman
-                <ChevronDown size={15} aria-hidden="true" />
-              </button>
+              <span className="toc-clip">
+                <button
+                  type="button"
+                  className={`nav-link toc-toggle${tocOpen ? ' open' : ''}`}
+                  aria-haspopup="true"
+                  aria-expanded={tocOpen}
+                  tabIndex={tocVisible ? 0 : -1}
+                  onClick={() => setTocOpen((prev) => !prev)}
+                >
+                  Isi halaman
+                  <ChevronDown size={15} aria-hidden="true" />
+                </button>
+              </span>
               <div
                 className={`toc-panel${tocOpen ? ' open' : ''}`}
                 role="menu"

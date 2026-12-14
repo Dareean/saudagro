@@ -3254,21 +3254,6 @@ select.field-input {
   transform: rotate(2deg);
 }
 
-/* Ticker harga pasar */
-.niaga-ticker {
-  background: var(--brand-highlight); color: var(--brand-dark);
-  overflow: hidden; padding: 13px 0;
-  border-top: 3px solid var(--brand-dark); border-bottom: 3px solid var(--brand-dark);
-}
-.niaga-ticker-track { display: flex; width: max-content; animation: niaga-ticker-move 36s linear infinite; }
-.niaga-ticker-row { display: flex; flex: none; }
-.niaga-ticker-row span {
-  display: inline-flex; align-items: center; gap: 28px; padding-right: 28px;
-  font-weight: 800; font-size: 14.5px; text-transform: uppercase; letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-.niaga-ticker-row span::after { content: '◆'; font-size: 9px; color: var(--brand-primary); }
-@keyframes niaga-ticker-move { to { transform: translateX(-50%); } }
 
 /* Bagian: label pasar tegas, angka besar */
 .md-landing h2 { text-transform: none; }
@@ -3302,10 +3287,8 @@ select.field-input {
 }
 @media (max-width: 560px) {
   .niaga-hero .md-hero-copy h1 { font-size: 42px; }
-  .niaga-ticker-row span { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .niaga-ticker-track { animation: none; }
 }
 
 /* =====================================================================
@@ -3819,10 +3802,7 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-services-bg,.ag-services::after { border-radius:64px 64px 56px 56px; }
 @media (max-width:640px){ .ag-services-bg,.ag-services::after { border-radius:44px; } }
 
-/* Library maksimal: ticker, rute GSAP, carousel Swiper, grafik Recharts */
-.ag-ticker { overflow:hidden; background:#004B2B; color:#fff; padding:13px 0; border-radius:0 0 36px 36px; }
-.ag-ticker-track { display:flex; width:max-content; animation:ag-ticker 30s linear infinite; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
-@keyframes ag-ticker { to { transform:translateX(-50%); } }
+/* Library maksimal: rute GSAP, carousel Swiper, grafik Recharts */
 .ag-route { width:100%; height:60px; margin-top:34px; overflow:visible; }
 .ag-route-path { stroke:#2C9200; stroke-width:3; stroke-dasharray:1; stroke-linecap:round; }
 .ag-route-dot-start { fill:#2C9200; } .ag-route-dot-end { fill:#FFA000; }
@@ -3840,7 +3820,6 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-chart figcaption { display:flex; flex-direction:column; gap:3px; margin-bottom:8px; padding:0 6px; }
 .ag-chart figcaption strong { font-family:'Fraunces',Georgia,serif; font-size:21px; color:#17301f; }
 .ag-chart figcaption span { font-size:13px; color:#6b7f6e; }
-@media (prefers-reduced-motion: reduce) { .ag-ticker-track { animation:none; } }
 
 /* Footer maksimal bahasa lengkung */
 .sg-footer { position:relative; margin-top:90px; background:#0c2b18; color:#eaf3e4; border-radius:64px 64px 0 0; padding:0 0 34px; overflow:visible; }
@@ -3894,3 +3873,32 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-carousel { max-width:100%; overflow:hidden; }
 .ag-carousel .swiper-slide { box-sizing:border-box; }
 .ag-carousel-slide img { display:block; height:230px !important; aspect-ratio:4/5; }
+
+/* Transisi navbar seamless: morph kontinu tanpa lompatan.
+   Transition lama pada background/bayangan bertabrakan dengan --nav-p
+   (tertinggal lalu mengejar), dan hover menimpa glass secara kasar. */
+.site-header {
+  --toc-p: 0;
+  top: calc(14px - 6px * var(--nav-p));
+  transition: border-color .35s ease;
+}
+.site-header:hover {
+  background-color: rgba(255, 253, 248, calc(.68 + .3 * var(--nav-p)));
+  box-shadow:
+    0 calc(14px + 16px * var(--nav-p)) calc(34px + 26px * var(--nav-p)) -20px rgba(0,37,21,calc(.34 + .24 * var(--nav-p))),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+/* "Isi halaman" membuka bertahap mengikuti --toc-p, menu bergeser halus */
+.toc-dropdown {
+  width: calc(138px * var(--toc-p));
+  opacity: var(--toc-p);
+  transform: translateY(calc(8px * (1 - var(--toc-p))));
+  pointer-events: none;
+  flex: none;
+}
+.toc-dropdown.toc-ready { pointer-events: auto; }
+.toc-clip { display: block; overflow: hidden; }
+.toc-toggle { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .toc-dropdown { transform: none; }
+}
