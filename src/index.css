@@ -3770,3 +3770,51 @@ body:has(.ag-landing) { background:#f6f8f1; }
 @media (prefers-reduced-motion: reduce) {
   .ag-faq summary svg,.ag-btn { transition:none; }
 }
+
+/* ===== Lengkung diperkuat (ref 2): scallop besar, arch, pill, radius organik ===== */
+.ag-btn { border-radius:999px; padding:15px 30px; }
+.ag-badge { padding:9px 18px; }
+.ag-hero { padding-bottom:210px; border-radius:0 0 64px 64px; }
+.ag-glass { border-radius:52px 52px 40px 40px; padding:30px 34px; }
+.ag-scallop { height:118px; }
+.ag-scallop-back { fill:rgba(246,248,241,.38); }
+.ag-services { border-radius:64px; margin:10px 14px 0; }
+.ag-card { border-radius:36px 36px 36px 12px; }
+.ag-card-icon { width:64px; height:64px; border-radius:50% 50% 50% 14px; }
+.ag-band { border-radius:56px; padding:46px 36px; }
+.ag-arch-tall { width:190px; height:260px; border-radius:110px 110px 28px 28px; }
+.ag-arch-round { width:164px; height:164px; }
+.ag-phone { border-radius:52px; }
+.ag-phone-card { border-radius:28px; }
+.ag-phone-rows div { border-radius:22px; }
+.ag-panel { border-radius:44px; }
+.ag-panel img { height:230px; border-radius:140px 140px 28px 28px; }
+.ag-steps li { border-radius:36px 36px 36px 12px; }
+.ag-step-no { width:50px; height:50px; border-radius:50% 50% 50% 12px; }
+.ag-soft { border-radius:64px; margin:0 14px; }
+.ag-ledger { border-radius:36px; }
+.ag-feed { border-radius:48px; }
+.ag-feed img { height:260px; border-radius:160px 160px 28px 28px; }
+.ag-ratio { border-radius:999px; }
+.ag-landing .ratio-legend-btn { border-radius:999px; }
+.ag-egg img { height:280px; border-radius:170px 170px 30px 30px; }
+.ag-faq details { border-radius:30px; }
+.ag-closing-strip { border-radius:56px; padding:40px 44px; }
+.ag-wa { background:#e8f3dc; padding:12px 20px; border-radius:999px; }
+/* aksen daun garis tipis melengkung di latar terang */
+.ag-tech::before,.ag-section#faq::before { content:''; position:absolute; width:220px; height:340px; pointer-events:none; opacity:.16;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160'%3E%3Cpath d='M50 158 C50 90 50 40 50 4 M50 120 C28 108 16 88 14 62 C36 68 48 88 50 120 M50 92 C72 80 84 60 86 34 C64 40 52 60 50 92 M50 62 C32 52 24 36 23 16 C40 21 48 38 50 62' fill='none' stroke='%232c9200' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat; }
+.ag-tech::before { right:8px; top:36px; transform:rotate(14deg); }
+.ag-section#faq::before { left:4px; bottom:20px; transform:rotate(-16deg) scaleX(-1); }
+@media (max-width:640px) {
+  .ag-hero { padding-bottom:176px; border-radius:0 0 44px 44px; }
+  .ag-scallop { height:92px; }
+  .ag-glass { border-radius:40px 40px 32px 32px; padding:24px 22px; }
+  .ag-services,.ag-soft { border-radius:44px; margin-left:8px; margin-right:8px; }
+  .ag-band,.ag-closing-strip { border-radius:40px; }
+  .ag-arch-tall { width:150px; height:210px; }
+  .ag-arch-round { width:128px; height:128px; }
+}
+.ag-tech,.ag-section#faq { overflow:hidden; }
+.ag-services-bg,.ag-services::after { border-radius:64px 64px 56px 56px; }
+@media (max-width:640px){ .ag-services-bg,.ag-services::after { border-radius:44px; } }

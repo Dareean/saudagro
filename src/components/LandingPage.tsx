@@ -149,8 +149,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               )}
             </aside>
           </div>
-          <svg className="ag-scallop" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,70 L0,45 Q60,0 120,45 T240,45 T360,45 T480,45 T600,45 T720,45 T840,45 T960,45 T1080,45 T1200,45 T1320,45 T1440,45 L1440,70 Z" />
+          <svg className="ag-scallop" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path className="ag-scallop-back" d="M0,120 L0,78 Q90,8 180,78 T360,78 T540,78 T720,78 T900,78 T1080,78 T1260,78 T1440,78 L1440,120 Z" />
+            <path d="M0,120 L0,92 Q60,18 120,92 T240,92 T360,92 T480,92 T600,92 T720,92 T840,92 T960,92 T1080,92 T1200,92 T1320,92 T1440,92 L1440,120 Z" />
           </svg>
         </section>
 
