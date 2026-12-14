@@ -4126,3 +4126,365 @@ body:has(.ag-landing) { background:#f6f8f1; }
   .legal-number { width:42px; height:42px; }
   .consent-field .field-error { padding-left:0; }
 }
+
+/* ===== Landing "Jarum Terbuka" (arah Claude, 14 Des 2026) =====
+   Bentuk lahir dari muka timbangan jarum saat serah terima. Satu putaran
+   100 garis = harga dibayar peternak; hijau diterima petani; oranye
+   #FFA000 HANYA berarti potongan Saudagro, bukan tombol atau hiasan.
+   Font satu keluarga Anek Latin. Tanpa scallop, arch, daun, kartu
+   melayang, badge pill, eyebrow, grid kartu berikon, ticker. */
+.jarum-landing {
+  --jarum-bg: #f3f8f1;
+  --jarum-ink: #004b2b;
+  --jarum-leaf: #2c9200;
+  --jarum-margin: #ffa000;
+  --jarum-night: #002515;
+  --jarum-muted: #3d5a48;
+  background: var(--jarum-bg);
+  color: var(--jarum-ink);
+  font-family: 'Anek Latin', 'Segoe UI', Arial, sans-serif;
+}
+.jarum-landing h1, .jarum-landing h2, .jarum-landing h3 {
+  font-family: 'Anek Latin', 'Segoe UI', Arial, sans-serif;
+  font-stretch: 118%;
+  color: var(--jarum-ink);
+  letter-spacing: -0.01em;
+}
+.jarum-landing button, .jarum-landing input { font-family: inherit; }
+.jarum-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px); box-sizing: border-box; }
+.jarum-section { padding: clamp(52px, 8vw, 96px) 0; scroll-margin-top: 84px; }
+.jarum-section h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); font-weight: 750; line-height: 1.08; margin: 0 0 14px; max-width: 18ch; }
+.jarum-lede { font-size: clamp(1.02rem, 1.6vw, 1.16rem); line-height: 1.65; color: var(--jarum-muted); max-width: 58ch; }
+.jarum-note { margin-top: 14px; color: var(--jarum-muted); font-size: .95rem; }
+
+/* Navbar jarum: bilah glass menempel tepi atas, tepi bawah melengkung
+   sedikit. Wadah .header-inner tetap aturan bersama semua halaman. */
+.site-header.jarum-header {
+  top: 0;
+  margin-inline: 0;
+  border-radius: 0 0 26px 26px;
+  background-color: rgba(243, 248, 241, .86);
+  font-family: 'Anek Latin', 'Segoe UI', Arial, sans-serif;
+}
+.site-header.jarum-header:hover { background-color: rgba(243, 248, 241, .94); }
+.jarum-header .header-inner { min-height: 62px; gap: 14px; }
+.jarum-header-center {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.jarum-header .jarum-header-dial { width: 40px; height: 40px; flex: none; }
+.jarum-header-price { font-size: .92rem; color: var(--jarum-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jarum-header-price strong { color: var(--jarum-ink); font-variant-numeric: tabular-nums; font-stretch: 82%; }
+.jarum-header .btn-header {
+  background-color: var(--jarum-ink); color: #f3f8f1; box-shadow: none;
+  min-height: 44px; border-radius: 999px;
+}
+.jarum-header .btn-header:hover { background-color: #003a21; }
+.jarum-header .btn-header-login { display: inline-flex; min-height: 44px; align-items: center; }
+.jarum-menu-btn {
+  display: inline-flex !important; width: auto; min-width: 44px; min-height: 44px;
+  padding: 0 14px; gap: 7px; font-weight: 700; color: var(--jarum-ink);
+}
+.jarum-drawer { display: flex !important; }
+@media (max-width: 720px) {
+  .jarum-header .btn-header { display: inline-flex; padding: 8px 14px; }
+  .jarum-header-price { font-size: .82rem; }
+  .jarum-header .jarum-header-dial { width: 34px; height: 34px; }
+  .jarum-header .btn-header-login { padding: 8px 12px; }
+}
+@media (max-width: 460px) {
+  .jarum-header-price { display: none; }
+}
+
+/* Muka timbangan */
+.jarum-dial { display: block; width: 100%; height: auto; }
+.jarum-dial-face { fill: #fdfffb; stroke: rgba(0, 75, 43, .16); stroke-width: 1.5; }
+.jarum-dial-track { fill: none; stroke: rgba(0, 75, 43, .14); stroke-width: 17; }
+.jarum-arc-farmer { fill: none; stroke: var(--jarum-leaf, #2c9200); stroke-width: 17; }
+.jarum-arc-margin { fill: none; stroke: var(--jarum-margin, #ffa000); stroke-width: 17; }
+.jarum-dial-num {
+  font-family: 'Anek Latin', Arial, sans-serif; font-stretch: 78%;
+  font-size: 15px; font-weight: 650; fill: rgba(0, 75, 43, .72);
+  font-variant-numeric: tabular-nums;
+}
+.jarum-needle { fill: #004b2b; }
+.jarum-needle-tail { fill: rgba(0, 75, 43, .45); }
+.jarum-hub { fill: #004b2b; }
+.jarum-hub-dot { fill: #f3f8f1; }
+.jarum-center-top, .jarum-center-main, .jarum-center-bottom {
+  paint-order: stroke; stroke: #fdfffb; stroke-width: 5px; stroke-linejoin: round;
+}
+.jarum-center-top { font-size: 14px; font-weight: 650; fill: #3d5a48; font-family: 'Anek Latin', Arial, sans-serif; }
+.jarum-center-main {
+  font-size: 35px; font-weight: 780; fill: #004b2b; font-stretch: 82%;
+  font-family: 'Anek Latin', Arial, sans-serif; font-variant-numeric: tabular-nums;
+}
+.jarum-center-bottom { font-size: 13.5px; fill: #3d5a48; font-family: 'Anek Latin', Arial, sans-serif; }
+.jarum-dial-mini .jarum-dial-track,
+.jarum-dial-mini .jarum-arc-farmer,
+.jarum-dial-mini .jarum-arc-margin { stroke-width: 30; }
+
+/* Hero jarum */
+.jarum-hero { position: relative; padding: clamp(26px, 4.5vw, 56px) 0 clamp(64px, 8vw, 104px); overflow: hidden; }
+.jarum-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(24px, 5vw, 72px); align-items: center;
+}
+.jarum-hero h1 {
+  font-size: clamp(2.35rem, 5vw, 3.95rem); font-weight: 780;
+  line-height: 1.02; margin: 0 0 22px; max-width: 13ch;
+}
+.jarum-role {
+  display: inline-flex; gap: 4px; padding: 4px;
+  border: 1.5px solid rgba(0, 75, 43, .35); border-radius: 999px;
+  background: rgba(255, 255, 255, .55); margin-bottom: 22px; max-width: 100%;
+}
+.jarum-role button {
+  min-height: 46px; padding: 10px 20px; border: none; border-radius: 999px;
+  background: transparent; color: var(--jarum-ink);
+  font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.jarum-role button.on { background: var(--jarum-ink); color: #f3f8f1; }
+.jarum-role button:focus-visible, .jarum-cta:focus-visible,
+.jarum-dispute-toggle:focus-visible, .jarum-landing a:focus-visible,
+.jarum-landing input:focus-visible {
+  outline: 3px solid var(--jarum-leaf); outline-offset: 2px;
+}
+.jarum-three { display: grid; gap: 0; margin: 0 0 12px; max-width: 520px; }
+.jarum-three > div {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+  padding: 10px 2px; border-bottom: 1px solid rgba(0, 75, 43, .16);
+}
+.jarum-three dt { font-size: .98rem; color: var(--jarum-muted); line-height: 1.35; }
+.jarum-three dd {
+  margin: 0; font-size: clamp(1.45rem, 2.6vw, 1.9rem); font-weight: 780;
+  font-stretch: 82%; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.jarum-three dd span { font-size: .85rem; font-weight: 650; color: var(--jarum-muted); margin-left: 3px; }
+.jarum-three-farmer dd { color: var(--jarum-leaf); }
+.jarum-three-margin dt { color: #7a5200; font-weight: 700; }
+.jarum-three-margin dd { color: #9a6700; }
+.jarum-three-total { border-bottom: 2.5px solid var(--jarum-ink) !important; }
+.jarum-three-total dt { color: var(--jarum-ink); font-weight: 750; }
+.jarum-price-date { color: var(--jarum-muted); font-size: .95rem; margin: 0 0 20px; }
+.jarum-cta {
+  display: inline-flex; align-items: center; gap: 9px;
+  min-height: 54px; padding: 14px 28px; border: none; border-radius: 999px;
+  background: var(--jarum-ink); color: #f3f8f1;
+  font-size: 1.02rem; font-weight: 750; cursor: pointer;
+}
+.jarum-cta:hover { background: #003a21; }
+.jarum-hero-dial { margin: 0; max-width: 478px; width: 100%; justify-self: center; }
+.jarum-hero-dial figcaption {
+  margin-top: 14px; text-align: center; color: var(--jarum-muted);
+  font-size: .97rem; line-height: 1.6; max-width: 46ch; margin-inline: auto;
+}
+.jarum-hero-dial figcaption strong { color: #7a5200; }
+.jarum-hero-arc {
+  position: absolute; left: 0; right: 0; bottom: -1px;
+  width: 100%; height: clamp(36px, 6vw, 84px); display: block;
+}
+.jarum-hero-arc path { fill: #ffffff; }
+#hitung, #pakan, #kelas { background: #ffffff; }
+
+/* Kalkulator */
+.jarum-calc-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 84px); align-items: start;
+}
+.jarum-kg-label { display: block; margin-top: 28px; font-weight: 750; }
+.jarum-kg-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+.jarum-kg-row input {
+  width: min(260px, 70vw); min-height: 58px; padding: 8px 16px;
+  border: 2px solid var(--jarum-ink); border-radius: 18px;
+  background: #fff; color: var(--jarum-ink);
+  font-size: 1.7rem; font-weight: 780; font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+.jarum-kg-row span { font-size: 1.2rem; font-weight: 700; color: var(--jarum-muted); }
+.jarum-range { width: 100%; max-width: 520px; min-height: 44px; accent-color: var(--jarum-ink); cursor: pointer; }
+.jarum-range-scale {
+  display: flex; justify-content: space-between; max-width: 520px;
+  color: var(--jarum-muted); font-size: .88rem; font-variant-numeric: tabular-nums;
+}
+.jarum-calc-for { font-weight: 700; margin: 6px 0 10px; }
+.jarum-three-big dd { font-size: clamp(1.6rem, 3.4vw, 2.35rem); }
+.jarum-calc-dial { width: 168px; margin-top: 22px; }
+
+/* Cara kerja: garis hari tegak, petani kiri, peternak kanan.
+   Jarak H0 ke H+3 proporsional: tiap hari satu satuan tinggi. */
+.jarum-timeline { position: relative; margin-top: 44px; }
+.jarum-timeline::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%;
+  width: 3px; margin-left: -1.5px; border-radius: 3px;
+  background: rgba(0, 75, 43, .28);
+}
+.jarum-tl-head {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 72px;
+  font-weight: 800; font-size: 1.05rem; margin-bottom: 8px;
+}
+.jarum-tl-head span:first-child { text-align: right; color: var(--jarum-leaf); }
+.jarum-tl-head span:last-child { color: var(--jarum-ink); }
+.jarum-tl-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; min-height: 150px; align-items: start; }
+.jarum-tl-row::after {
+  content: ''; position: absolute; left: 50%; top: 26px;
+  width: 17px; height: 17px; margin-left: -8.5px; border-radius: 50%;
+  background: var(--jarum-bg); border: 4px solid var(--jarum-ink); box-sizing: border-box;
+}
+.jarum-tl-row.left .jarum-tl-card { grid-column: 1; text-align: right; justify-self: end; }
+.jarum-tl-row.right .jarum-tl-card { grid-column: 2; }
+.jarum-tl-card { max-width: 42ch; padding: 14px 0 30px; }
+.jarum-tl-card h3 { font-size: 1.32rem; font-weight: 760; margin: 0 0 8px; }
+.jarum-tl-card p { color: var(--jarum-muted); line-height: 1.65; }
+.jarum-tl-day {
+  font-weight: 820; font-stretch: 82%; font-variant-numeric: tabular-nums;
+  color: var(--jarum-leaf); font-size: 1.05rem; margin-bottom: 4px;
+}
+.jarum-tl-final .jarum-tl-card h3 { font-size: 1.55rem; }
+.jarum-tl-h0 {
+  position: relative; text-align: center;
+  padding: 30px clamp(16px, 5vw, 72px) 36px; margin: 6px 0 18px;
+  border-top: 3px solid var(--jarum-ink); border-bottom: 3px solid var(--jarum-ink);
+  background: rgba(44, 146, 0, .07);
+}
+.jarum-tl-h0 h3 { font-size: clamp(1.55rem, 3.4vw, 2.3rem); font-weight: 780; margin: 0 0 10px; }
+.jarum-tl-h0 > p { color: var(--jarum-muted); line-height: 1.65; max-width: 62ch; margin: 0 auto; }
+.jarum-tl-photo { margin: 24px auto 6px; max-width: 300px; }
+.jarum-tl-photo img {
+  width: 240px; height: 240px; object-fit: cover; border-radius: 50%;
+  display: block; margin: 0 auto; border: 6px solid #fff;
+  box-shadow: 0 18px 40px -22px rgba(0, 37, 21, .5);
+}
+.jarum-tl-photo figcaption { margin-top: 10px; font-size: .88rem; color: var(--jarum-muted); }
+.jarum-dispute-toggle {
+  margin-top: 20px; min-height: 48px; padding: 11px 22px;
+  border: 2px solid var(--jarum-ink); border-radius: 999px;
+  background: transparent; color: var(--jarum-ink);
+  font-size: .98rem; font-weight: 750; cursor: pointer;
+}
+.jarum-dispute-toggle:hover { background: rgba(0, 75, 43, .08); }
+.jarum-dispute {
+  max-width: 62ch; margin: 18px auto 0; text-align: left;
+  border-left: 4px solid var(--jarum-ink); padding: 4px 0 4px 18px;
+}
+.jarum-dispute p { color: var(--jarum-muted); line-height: 1.7; margin-bottom: 10px; }
+.jarum-dispute strong { color: var(--jarum-ink); }
+
+/* Pakan bareng: 20 blok @5 kg */
+.jarum-blocks {
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px;
+  max-width: 880px; margin-top: 34px;
+}
+.jarum-block {
+  aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 22%; font-weight: 780; font-stretch: 82%;
+  font-variant-numeric: tabular-nums; font-size: clamp(.85rem, 2vw, 1.15rem);
+}
+.jarum-block.dedak { background: #cfe3b8; color: #33551f; }
+.jarum-block.konsentrat { background: #5fa843; color: #f3f8f1; }
+.jarum-block.jagung { background: var(--jarum-ink); color: #f3f8f1; }
+.jarum-blocks-legend {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 12px 30px;
+  margin-top: 20px; font-weight: 700;
+}
+.jarum-blocks-legend li { display: flex; align-items: center; gap: 9px; }
+.jarum-blocks-legend i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; }
+.jarum-blocks-legend i.dedak { background: #cfe3b8; }
+.jarum-blocks-legend i.konsentrat { background: #5fa843; }
+.jarum-blocks-legend i.jagung { background: var(--jarum-ink); }
+
+/* Aturan main */
+.jarum-rules-list { list-style: none; margin-top: 36px; display: grid; gap: 0; max-width: 920px; }
+.jarum-rules-list li {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px;
+  padding: 26px 0; border-top: 1.5px solid rgba(0, 75, 43, .2); align-items: start;
+}
+.jarum-rules-list li:last-child { border-bottom: 1.5px solid rgba(0, 75, 43, .2); }
+.jarum-rules-list span {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: 2.5px solid var(--jarum-ink); display: grid; place-items: center;
+  font-size: 1.35rem; font-weight: 800; font-stretch: 82%;
+}
+.jarum-rules-list p {
+  font-size: clamp(1.18rem, 2.4vw, 1.55rem); font-weight: 640;
+  line-height: 1.45; max-width: 42ch;
+}
+
+/* Kelas + ajakan daftar */
+.jarum-class-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 84px); align-items: start;
+}
+.jarum-class-when { font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 760; margin-bottom: 10px; }
+.jarum-class-next > p { color: var(--jarum-muted); line-height: 1.65; }
+.jarum-class-links { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 18px; }
+.jarum-class-links a {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  font-weight: 780; color: var(--jarum-ink);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.jarum-join h2 { max-width: 22ch; }
+.jarum-join .jarum-role { margin-top: 26px; }
+.jarum-join .jarum-cta { display: flex; width: fit-content; }
+
+/* Footer jarum: tepi atas busur lingkaran timbangan, jarum di nol */
+.jarum-footer {
+  background: var(--jarum-night, #002515);
+  border-radius: 50% 50% 0 0 / 72px 72px 0 0;
+  padding-top: clamp(56px, 7vw, 88px);
+  font-family: 'Anek Latin', 'Segoe UI', Arial, sans-serif;
+}
+.jarum-footer .sg-footer-wave { display: none; }
+.jarum-footer-top {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .9fr);
+  gap: clamp(28px, 4.5vw, 56px); align-items: start;
+}
+.jarum-footer-dial { margin: 0; max-width: 190px; }
+.jarum-footer-dial figcaption { margin-top: 10px; font-size: .88rem; color: rgba(243, 248, 241, .75); line-height: 1.5; }
+.jarum-footer-main p { color: rgba(243, 248, 241, .85); line-height: 1.7; margin-bottom: 14px; max-width: 46ch; }
+.jarum-footer-price strong { color: #fff; font-variant-numeric: tabular-nums; font-stretch: 82%; }
+.jarum-footer .sg-footer-col h3 { font-family: 'Anek Latin', Arial, sans-serif; font-stretch: 112%; }
+.jarum-footer .sg-footer-cta { background: #f3f8f1; color: var(--jarum-ink, #004b2b); box-shadow: none; }
+.jarum-footer .sg-footer-cta:hover { background: #ffffff; }
+.jarum-footer .sg-footer-bottom { margin-top: 44px; }
+
+/* Mobile 390px: judul, angka, tombol hero terlihat tanpa scroll */
+@media (max-width: 860px) {
+  .jarum-hero-grid, .jarum-calc-grid, .jarum-class-grid { grid-template-columns: 1fr; }
+  .jarum-hero { padding-top: 18px; }
+  .jarum-hero h1 { font-size: 2.05rem; margin-bottom: 14px; max-width: 16ch; }
+  .jarum-role { margin-bottom: 14px; }
+  .jarum-role button { padding: 9px 15px; font-size: .95rem; min-height: 44px; }
+  .jarum-three > div { padding: 7px 2px; }
+  .jarum-three dd { font-size: 1.32rem; }
+  .jarum-three dt { font-size: .9rem; }
+  .jarum-price-date { margin-bottom: 14px; font-size: .9rem; }
+  .jarum-cta { min-height: 52px; width: 100%; justify-content: center; }
+  .jarum-hero-dial { max-width: 300px; }
+  .jarum-hero-dial figcaption { font-size: .9rem; margin-top: 10px; }
+  .jarum-hero-grid { gap: 18px; }
+  .jarum-timeline::before { left: 14px; }
+  .jarum-tl-head { display: none; }
+  .jarum-tl-row { grid-template-columns: 1fr; gap: 0; min-height: 132px; padding-left: 44px; }
+  .jarum-tl-row::after { left: 14px; }
+  .jarum-tl-row.left .jarum-tl-card, .jarum-tl-row.right .jarum-tl-card {
+    grid-column: 1; text-align: left; justify-self: start;
+  }
+  .jarum-tl-card { max-width: none; }
+  .jarum-tl-h0 { text-align: left; padding-inline: 18px; }
+  .jarum-tl-h0 > p { margin: 0; }
+  .jarum-tl-photo img { width: 200px; height: 200px; margin: 0; }
+  .jarum-blocks { grid-template-columns: repeat(5, 1fr); }
+  .jarum-rules-list li { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .jarum-rules-list span { width: 44px; height: 44px; }
+  .jarum-footer { border-radius: 50% 50% 0 0 / 40px 40px 0 0; }
+  .jarum-footer-top { grid-template-columns: 1fr; }
+  .jarum-join .jarum-cta { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jarum-landing * { transition: none !important; }
+}
+
+.jarum-footer h3 { color: #ffffff; }
+.jarum-footer .sg-footer-cta { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
