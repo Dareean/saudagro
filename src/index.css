@@ -3938,3 +3938,46 @@ body:has(.ag-landing) { background:#f6f8f1; }
     0 calc(22px * var(--nav-p)) calc(52px * var(--nav-p)) -20px rgba(0,37,21,calc(.55 * var(--nav-p))),
     inset 0 1px 0 rgba(255,255,255,.9);
 }
+
+/* ===== Halaman Tentang (/tentang): band gelombang, pilar, foto blob ===== */
+.tt-page { --tt-bg:#f6f8f1; --tt-ink:#17301f; --tt-green:#004b2b; --tt-leaf:#2c9200; --tt-muted:#5d6f61; background:var(--tt-bg); color:var(--tt-ink); }
+.tt-band { position:relative; height:clamp(240px,38vw,440px); overflow:hidden; }
+.tt-band img { width:100%; height:100%; object-fit:cover; display:block; }
+.tt-wave { position:absolute; left:0; right:0; width:100%; height:64px; z-index:2; pointer-events:none; }
+.tt-wave path { fill:var(--tt-bg); }
+.tt-wave-top { top:-1px; }
+.tt-wave-bottom { bottom:-1px; }
+.tt-caption { font-size:12.5px; color:var(--tt-muted); }
+.tt-caption-band { text-align:right; padding:8px clamp(20px,5vw,64px) 0; }
+.tt-section { max-width:1180px; margin:0 auto; padding:clamp(44px,7vw,84px) clamp(20px,5vw,48px); }
+.tt-eyebrow { text-align:center; font-size:12.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--tt-leaf); }
+.tt-eyebrow-left { text-align:left; }
+.tt-title { text-align:center; font-family:var(--font-display); font-weight:700; font-size:clamp(1.9rem,4vw,2.7rem); line-height:1.15; color:var(--tt-green); margin:10px 0 8px; }
+.tt-heading { font-family:var(--font-display); font-weight:700; font-size:clamp(1.6rem,3.2vw,2.2rem); line-height:1.2; color:var(--tt-green); margin:10px 0 16px; }
+.tt-pilar { display:grid; grid-template-columns:repeat(5,1fr); gap:28px; margin-top:44px; }
+.tt-pilar-item { text-align:center; color:var(--tt-green); }
+.tt-pilar-item svg { color:var(--tt-leaf); }
+.tt-pilar-item h2 { font-family:var(--font-display); font-size:1.05rem; margin:14px 0 8px; }
+.tt-pilar-item p { font-size:.92rem; line-height:1.6; color:var(--tt-muted); }
+.tt-split { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,80px); align-items:center; }
+.tt-split-text p { line-height:1.75; color:#33473a; margin-bottom:16px; }
+.tt-blob-wrap { position:relative; margin:0; }
+.tt-blob { width:100%; height:clamp(300px,34vw,440px); object-fit:cover; display:block; border:6px solid #fff; box-shadow:0 22px 48px rgba(23,48,31,.16); }
+.tt-blob-a { border-radius:58% 42% 46% 54% / 44% 52% 48% 56%; }
+.tt-blob-b { border-radius:44% 56% 58% 42% / 54% 44% 56% 46%; }
+.tt-blob-wrap figcaption { font-size:12.5px; color:var(--tt-muted); margin-top:12px; text-align:center; }
+.tt-leaf { position:absolute; width:190px; color:rgba(44,146,0,.34); z-index:2; pointer-events:none; }
+.tt-leaf-right { right:-14px; bottom:6px; }
+.tt-leaf-left { left:-14px; top:-34px; transform:scaleX(-1); }
+.tt-checks { list-style:none; display:grid; gap:14px; margin:20px 0; }
+.tt-checks li { display:flex; gap:12px; align-items:flex-start; line-height:1.65; color:#33473a; }
+.tt-checks span { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:var(--tt-leaf); color:#fff; flex:none; margin-top:2px; }
+.tt-cta { margin-top:8px; }
+@media (max-width:900px) {
+  .tt-pilar { grid-template-columns:repeat(2,1fr); }
+  .tt-pilar-item:last-child { grid-column:span 2; }
+  .tt-split { grid-template-columns:1fr; }
+  .tt-split-reverse .tt-blob-wrap { order:2; }
+  .tt-wave { height:44px; }
+  .tt-leaf { width:130px; }
+}

@@ -137,6 +137,14 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             Kelas Gratis
           </a>
           <a
+            href="/tentang"
+            className={`nav-link${currentPath === '/tentang' ? ' active' : ''}`}
+            aria-current={currentPath === '/tentang' ? 'page' : undefined}
+            onClick={(e) => handleNavClick(e, '/tentang')}
+          >
+            Tentang
+          </a>
+          <a
             href="/daftar"
             className={`nav-link${currentPath === '/daftar' ? ' active' : ''}`}
             aria-current={currentPath === '/daftar' ? 'page' : undefined}
@@ -252,6 +260,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             onClick={(e) => handleNavClick(e, '/kelas')}
           >
             Kelas Gratis
+          </a>
+          <a
+            href="/tentang"
+            className="nav-link"
+            onClick={(e) => handleNavClick(e, '/tentang')}
+          >
+            Tentang
           </a>
           <a
             href="/daftar"

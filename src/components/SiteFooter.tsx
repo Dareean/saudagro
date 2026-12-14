@@ -40,6 +40,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
             <a href="/" onClick={go('/')}>Beranda</a>
             <a href="/#cara-kerja" onClick={go('/#cara-kerja')}>Cara Kerja</a>
             <a href="/kelas" onClick={go('/kelas')}>Kelas Gratis</a>
+            <a href="/tentang" onClick={go('/tentang')}>Tentang</a>
             <a href="/daftar" onClick={go('/daftar')}>Daftar</a>
             <a href="/masuk" onClick={go('/masuk')}>Masuk</a>
           </nav>
