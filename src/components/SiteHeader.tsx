@@ -28,6 +28,28 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
   const tocRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Morph navbar mengikuti scroll: --nav-p 0 di hero, 1 setelah 260px.
+  // CSS menginterpolasi lebar, radius, kepekatan glass, blur, dan bayangan.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.setProperty('--nav-p', '1');
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      const p = Math.min(1, Math.max(0, window.scrollY / 260));
+      el.style.setProperty('--nav-p', p.toFixed(3));
+      raf = 0;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
 
   useEffect(() => {
     if (!tocVisible) setTocOpen(false);
@@ -56,7 +78,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   };
 
   return (
-    <header className={`site-header${tocItems ? ' has-toc' : ''}`}>
+    <header ref={headerRef} className={`site-header${tocItems ? ' has-toc' : ''}`}>
       <div className="container header-inner">
         <a
           href="/"

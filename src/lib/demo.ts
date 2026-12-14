@@ -48,6 +48,9 @@ function seedDb(): Record<string, Row[]> {
       { id: 'demo-komitmen-2', peternak_id: TERNAK2, volume_kg: 3600, jadwal: 'Tiap bulan, minggu ketiga', spesifikasi_mutu: 'Kadar air maks 15%', status: 'aktif', dibuat_pada: daysAgo(4) },
     ],
     harga_referensi: [
+      { id: 'demo-harga-0a', harga_per_kg: 5050, berlaku_dari: dateOnly(daysAgo(42)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(42) },
+      { id: 'demo-harga-0b', harga_per_kg: 5150, berlaku_dari: dateOnly(daysAgo(35)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(35) },
+      { id: 'demo-harga-0c', harga_per_kg: 5100, berlaku_dari: dateOnly(daysAgo(28)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(28) },
       { id: 'demo-harga-1', harga_per_kg: 5200, berlaku_dari: dateOnly(daysAgo(21)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(21) },
       { id: 'demo-harga-2', harga_per_kg: 5400, berlaku_dari: dateOnly(daysAgo(14)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(14) },
       { id: 'demo-harga-3', harga_per_kg: 5500, berlaku_dari: dateOnly(daysAgo(7)), ditetapkan_oleh: ADMIN, disetujui_oleh: ADMIN, dibuat_pada: daysAgo(7) },

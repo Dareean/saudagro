@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { IS_DEMO } from '../lib/supabase';
+const HargaChart = lazy(() => import('./HargaChart'));
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
@@ -230,6 +232,12 @@ export const HargaPage: React.FC<HargaPageProps> = ({
               )}
             </section>
           </div>
+
+          <section className="dash-card">
+            <Suspense fallback={null}>
+              <HargaChart data={history} demo={IS_DEMO} />
+            </Suspense>
+          </section>
 
           {isAdmin && isAdminRoute && (
             <form onSubmit={handleCreateHarga} className="dash-card">

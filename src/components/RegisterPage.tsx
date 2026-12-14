@@ -1,3 +1,4 @@
+import confetti from 'canvas-confetti';
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { isValidEmail } from '../lib/email';
@@ -191,6 +192,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     }
 
     setSubmitted(true);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      confetti({ particleCount: 90, spread: 72, origin: { y: 0.7 }, colors: ['#004B2B', '#2C9200', '#FFA000'] });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

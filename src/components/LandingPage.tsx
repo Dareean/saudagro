@@ -1,4 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { motion } from 'motion/react';
+
+const HargaChart = lazy(() => import('./HargaChart'));
+const PhotoCarousel = lazy(() => import('./PhotoCarousel'));
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowRight, BadgeCheck, Check, Egg, GraduationCap, HandCoins,
   MessageCircle, Plus, ReceiptText, Sprout, Wheat,
@@ -43,6 +51,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [activeSection, setActiveSection] = useState('layanan');
   const [barsMounted, setBarsMounted] = useState(false);
   const [selectedRatio, setSelectedRatio] = useState<string | null>(null);
+  const [hargaHistory, setHargaHistory] = useState<{ harga_per_kg: number; berlaku_dari: string }[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 560);
@@ -80,13 +90,50 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   useEffect(() => {
     let active = true;
     supabase.from('harga_referensi').select('harga_per_kg, berlaku_dari')
-      .order('berlaku_dari', { ascending: false }).limit(1).maybeSingle()
+      .order('berlaku_dari', { ascending: true }).limit(12)
       .then(({ data }) => {
         if (!active) return;
-        if (data) setHargaRef(data as { harga_per_kg: number; berlaku_dari: string });
+        const rows = (data as { harga_per_kg: number; berlaku_dari: string }[]) || [];
+        setHargaHistory(rows);
+        if (rows.length) setHargaRef(rows[rows.length - 1]);
         setHargaLoading(false);
       });
     return () => { active = false; };
+  }, []);
+
+
+  // GSAP + ScrollTrigger + Lenis: gerak premium, mati total di reduced-motion.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ duration: 1.15, anchors: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    const ctx = gsap.context(() => {
+      gsap.from('.ag-hero-copy > *', { y: 34, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+      gsap.from('.ag-glass', { y: 44, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.45 });
+      gsap.to('.ag-hero-photo', { yPercent: 12, ease: 'none',
+        scrollTrigger: { trigger: '.ag-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      // Rute Sigi ke Palu menggambar mengikuti scroll di bagian cara kerja.
+      gsap.fromTo('.ag-route-path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
+        scrollTrigger: { trigger: '#cara-kerja', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } });
+      gsap.utils.toArray<HTMLElement>('.ag-card, .ag-steps li, .ag-arch, .ag-phone, .ag-panel').forEach((el, i) => {
+        gsap.from(el, { y: 40, opacity: 0, duration: 0.8, delay: (i % 4) * 0.08, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%' } });
+      });
+      // Angka band statistik menghitung naik saat terlihat.
+      gsap.utils.toArray<HTMLElement>('.ag-band strong[data-count]').forEach((el) => {
+        const target = Number(el.dataset.count || 0);
+        const suffix = el.dataset.suffix || '';
+        const obj = { v: 0 };
+        gsap.to(obj, { v: target, duration: 1.4, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%' },
+          onUpdate: () => { el.textContent = `${Math.round(obj.v)}${suffix}`; } });
+      });
+    }, rootRef);
+    return () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
   }, []);
 
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
@@ -94,7 +141,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(to); };
 
   return (
-    <div className="page-shell ag-landing">
+    <div className="page-shell ag-landing" ref={rootRef}>
       <SiteHeader
         currentPath="/" onNavigate={onNavigate} showLogin
         tocVisible={showToc} tocActiveId={activeSection}
@@ -122,9 +169,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 setiap pesanan.
               </p>
               <div className="ag-actions">
-                <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate('/daftar')}>
+                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate('/daftar')}>
                   Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
-                </button>
+                </motion.button>
                 <a href="/#cara-kerja" className="ag-btn ag-btn-ghost" onClick={go('/#cara-kerja')}>
                   Lihat cara kerja
                 </a>
@@ -154,6 +201,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             <path d="M0,120 L0,92 Q60,18 120,92 T240,92 T360,92 T480,92 T600,92 T720,92 T840,92 T960,92 T1080,92 T1200,92 T1320,92 T1440,92 L1440,120 Z" />
           </svg>
         </section>
+        <div className="ag-ticker" aria-hidden="true">
+          <div className="ag-ticker-track">
+            {[0, 1].map((dup) => (
+              <span key={dup}>
+                Harga referensi mingguan&nbsp;·&nbsp;Margin maksimal 5 persen&nbsp;·&nbsp;Dana rilis 3 hari&nbsp;·&nbsp;Mutu telur 7 hari&nbsp;·&nbsp;Kelas gratis tiap bulan&nbsp;·&nbsp;Sigi ke Palu&nbsp;·&nbsp;
+              </span>
+            ))}
+          </div>
+        </div>
 
         {/* LAYANAN */}
         <section id="layanan" className="ag-section ag-services">
@@ -171,11 +227,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               ].map(([Icon, title, text]) => {
                 const I = Icon as typeof ReceiptText;
                 return (
-                  <article className="ag-card" key={title as string}>
+                  <motion.article className="ag-card" key={title as string} whileHover={{ y: -6 }} whileTap={{ scale: 0.985 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}>
                     <span className="ag-card-icon"><I size={24} strokeWidth={1.7} aria-hidden="true" /></span>
                     <h3>{title as string}</h3>
                     <p>{text as string}</p>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -184,13 +240,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </p>
 
             <div className="ag-band" aria-label="Angka aturan kemitraan Saudagro">
-              {[
-                ['5%', 'Margin maksimal, tampil terpisah'],
-                ['3 hari', 'Dana rilis otomatis'],
-                ['7 hari', 'Batas stok telur mitra'],
-                ['50%', 'Jagung dalam acuan pakan'],
-              ].map(([num, label]) => (
-                <div key={label}><strong>{num}</strong><span>{label}</span></div>
+              {([
+                [5, '%', 'Margin maksimal, tampil terpisah'],
+                [3, ' hari', 'Dana rilis otomatis'],
+                [7, ' hari', 'Batas stok telur mitra'],
+                [50, '%', 'Jagung dalam acuan pakan'],
+              ] as const).map(([num, suffix, label]) => (
+                <div key={label}><strong data-count={num} data-suffix={suffix}>{num}{suffix}</strong><span>{label}</span></div>
               ))}
             </div>
           </div>
@@ -212,6 +268,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 <img className="ag-arch ag-arch-tall" src={PHOTO.cob} alt="" loading="lazy" />
                 <img className="ag-arch ag-arch-round" src={PHOTO.egg} alt="" loading="lazy" />
               </div>
+              <Suspense fallback={null}>
+                <PhotoCarousel photos={[
+                  { src: PHOTO.field, alt: 'Ladang jagung hijau membentang', caption: 'Ladang jagung petani Sigi' },
+                  { src: PHOTO.cob, alt: 'Tongkol jagung matang oranye', caption: 'Panen jagung siap lot' },
+                  { src: PHOTO.hen, alt: 'Ayam petelur cokelat di kandang', caption: 'Kandang peternak Palu' },
+                  { src: PHOTO.egg, alt: 'Telur cokelat dalam tray', caption: 'Telur segar maksimal 7 hari' },
+                ]} />
+              </Suspense>
               <ul className="ag-checks">
                 {['Harga terlihat sebelum pesan', 'Serah terima tercatat dengan timbang dan foto', 'Mudah dipakai dari ponsel'].map((t) => (
                   <li key={t}><span><Check size={14} aria-hidden="true" /></span>{t}</li>
@@ -262,6 +326,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             <p className="ag-eyebrow ag-center">Cara kerja</p>
             <h2 className="ag-h2 ag-center">Dari daftar sampai jagung di kandang</h2>
             <p className="ag-sub ag-center">Empat langkah yang sama untuk petani dan peternak.</p>
+            <svg className="ag-route" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+              <path className="ag-route-path" pathLength={1} d="M10,42 C220,6 420,58 620,26 C780,2 900,40 990,20" fill="none" />
+              <circle cx="10" cy="42" r="7" className="ag-route-dot-start" />
+              <circle cx="990" cy="20" r="7" className="ag-route-dot-end" />
+            </svg>
+            <p className="ag-route-labels" aria-hidden="true"><span>Sigi, petani jagung</span><span>Palu, peternak petelur</span></p>
             <ol className="ag-steps">
               {STEPS.map(([title, text], i) => (
                 <li key={title}>
@@ -294,6 +364,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               ) : (
                 <p className="ag-body">Harga referensi minggu ini diumumkan admin kepada mitra terdaftar.</p>
               )}
+              <Suspense fallback={null}>
+                <HargaChart data={hargaHistory} demo={IS_DEMO} />
+              </Suspense>
               {IS_DEMO && <p className="ag-note">Angka di halaman ini adalah data contoh mode demo. Belum ada uang mitra yang bergerak.</p>}
             </div>
             <div className="ag-feed">
@@ -341,10 +414,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </div>
             <div className="ag-faq">
               {FAQ.map(([q, a]) => (
-                <details key={q}>
+                <motion.details key={q} whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 24 }}>
                   <summary>{q}<Plus size={18} aria-hidden="true" /></summary>
                   <p>{a}</p>
-                </details>
+                </motion.details>
               ))}
             </div>
           </div>

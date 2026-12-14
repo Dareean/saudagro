@@ -5,104 +5,51 @@
     <!-- TODO: salin file logo Brand Kit v1 ke public/logo/ -->
     <link rel="icon" type="image/png" href="/logo/04-submark-ikon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#004B2B" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>Saudagro Palu — Rantai Pasok Jagung untuk Peternak Ayam Petelur</title>
     <meta
       name="description"
       content="Saudagro Palu adalah social enterprise agritech di Palu yang menghubungkan petani jagung di Sigi dengan peternak ayam petelur secara transparan."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://images.pexels.com" />
+    <link rel="preload" as="image" href="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1600" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
-      .static-landing {
-        color: #002515;
-        background: #f7f4ec;
-        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
-      }
-
-      .static-landing a {
-        color: #004b2b;
-      }
-
-      .static-landing header,
-      .static-landing footer,
-      .static-landing section {
-        padding: 24px max(24px, calc((100% - 1120px) / 2));
-      }
-
-      .static-landing header,
-      .static-landing footer {
-        background: #f7f4ec;
-      }
-
-      .static-landing nav,
-      .static-landing .static-actions,
-      .static-landing .static-prices,
-      .static-landing .static-items {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-      }
-
-      .static-landing nav {
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .static-landing section {
-        padding-top: 40px;
-        padding-bottom: 40px;
-      }
-
+      /* Critical CSS: frame pertama reload harus sama dengan desain sekarang,
+         bukan fallback lama. Latar hijau malam hero, serif Fraunces, foto ladang. */
+      html { background: #0d3520; }
+      body { margin: 0; background: #0d3520; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
+      .static-landing { color: #17301f; background: #f4f8ef; }
+      .static-landing header { position: relative; z-index: 2; margin: 14px clamp(14px,4vw,54px) 0; padding: 12px 22px; background: rgba(255,255,255,.88); border-radius: 999px; backdrop-filter: blur(14px); }
+      .static-landing nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+      .static-landing nav a { color: #17301f; text-decoration: none; font-weight: 600; }
       .static-landing .static-hero {
-        color: #002515;
-        background: #f7f4ec;
-        background-image: radial-gradient(rgba(0, 75, 43, 0.11) 1.4px, transparent 1.5px);
-        background-size: 24px 24px;
+        margin-top: -84px; padding: 190px clamp(20px,6vw,90px) 130px; text-align: center; color: #fff;
+        background: linear-gradient(rgba(6,42,25,.58), rgba(6,42,25,.66)),
+          url('https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat #0d3520;
+        border-radius: 0 0 64px 64px;
       }
-
-      .static-landing .static-hero h1 {
-        font-size: clamp(2.2rem, 6vw, 3.6rem);
-        line-height: 1.08;
-        letter-spacing: -0.03em;
-        max-width: 16ch;
-      }
-
-      .static-landing .static-hero a {
-        color: #004b2b;
-        font-weight: 700;
-      }
-
-      .static-landing .static-cta {
-        display: inline-block;
-        padding: 14px 26px;
-        border-radius: 999px;
-        background: #ffa000;
-        color: #002515 !important;
-        font-weight: 700;
-        text-decoration: none;
-      }
-
-      .static-landing .static-surface {
-        background: #fff;
-      }
-
-      .static-landing .static-prices > div,
-      .static-landing .static-items > div {
-        flex: 1 1 220px;
-        padding: 16px;
-        border: 1px solid #d9e2d9;
-        border-radius: 16px;
-      }
-
-      @media (min-width: 760px) {
-        .static-landing .static-steps {
-          columns: 2;
-        }
-      }
+      .static-landing .static-hero h1 { color: #fff; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: clamp(2.4rem,6vw,4.4rem); line-height: 1.05; max-width: 18ch; margin: 18px auto; }
+      .static-landing .static-hero h1 span { color: #b9e58a; display: block; }
+      .static-landing .static-hero p { max-width: 62ch; margin: 14px auto; line-height: 1.65; }
+      .static-landing .static-badge { display: inline-block; padding: 9px 18px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; background: rgba(255,255,255,.14); font-weight: 700; font-size: 14px; }
+      .static-landing .static-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+      .static-landing .static-cta { display: inline-block; padding: 15px 30px; border-radius: 999px; background: #004b2b; color: #fff !important; font-weight: 700; text-decoration: none; }
+      .static-landing .static-ghost { display: inline-block; padding: 15px 30px; border-radius: 999px; background: rgba(255,255,255,.92); color: #004b2b !important; font-weight: 700; text-decoration: none; }
+      .static-landing section, .static-landing footer { padding: 44px max(24px, calc((100% - 1120px) / 2)); }
+      .static-landing .static-surface { background: #fff; border-radius: 48px; }
+      .static-landing .static-prices, .static-landing .static-items { display: flex; flex-wrap: wrap; gap: 16px; }
+      .static-landing .static-prices > div, .static-landing .static-items > div { flex: 1 1 220px; padding: 20px; border: 1px solid #d9e2d9; border-radius: 32px; background: #fff; }
+      .static-landing a { color: #004b2b; }
+      @media (min-width: 760px) { .static-landing .static-steps { columns: 2; } }
     </style>
   </head>
   <body>
@@ -122,14 +69,14 @@
         </header>
         <main>
           <section class="static-hero">
-            <p>Uji coba terbatas Tahap 1</p>
-            <h1>Rantai pasok jagung dari petani Sigi ke peternak ayam petelur di Palu.</h1>
+            <p class="static-badge">Uji coba terbatas Tahap 1 di Sigi dan Palu</p>
+            <h1>Jagung petani Sigi,<span>sampai ke kandang peternak Palu.</span></h1>
             <p>
-              Saudagro Palu adalah social enterprise agritech yang menghubungkan petani jagung di Sigi dengan peternak ayam petelur secara adil. Penyerapan hasil panen berjalan dalam kapasitas terkonsolidasi sesuai komitmen pesanan peternak.
+              Saudagro mempertemukan petani jagung dan peternak ayam petelur dalam satu kemitraan. Harga tiga angka, terbuka, dan margin kami maksimal 5 persen tampil terpisah di setiap pesanan.
             </p>
             <p class="static-actions">
               <a class="static-cta" href="/daftar">Daftar sebagai Mitra</a>
-              <a href="/#cara-kerja">Lihat cara kerja</a>
+              <a class="static-ghost" href="/#cara-kerja">Lihat cara kerja</a>
             </p>
             <p>
               Fokus Tahap 1 hanya pada pasokan jagung untuk peternak ayam petelur di Palu dan sekitarnya.
@@ -170,7 +117,7 @@
               <div>
                 <h3>Harga petani</h3>
                 <p>Nilai yang diterima langsung oleh petani atau kelompok tani</p>
-                <strong>1</strong>
+                <strong>Terbuka di pesanan</strong>
               </div>
               <div>
                 <h3>Margin Saudagro</h3>
