@@ -218,15 +218,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       />
 
       <main>
-        <section className="hero-section md-hero">
-          <div className="container md-hero-grid">
+        <section className="hero-section md-hero niaga-hero">
+          <img
+            className="niaga-hero-bg"
+            src="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1600"
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+          />
+          <div className="niaga-hero-shade" aria-hidden="true" />
+          <span className="niaga-photo-chip">Foto ilustrasi</span>
+          <div className="container md-hero-grid niaga-hero-grid">
             <div className="md-hero-copy">
-              <p className="md-status">
+              <p className="md-status niaga-status">
                 <span className="md-status-dot" aria-hidden="true" />
-                Uji coba terbatas Tahap 1 di Sigi dan Palu
+                Uji coba terbatas Tahap 1 · Sigi dan Palu
               </p>
               <h1>
-                Jagung petani Sigi, sampai ke kandang peternak Palu.
+                Jagung petani <em>Sigi</em>, sampai ke kandang peternak <em>Palu</em>.
               </h1>
               <p className="md-lede">
                 Saudagro mempertemukan petani jagung dan peternak ayam
@@ -245,7 +254,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </button>
                 <a
                   href="/#cara-kerja"
-                  className="md-ghost-btn"
+                  className="md-ghost-btn niaga-ghost"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/#cara-kerja');
@@ -254,25 +263,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   Lihat cara kerja
                 </a>
               </div>
-              <ul className="md-hero-points">
+              <ul className="md-hero-points niaga-points">
                 <li><Check size={16} aria-hidden="true" /> Harga tiga angka terbuka</li>
                 <li><Check size={16} aria-hidden="true" /> Kelas gratis tiap bulan</li>
                 <li><Check size={16} aria-hidden="true" /> Serah terima tercatat</li>
               </ul>
             </div>
-            <div className="md-hero-visual">
-              <figure className="md-hero-photo">
-                <img
-                  src="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                  alt="Ladang jagung hijau yang luas di bawah langit cerah"
-                  loading="eager"
-                />
-                <figcaption>Foto ilustrasi</figcaption>
-              </figure>
-              {pricePanel}
-            </div>
+            <div className="niaga-hero-panel">{pricePanel}</div>
           </div>
         </section>
+
+        <div className="niaga-ticker" aria-label="Ringkasan Saudagro">
+          <div className="niaga-ticker-track">
+            {[0, 1].map((copy) => (
+              <span className="niaga-ticker-row" key={copy} aria-hidden={copy === 1}>
+                <span>Harga referensi diperbarui tiap minggu</span>
+                <span>Margin Saudagro maksimal 5%</span>
+                <span>Dana rilis otomatis 3 hari</span>
+                <span>Kelas gratis tiap bulan</span>
+                <span>Sigi ke Palu, tanpa potongan tersembunyi</span>
+                <span>Telur segar maksimal 7 hari</span>
+              </span>
+            ))}
+          </div>
+        </div>
 
         <section id="apa-itu" className="md-section" aria-label="Apa itu Saudagro">
           <div className="container md-split">

@@ -3198,3 +3198,112 @@ select.field-input {
 @media (max-width: 560px) {
   .md-hero-visual .md-price-panel { margin: -52px 10px 0; }
 }
+
+/* ============================================================
+   IDENTITAS NIAGA SAUDAGRO (14 Des 2026)
+   Beda dari BanuaManu yang putih tulang tenang: Saudagro hijau
+   malam dominan, oranye panen besar, bahasa pasar/bursa.
+   ============================================================ */
+.md-landing { --md-bg: #ffffff; --md-tint: #eef6ea; }
+
+/* Hero full-bleed foto + overlay hijau malam */
+.niaga-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--brand-dark);
+  padding: 168px 0 110px;
+}
+.niaga-hero-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: -2;
+}
+.niaga-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(100deg, rgba(0,37,21,0.94) 0%, rgba(0,37,21,0.82) 46%, rgba(0,75,43,0.45) 78%, rgba(0,75,43,0.25) 100%);
+}
+.niaga-photo-chip {
+  position: absolute; top: 104px; right: 22px;
+  background: rgba(0,37,21,0.72); color: #fff; font-size: 11.5px; font-weight: 600;
+  padding: 5px 11px; border-radius: 999px; backdrop-filter: blur(6px);
+}
+.niaga-hero-grid { align-items: center; }
+.niaga-status {
+  background: rgba(255,160,0,0.16); border-color: rgba(255,160,0,0.55);
+  color: #ffd27a; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px;
+}
+.niaga-hero .md-hero-copy h1 { color: #fff; font-size: clamp(46px, 6vw, 76px); }
+.niaga-hero .md-hero-copy h1 em { font-style: normal; color: var(--brand-highlight); }
+.niaga-hero .md-lede { color: rgba(255,255,255,0.86); }
+.niaga-hero .md-lede strong { color: #ffd27a; }
+.niaga-ghost { color: #fff; border-color: rgba(255,255,255,0.55); }
+.niaga-ghost:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+.niaga-points { color: rgba(255,255,255,0.82); }
+.niaga-points svg { color: var(--brand-highlight); }
+
+/* Kartu pasar: panel harga kontras di atas hero gelap */
+.niaga-hero-panel .md-price-panel {
+  border: none; border-top: 8px solid var(--brand-highlight); border-radius: 20px;
+  box-shadow: 0 40px 80px -32px rgba(0,0,0,0.65);
+}
+.niaga-hero-panel .md-price-title {
+  text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; color: var(--brand-primary);
+}
+.niaga-hero-panel .md-price-giant { color: var(--brand-primary); }
+.niaga-hero-panel .md-demo-chip {
+  background: var(--brand-highlight); color: var(--brand-dark);
+  text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px;
+  transform: rotate(2deg);
+}
+
+/* Ticker harga pasar */
+.niaga-ticker {
+  background: var(--brand-highlight); color: var(--brand-dark);
+  overflow: hidden; padding: 13px 0;
+  border-top: 3px solid var(--brand-dark); border-bottom: 3px solid var(--brand-dark);
+}
+.niaga-ticker-track { display: flex; width: max-content; animation: niaga-ticker-move 36s linear infinite; }
+.niaga-ticker-row { display: flex; flex: none; }
+.niaga-ticker-row span {
+  display: inline-flex; align-items: center; gap: 28px; padding-right: 28px;
+  font-weight: 800; font-size: 14.5px; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.niaga-ticker-row span::after { content: '◆'; font-size: 9px; color: var(--brand-primary); }
+@keyframes niaga-ticker-move { to { transform: translateX(-50%); } }
+
+/* Bagian: label pasar tegas, angka besar */
+.md-landing h2 { text-transform: none; }
+.md-section { background: #fff; }
+.md-section-tint { background: var(--md-tint); }
+.md-facts dt, .md-ledger dt { text-transform: uppercase; letter-spacing: 0.02em; font-size: 16px; }
+.md-ledger dd { color: var(--brand-primary); }
+.md-ledger-total dd { color: #d97e00; }
+.md-step-no {
+  border-radius: 12px; background: var(--brand-highlight); color: var(--brand-dark);
+  box-shadow: 0 0 0 6px var(--md-tint); font-size: 19px;
+}
+.md-class-panel { background: var(--brand-highlight); color: var(--brand-dark); }
+.md-class-panel h3 { color: var(--brand-dark); }
+.md-class-panel p { color: rgba(0,37,21,0.82); }
+.md-class-panel .md-text-link { color: var(--brand-dark); border-bottom-color: var(--brand-primary); }
+.md-duo-photo img, .md-egg-photo img { border-radius: 18px; }
+.md-duo-photo figcaption strong { text-transform: uppercase; letter-spacing: 0.03em; font-size: 14px; }
+
+/* Penutup band hijau malam */
+.md-closing { background: var(--brand-dark); }
+.md-closing h2 { color: #fff; }
+.md-closing p { color: rgba(255,255,255,0.82); }
+.md-closing .md-ghost-btn { color: #fff; border-color: rgba(255,255,255,0.55); }
+.md-closing .md-ghost-btn:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+
+@media (max-width: 920px) {
+  .niaga-hero { padding: 132px 0 84px; }
+  .niaga-hero-shade { background: linear-gradient(180deg, rgba(0,37,21,0.88), rgba(0,37,21,0.78)); }
+  .niaga-photo-chip { top: 96px; }
+}
+@media (max-width: 560px) {
+  .niaga-hero .md-hero-copy h1 { font-size: 42px; }
+  .niaga-ticker-row span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .niaga-ticker-track { animation: none; }
+}
