@@ -7,8 +7,9 @@ export const DemoBanner: React.FC = () => {
   return (
     <div className="demo-banner" role="note">
       <span>
-        <strong>Mode demo.</strong> Semua nama, harga, dan transaksi di halaman ini
-        data contoh. Tidak ada uang mitra yang bergerak. Kode masuk demo: {DEMO_OTP}.
+        <strong>Mode demo.</strong> Semua nama, harga, dan transaksi di halaman
+        ini data contoh. Tidak ada uang mitra yang bergerak. Kode masuk demo:{' '}
+        <span className="demo-otp">{DEMO_OTP}</span>
       </span>
       <button
         type="button"

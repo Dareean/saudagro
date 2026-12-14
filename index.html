@@ -13,14 +13,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
       .static-landing {
         color: #002515;
         background: #f7f4ec;
-        font-family: Inter, sans-serif;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
       }
 
       .static-landing a {
@@ -58,20 +58,31 @@
       }
 
       .static-landing .static-hero {
-        color: #fff;
-        background: #004b2b;
+        color: #002515;
+        background: #f7f4ec;
+        background-image: radial-gradient(rgba(0, 75, 43, 0.11) 1.4px, transparent 1.5px);
+        background-size: 24px 24px;
+      }
+
+      .static-landing .static-hero h1 {
+        font-size: clamp(2.2rem, 6vw, 3.6rem);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        max-width: 16ch;
       }
 
       .static-landing .static-hero a {
-        color: #002515;
+        color: #004b2b;
+        font-weight: 700;
       }
 
       .static-landing .static-cta {
         display: inline-block;
-        padding: 12px 18px;
-        border-radius: 8px;
+        padding: 14px 26px;
+        border-radius: 999px;
         background: #ffa000;
-        font-weight: 600;
+        color: #002515 !important;
+        font-weight: 700;
         text-decoration: none;
       }
 
@@ -84,7 +95,7 @@
         flex: 1 1 220px;
         padding: 16px;
         border: 1px solid #d9e2d9;
-        border-radius: 10px;
+        border-radius: 16px;
       }
 
       @media (min-width: 760px) {
@@ -100,7 +111,7 @@
         <header>
           <nav aria-label="Navigasi utama">
             <a href="/" aria-label="Beranda Saudagro Palu">
-              <img src="/logo/02-secondary-horizontal.png" alt="Saudagro Palu" width="120" />
+              <img src="/logo/02-secondary-horizontal.png" alt="Saudagro Palu" height="52" />
             </a>
             <a href="/">Beranda</a>
             <a href="/#cara-kerja">Cara Kerja</a>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, MessageCircle, ShieldCheck, Wheat } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, MessageCircle, Wheat } from 'lucide-react';
 import { supabase, IS_DEMO } from '../lib/supabase';
 import { ADMIN_WA_NUMBER, hitungHarga } from '../lib/core';
 import { formatRupiah, formatDate } from '../lib/format';
@@ -50,6 +50,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   );
   const [loaderExiting, setLoaderExiting] = useState(false);
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
+  const [hargaLoading, setHargaLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -60,7 +61,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
-        if (active && data) setHargaRef(data as { harga_per_kg: number; berlaku_dari: string });
+        if (!active) return;
+        if (data) setHargaRef(data as { harga_per_kg: number; berlaku_dari: string });
+        setHargaLoading(false);
       });
     return () => { active = false; };
   }, []);
@@ -130,7 +133,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           observer.unobserve(target);
         });
       },
-      { threshold: 0.15, rootMargin: '0px 0px -8% 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -4% 0px' }
     );
 
     document.documentElement.classList.add('landing-motion-ready');
@@ -167,20 +170,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
       <main>
         {/* Hero */}
-        <section className="hero-section" data-scroll-reveal>
+        <section className="hero-section">
           <div className="container hero-grid">
             <div>
-              <span className="hero-badge">Uji coba terbatas Tahap 1</span>
-              <h1 className="hero-title">
-                Rantai pasok jagung dari petani Sigi ke peternak ayam petelur di Palu.
+              <span className="hero-badge hero-enter">Uji coba terbatas Tahap 1</span>
+              <h1
+                className="hero-title hero-enter"
+                style={{ '--enter-delay': '90ms' } as React.CSSProperties}
+              >
+                Jagung petani <span className="hero-mark">Sigi</span>, sampai ke
+                kandang peternak <span className="hero-mark">Palu</span>.
               </h1>
-              <p className="hero-subtitle">
-                Saudagro Palu adalah social enterprise agritech yang menghubungkan petani jagung di Sigi dengan peternak ayam petelur secara adil. Penyerapan hasil panen berjalan dalam kapasitas terkonsolidasi sesuai komitmen pesanan peternak.
+              <p
+                className="hero-subtitle hero-enter"
+                style={{ '--enter-delay': '180ms' } as React.CSSProperties}
+              >
+                Saudagro menghubungkan petani jagung dan peternak ayam petelur
+                dengan harga tiga angka yang terbuka. Margin kami{' '}
+                <strong>maksimal 5 persen</strong> dan tampil terpisah di setiap
+                pesanan.
               </p>
               <div
-                className="hero-actions"
-                data-scroll-reveal
-                style={{ transitionDelay: '100ms' }}
+                className="hero-actions hero-enter"
+                style={{ '--enter-delay': '270ms' } as React.CSSProperties}
               >
                 <button
                   type="button"
@@ -188,7 +200,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate('/daftar')}
                 >
                   Daftar sebagai Mitra
-                  <ArrowRight size={18} aria-hidden="true" />
+                  <ArrowRight size={19} aria-hidden="true" />
                 </button>
                 <a
                   href="/#cara-kerja"
@@ -201,18 +213,115 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   Lihat cara kerja
                 </a>
               </div>
+              <ul
+                className="hero-points hero-enter"
+                style={{ '--enter-delay': '360ms' } as React.CSSProperties}
+              >
+                <li>
+                  <Check size={17} strokeWidth={3} aria-hidden="true" />
+                  Harga tiga angka terbuka
+                </li>
+                <li>
+                  <Check size={17} strokeWidth={3} aria-hidden="true" />
+                  Kelas gratis tiap bulan
+                </li>
+                <li>
+                  <Check size={17} strokeWidth={3} aria-hidden="true" />
+                  Serah terima tercatat
+                </li>
+              </ul>
             </div>
 
-            <div className="hero-brand-panel">
-              {/* TODO: salin file logo Brand Kit v1 ke public/logo/ */}
-              <img
-                src="/logo/02-secondary-horizontal.png"
-                alt="Saudagro Palu"
-                className="hero-brand-logo"
-              />
-              <p className="hero-brand-caption">
-                Fokus Tahap 1 hanya pada pasokan jagung untuk peternak ayam petelur di Palu dan sekitarnya.
-              </p>
+            <div
+              className="hero-price-panel hero-enter"
+              style={{ '--enter-delay': '220ms' } as React.CSSProperties}
+            >
+              <div className="hero-price-head">
+                <span className="hero-price-label">
+                  Harga referensi minggu ini
+                </span>
+                {IS_DEMO ? (
+                  <span className="hero-price-chip">Data contoh</span>
+                ) : (
+                  hargaRef && (
+                    <span className="hero-price-chip soft">
+                      Berlaku dari {formatDate(hargaRef.berlaku_dari)}
+                    </span>
+                  )
+                )}
+              </div>
+
+              {hargaRef ? (
+                <>
+                  <p className="hero-price-big">
+                    <span className="amount">
+                      {formatRupiah(hargaRef.harga_per_kg)}
+                    </span>
+                    <span className="per">/ kg</span>
+                  </p>
+                  <p className="hero-price-caption">
+                    Harga yang diterima petani
+                    {IS_DEMO
+                      ? `, berlaku dari ${formatDate(hargaRef.berlaku_dari)}`
+                      : ''}
+                    .
+                  </p>
+                  <div className="hero-price-rows">
+                    <div className="hero-price-row">
+                      <span className="name">
+                        Margin Saudagro
+                        <small>Maksimal 5 persen, tampil terpisah</small>
+                      </span>
+                      <span className="value">
+                        {formatRupiah(
+                          hitungHarga(hargaRef.harga_per_kg).marginPerKg
+                        )}
+                        /kg
+                      </span>
+                    </div>
+                    <div className="hero-price-row total">
+                      <span className="name">Harga dibayar peternak</span>
+                      <span className="value">
+                        {formatRupiah(
+                          hitungHarga(hargaRef.harga_per_kg).hargaJualPerKg
+                        )}
+                        /kg
+                      </span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="hero-price-empty">
+                  {hargaLoading
+                    ? 'Memuat harga referensi minggu ini…'
+                    : 'Harga referensi minggu ini diumumkan admin kepada mitra terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.'}
+                </p>
+              )}
+
+              <div className="hero-route" aria-hidden="true">
+                <svg viewBox="0 0 420 64" role="presentation">
+                  <path
+                    className="hero-route-path"
+                    d="M14 46 C 120 6, 300 58, 406 18"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.65)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="14" cy="46" r="7" fill="#2C9200" stroke="#fff" strokeWidth="2.5" />
+                  <circle cx="406" cy="18" r="7" fill="#FFA000" stroke="#fff" strokeWidth="2.5" />
+                </svg>
+                <div className="hero-route-labels">
+                  <div>
+                    <strong>Sigi</strong>
+                    <span>Petani jagung</span>
+                  </div>
+                  <div className="end">
+                    <strong>Palu</strong>
+                    <span>Peternak ayam petelur</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -264,7 +373,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div className="price-breakdown">
+            <div className="price-breakdown price-breakdown--formula">
               <div
                 className="price-row"
                 data-scroll-reveal
@@ -324,33 +433,66 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
             <div className="functions-grid">
               <article className="function-primary">
-                <Wheat size={26} color="#FFA000" aria-hidden="true" />
+                <span className="function-icon-chip">
+                  <Wheat size={26} aria-hidden="true" />
+                </span>
                 <h3>Pembelian pakan kolektif untuk anggota</h3>
                 <p>
                   Saudagro mengoordinasikan pembelian pakan kolektif bagi anggota peternak, mencakup jagung, dedak, dan konsentrat dari luar dengan komposisi acuan berikut.
                 </p>
-                <div className="ratio-box" aria-label="Komposisi acuan pakan 15 dedak, 35 konsentrat, 50 jagung">
-                  <div className="ratio-pill">
+                <div
+                  className="ratio-bar"
+                  role="img"
+                  aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung"
+                >
+                  <div className="ratio-segment dedak" style={{ width: '15%' }}>
                     <span className="ratio-num">15</span>
-                    <span className="ratio-label">Dedak</span>
+                    <span className="ratio-name">Dedak</span>
                   </div>
-                  <div className="ratio-pill">
+                  <div className="ratio-segment konsentrat" style={{ width: '35%' }}>
                     <span className="ratio-num">35</span>
-                    <span className="ratio-label">Konsentrat</span>
+                    <span className="ratio-name">Konsentrat</span>
                   </div>
-                  <div className="ratio-pill">
+                  <div className="ratio-segment jagung" style={{ width: '50%' }}>
                     <span className="ratio-num">50</span>
-                    <span className="ratio-label">Jagung</span>
+                    <span className="ratio-name">Jagung</span>
                   </div>
                 </div>
+                <ul className="ratio-legend" aria-hidden="true">
+                  <li>
+                    <span className="dot dedak" /> Dedak <strong>15</strong>
+                  </li>
+                  <li>
+                    <span className="dot konsentrat" /> Konsentrat{' '}
+                    <strong>35</strong>
+                  </li>
+                  <li>
+                    <span className="dot jagung" /> Jagung dari petani Sigi{' '}
+                    <strong>50</strong>
+                  </li>
+                </ul>
               </article>
 
               <article className="function-secondary">
-                <BookOpen size={26} className="function-icon" aria-hidden="true" />
+                <span className="function-icon-chip light">
+                  <BookOpen size={26} aria-hidden="true" />
+                </span>
                 <h3>Kelas dan konsultasi gratis bulanan</h3>
                 <p className="section-desc">
                   Petani dan peternak anggota mengikuti kelas teknis dan sesi konsultasi gratis setiap bulan untuk menjaga kualitas budidaya dan pakan.
                 </p>
+                <a
+                  href="/kelas"
+                  className="btn-secondary-link"
+                  style={{ marginTop: 'auto', alignSelf: 'flex-start' }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/kelas');
+                  }}
+                >
+                  Lihat jadwal kelas
+                  <ArrowRight size={17} aria-hidden="true" />
+                </a>
               </article>
             </div>
           </div>
@@ -360,9 +502,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         <section className="section section-surface">
           <div className="container">
             <div className="rule-banner">
-              <ShieldCheck size={24} color="#2C9200" aria-hidden="true" style={{ flexShrink: 0 }} />
+              <div className="rule-days" aria-hidden="true">
+                <strong>7</strong>
+                <span>hari</span>
+              </div>
               <p>
-                Aturan mutu telur 7 hari: peternak mitra wajib menjaga perputaran stok telur maksimal 7 hari sejak produksi.
+                Aturan mutu telur: peternak mitra wajib menjaga perputaran
+                stok telur maksimal 7 hari sejak produksi.
               </p>
             </div>
 
@@ -400,7 +546,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 <p className="field-hint">Angka di samping adalah data contoh mode demo.</p>
               )}
             </div>
-            <div className="price-breakdown">
+            <div className="price-breakdown price-breakdown--formula">
               {hargaRef ? (
                 <>
                   <div className="price-row">
