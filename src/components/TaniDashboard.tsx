@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface LotRow {
   id: string;
@@ -365,7 +366,7 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
       )}
 
       {loading ? (
-        <div className="dash-card">Memuat data kelompok tani...</div>
+        <><SkeletonCards label="Memuat data kelompok tani" /><SkeletonTable label="Memuat data kelompok tani…" /></>
       ) : (
         <>
           {activeSection === 'ringkasan' && (
@@ -696,7 +697,7 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                         className="btn-primary"
                         disabled={lotSaving}
                       >
-                        {lotSaving ? 'Menyimpan...' : 'Simpan Lot'}
+                        {lotSaving ? <BusyLabel text="Menyimpan lot…" /> : 'Simpan Lot'}
                       </button>
                       <button
                         type="button"

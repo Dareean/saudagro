@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface KomitmenRow {
   id: string;
@@ -567,7 +568,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       )}
 
       {loading ? (
-        <div className="dash-card">Memuat data peternak...</div>
+        <><SkeletonCards label="Memuat data peternak" /><SkeletonTable label="Memuat data peternak…" /></>
       ) : (
         <>
           {activeSection === 'ringkasan' && (
@@ -786,7 +787,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                         className="btn-primary"
                         disabled={komSaving}
                       >
-                        {komSaving ? 'Menyimpan...' : 'Simpan Komitmen'}
+                        {komSaving ? <BusyLabel text="Menyimpan komitmen…" /> : 'Simpan Komitmen'}
                       </button>
                       <button
                         type="button"
@@ -1308,7 +1309,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                             disabled={confirmSaving}
                           >
                             <CheckCircle2 size={16} aria-hidden="true" />
-                            {confirmSaving ? 'Menyimpan...' : 'Konfirmasi Terima'}
+                            {confirmSaving ? <BusyLabel text="Menyimpan konfirmasi…" /> : 'Konfirmasi Terima'}
                           </button>
 
                           <button

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface HargaHistoryRow {
   id: string;
@@ -161,7 +162,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       )}
 
       {loading ? (
-        <div className="dash-card">Memuat data harga referensi...</div>
+        <><SkeletonCards label="Memuat data harga referensi" /><SkeletonTable label="Memuat data harga referensi…" /></>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <div className="dash-header-row" style={{ marginBottom: 0 }}>
@@ -290,7 +291,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                     className="btn-primary"
                     disabled={saving}
                   >
-                    {saving ? 'Menyimpan...' : 'Simpan Harga Referensi'}
+                    {saving ? <BusyLabel text="Menyimpan harga…" /> : 'Simpan Harga Referensi'}
                   </button>
                 </div>
               </div>

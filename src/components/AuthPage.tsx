@@ -6,6 +6,7 @@ import { DEMO_ACCOUNTS, DEMO_OTP } from '../lib/demo';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { BusyLabel } from './Loading';
 
 interface AuthPageProps {
   mode: 'masuk' | 'verifikasi';
@@ -197,7 +198,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     className="btn-primary"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Mengirim OTP...' : 'Kirim Kode OTP'}
+                    {isSubmitting ? <BusyLabel text="Mengirim kode OTP…" /> : 'Kirim Kode OTP'}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </form>
@@ -286,7 +287,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       className="btn-primary"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? 'Memverifikasi...' : 'Verifikasi & Masuk'}
+                      {isSubmitting ? <BusyLabel text="Memverifikasi kode…" /> : 'Verifikasi & Masuk'}
                     </button>
 
                     <button

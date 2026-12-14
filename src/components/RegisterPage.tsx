@@ -6,6 +6,7 @@ import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 
 import { ADMIN_WA_NUMBER, isValidIndonesianPhone, isPositiveNumber } from '../lib/core';
+import { BusyLabel } from './Loading';
 
 type PartnerRole = 'KELOMPOK_TANI' | 'PETERNAK';
 
@@ -560,7 +561,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         className="btn-primary"
                         disabled={isSubmitting}
                       >
-                        {isSubmitting ? 'Menyimpan...' : 'Kirim Pendaftaran'}
+                        {isSubmitting ? <BusyLabel text="Mengirim pendaftaran…" /> : 'Kirim Pendaftaran'}
                       </button>
                     </div>
                   </div>

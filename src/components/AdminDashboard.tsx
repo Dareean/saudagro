@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface MitraRow {
   id: string;
@@ -504,7 +505,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {loading ? (
-        <div className="dash-card">Memuat data admin...</div>
+        <><SkeletonCards label="Memuat data admin" /><SkeletonTable label="Memuat data admin…" /></>
       ) : (
         <>
           {activeSection === 'ringkasan' && (
@@ -856,7 +857,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       disabled={schedSaving}
                     >
                       <Truck size={16} aria-hidden="true" />
-                      {schedSaving ? 'Menyimpan Jadwal...' : 'Tetapkan Jadwal Pengiriman'}
+                      {schedSaving ? <BusyLabel text="Menyimpan jadwal…" /> : 'Tetapkan Jadwal Pengiriman'}
                     </button>
                   </div>
                 </div>

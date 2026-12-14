@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { BusyLabel, SkeletonTable } from './Loading';
 
 type SengketaJenis = 'mutu' | 'jumlah' | 'keterlambatan';
 type SengketaStatus = 'DIAJUKAN' | 'DIPROSES' | 'DIPUTUS';
@@ -335,7 +336,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       )}
 
       {loading ? (
-        <div className="dash-card">Memuat data sengketa...</div>
+        <SkeletonTable label="Memuat data sengketa…" />
       ) : detailId ? (
         <div>
           <a
@@ -487,7 +488,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                         className="btn-primary"
                         disabled={deciding}
                       >
-                        {deciding ? 'Menyimpan...' : 'Tetapkan Putusan'}
+                        {deciding ? <BusyLabel text="Menyimpan putusan…" /> : 'Tetapkan Putusan'}
                       </button>
                     </div>
                   </form>
@@ -601,7 +602,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                     disabled={submitting}
                   >
                     <AlertTriangle size={15} aria-hidden="true" />
-                    {submitting ? 'Mengirim...' : 'Kirim Sengketa'}
+                    {submitting ? <BusyLabel text="Mengirim sengketa…" /> : 'Kirim Sengketa'}
                   </button>
                   <button
                     type="button"

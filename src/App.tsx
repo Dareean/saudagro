@@ -15,6 +15,7 @@ import { HargaPage } from './components/HargaPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
 import { DemoBanner } from './components/DemoBanner';
+import { LoadingState } from './components/Loading';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -66,7 +67,15 @@ const RoleGuard: React.FC<RoleGuardProps> = ({
     }
   }, [loading, session, mitra, allowedRole, onNavigate]);
 
-  if (loading || !session || !mitra || (allowedRole && mitra.jenis !== allowedRole)) {
+  if (loading) {
+    return (
+      <main className="container" style={{ paddingTop: 48 }}>
+        <LoadingState text="Memuat halaman Saudagro…" />
+      </main>
+    );
+  }
+
+  if (!session || !mitra || (allowedRole && mitra.jenis !== allowedRole)) {
     return null;
   }
 
