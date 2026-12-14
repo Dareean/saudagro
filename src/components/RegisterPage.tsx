@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 
-const ADMIN_WA_NUMBER = '6285340725481';
+import { ADMIN_WA_NUMBER, isValidIndonesianPhone, isPositiveNumber } from '../lib/core';
 
 type PartnerRole = 'KELOMPOK_TANI' | 'PETERNAK';
 
@@ -43,16 +43,7 @@ const INITIAL_VALUES: FormValues = {
   notes: '',
 };
 
-function isValidIndonesianPhone(raw: string): boolean {
-  const cleaned = raw.replace(/[\s-]/g, '');
-  return /^(08|\+628)[0-9]{7,12}$/.test(cleaned);
-}
 
-function isPositiveNumber(raw: string): boolean {
-  if (!raw.trim()) return false;
-  const num = Number(raw);
-  return Number.isFinite(num) && num > 0;
-}
 
 function buildWhatsAppMessage(values: FormValues): string {
   const roleLabel =

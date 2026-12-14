@@ -1,0 +1,34 @@
+# Brand Saudagro Palu — ringkasan untuk web
+
+Sumber: Brand Kit v1 (2 Des 2026, draf kerja, belum disahkan tim inti).
+Dokumen lengkap ada di arsip tim. Ringkasan ini yang dipakai kode web.
+
+## Warna
+- Primary Hijau Saudagro `#004B2B`: judul, header, blok latar penting.
+- Accent Hijau Daun `#2C9200`: ikon, penekanan kedua.
+- Highlight Oranye Panen `#FFA000`: aksen kecil saja, tombol aksi dan angka penting.
+- Neutral Krem `#F7F4EC`: latar bersih.
+- Dark Hijau Malam `#002515`: teks di latar terang.
+- Proporsi 60-30-10. Oranye tidak pernah dominan.
+
+## Font
+- Judul dan angka besar: Poppins Bold.
+- Isi dan antarmuka: Inter.
+- Fallback: Arial.
+
+## Logo
+- Header web: `02-secondary-horizontal.png`.
+- Favicon dan ikon: `04-submark-ikon.png`.
+- Versi putih wajib di atas latar gelap atau foto.
+- Dilarang ubah warna, putar, tarik gepeng, tambah bayangan, ganti huruf.
+
+## Suara
+- Bahasa Indonesia lugas dan hangat. Sapa mitra sebagai mitra.
+- Angka selalu dengan sumber dan satuan. Tidak ada statistik karangan.
+- Nama tombol adalah aksinya: "Daftar sebagai Mitra", "Konfirmasi Terima".
+- Tagline resmi belum ada. Jangan mengarang tagline baru.
+
+## Foto
+- Dahulukan foto lapangan mitra nyata di Palu dan Sigi, cahaya pagi.
+- Wajah yang tampil jelas wajib izin lisan.
+- Selama foto asli belum ada, placeholder wajib berlabel "Foto contoh — akan diganti".

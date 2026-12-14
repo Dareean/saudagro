@@ -13,6 +13,8 @@ import { PeternakDashboard } from './components/PeternakDashboard';
 import { SengketaPage } from './components/SengketaPage';
 import { HargaPage } from './components/HargaPage';
 import { AdminDashboard } from './components/AdminDashboard';
+import { KelasPage } from './components/KelasPage';
+import { DemoBanner } from './components/DemoBanner';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -21,6 +23,7 @@ function normalizePath(path: string): string {
     clean === '/masuk' ||
     clean === '/verifikasi' ||
     clean === '/harga' ||
+    clean === '/kelas' ||
     clean === '/sengketa' ||
     clean.startsWith('/sengketa/') ||
     clean === '/tani' ||
@@ -131,6 +134,10 @@ const AppRoutes: React.FC = () => {
     );
   }
 
+  if (pathname === '/kelas') {
+    return <KelasPage onNavigate={navigate} />;
+  }
+
   if (pathname === '/harga') {
     return (
       <RoleGuard onNavigate={navigate}>
@@ -185,6 +192,7 @@ const AppRoutes: React.FC = () => {
 export function App() {
   return (
     <AuthProvider>
+      <DemoBanner />
       <AppRoutes />
     </AuthProvider>
   );

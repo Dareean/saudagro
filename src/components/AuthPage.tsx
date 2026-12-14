@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, KeyRound, Mail } from 'lucide-react';
 import { isValidEmail } from '../lib/email';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_DEMO } from '../lib/supabase';
+import { DEMO_ACCOUNTS, DEMO_OTP } from '../lib/demo';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
@@ -198,6 +199,27 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </form>
+
+                {IS_DEMO && (
+                  <div className="summary-box" style={{ marginTop: '20px' }}>
+                    <p className="field-hint" style={{ marginBottom: '8px' }}>
+                      Akun contoh mode demo, kode OTP-nya {DEMO_OTP}:
+                    </p>
+                    {DEMO_ACCOUNTS.map((akun) => (
+                      <div className="summary-row" key={akun.email}>
+                        <span className="summary-key">{akun.peran}</span>
+                        <button
+                          type="button"
+                          className="summary-val"
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-primary)', fontWeight: 600, minHeight: '44px' }}
+                          onClick={() => setEmailInput(akun.email)}
+                        >
+                          {akun.email}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <p className="field-hint" style={{ marginTop: '20px' }}>
                   Belum terdaftar sebagai mitra?{' '}

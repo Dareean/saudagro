@@ -1,32 +1,45 @@
-# React + TypeScript + Vite
+# Saudagro Palu — Web Tahap 1
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Rantai pasok jagung petani Sigi ke peternak ayam petelur Palu.
+Harga transparan tiga angka: harga petani, margin Saudagro maks 5 persen,
+harga yang dibayar peternak.
 
-Currently, two official plugins are available:
+## Menjalankan lokal (mode demo)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Tanpa env Supabase, mode dev otomatis memakai data contoh berlabel demo.
+Akun contoh dan kode OTP demo tampil di halaman masuk.
+
+## Produksi
+
+Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dari project Supabase
+hosted, jalankan migrasi di `supabase/migrations/`, lalu build:
+
+```bash
+npm run build
+```
+
+Di produksi tanpa Supabase dan tanpa `VITE_ALLOW_DEMO=1`, mode demo ditolak:
+halaman publik tetap tampil, masuk dan daftar diarahkan ke WhatsApp admin.
+Flag demo hanya untuk peninjauan, jangan dipasang di situs mitra nyata.
+
+## Tes
+
+```bash
+npm test        # unit test logika inti (harga, auto-rilis, sengketa)
+npm run lint
+npm run build
+```
+
+## Aturan yang dikunci pengurus
+
+- Auto-rilis dana 3 hari setelah serah terima tercatat, pengingat hari ke-2.
+- Sengketa diputus Ketua maks 7 hari kalender, dana ditahan selama sengketa.
+- Harga referensi mingguan dari petani Sigi dan pasar Palu.
+- Login OTP email. Nomor HP untuk kontak WhatsApp.
+- Gerbang A belum lolos: jangan sentuh uang mitra nyata sebelum regulasi
+  perantara dana jelas.

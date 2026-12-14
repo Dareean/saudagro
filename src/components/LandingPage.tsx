@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, ShieldCheck, Wheat } from 'lucide-react';
+import { ArrowRight, BookOpen, MessageCircle, ShieldCheck, Wheat } from 'lucide-react';
+import { supabase, IS_DEMO } from '../lib/supabase';
+import { ADMIN_WA_NUMBER, hitungHarga } from '../lib/core';
+import { formatRupiah, formatDate } from '../lib/format';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 
@@ -46,6 +49,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     () => !prefersReducedMotion()
   );
   const [loaderExiting, setLoaderExiting] = useState(false);
+  const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('harga_referensi')
+      .select('harga_per_kg, berlaku_dari')
+      .order('berlaku_dari', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active && data) setHargaRef(data as { harga_per_kg: number; berlaku_dari: string });
+      });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!loaderVisible) return;
@@ -362,6 +380,108 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   <strong>Cangkang telur</strong>
                   <span>Diolah menjadi suplemen pakan atau tepung kalsium.</span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Harga Referensi Mingguan */}
+        <section className="section">
+          <div className="container pricing-layout">
+            <div>
+              <p className="section-eyebrow" data-scroll-reveal>Harga Referensi Mingguan</p>
+              <h2 className="section-title" data-scroll-reveal>Harga jagung minggu ini, terbuka</h2>
+              <p className="section-desc">
+                Harga referensi ditetapkan tiap minggu dari harga petani di Sigi dan
+                harga pasar Palu, disetujui Ketua. Petani dan peternak melihat angka
+                yang sama sebelum sepakat.
+              </p>
+              {IS_DEMO && (
+                <p className="field-hint">Angka di samping adalah data contoh mode demo.</p>
+              )}
+            </div>
+            <div className="price-breakdown">
+              {hargaRef ? (
+                <>
+                  <div className="price-row">
+                    <div>
+                      <p className="price-row-label">Harga petani</p>
+                      <p className="price-row-note">Berlaku dari {formatDate(hargaRef.berlaku_dari)}</p>
+                    </div>
+                    <span className="price-row-tag">{formatRupiah(hargaRef.harga_per_kg)}/kg</span>
+                  </div>
+                  <div className="price-row">
+                    <div>
+                      <p className="price-row-label">Margin Saudagro</p>
+                      <p className="price-row-note">Maksimal 5 persen, tampil terpisah</p>
+                    </div>
+                    <span className="price-row-tag">{formatRupiah(hitungHarga(hargaRef.harga_per_kg).marginPerKg)}/kg</span>
+                  </div>
+                  <div className="price-row highlight">
+                    <div>
+                      <p className="price-row-label">Harga yang dibayar peternak</p>
+                      <p className="price-row-note">Harga petani ditambah margin</p>
+                    </div>
+                    <span className="price-row-tag">{formatRupiah(hitungHarga(hargaRef.harga_per_kg).hargaJualPerKg)}/kg</span>
+                  </div>
+                </>
+              ) : (
+                <p className="section-desc">
+                  Harga referensi minggu ini diumumkan admin kepada mitra terdaftar.
+                  Tanya langsung lewat WhatsApp untuk angka terbaru.
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="section section-surface">
+          <div className="container">
+            <div className="section-header">
+              <p className="section-eyebrow">Sering Ditanyakan</p>
+              <h2 className="section-title">Sebelum daftar, ini yang perlu tahu</h2>
+            </div>
+            <div className="faq-list">
+              <details className="faq-item">
+                <summary>Siapa saja yang bisa jadi mitra?</summary>
+                <p>Petani atau kelompok tani jagung, dan peternak ayam petelur di Palu dan sekitarnya, termasuk Sigi. Pendaftaran diverifikasi tim Saudagro sebelum kemitraan aktif.</p>
+              </details>
+              <details className="faq-item">
+                <summary>Bagaimana harga jagung ditentukan?</summary>
+                <p>Dari harga referensi mingguan: harga petani di Sigi dan harga pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.</p>
+              </details>
+              <details className="faq-item">
+                <summary>Kapan petani menerima dana?</summary>
+                <p>Dana ditahan sampai jagung diterima dan serah terima tercatat dengan timbang dan berita acara. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.</p>
+              </details>
+              <details className="faq-item">
+                <summary>Kalau jagung tidak sesuai mutu, bagaimana?</summary>
+                <p>Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.</p>
+              </details>
+              <details className="faq-item">
+                <summary>Apakah kelas bulanannya berbayar?</summary>
+                <p>Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.</p>
+              </details>
+            </div>
+            <div className="kelas-cta">
+              <div>
+                <h2>Masih ragu? Tanya dulu saja.</h2>
+                <p>Admin Saudagro menjawab lewat WhatsApp pada jam kerja.</p>
+              </div>
+              <div className="hero-actions">
+                <button type="button" className="btn-primary" onClick={() => onNavigate('/daftar')}>
+                  Daftar sebagai Mitra
+                  <ArrowRight size={18} aria-hidden="true" />
+                </button>
+                <a
+                  className="btn-secondary-link"
+                  href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle size={17} aria-hidden="true" /> Chat Admin di WhatsApp
+                </a>
               </div>
             </div>
           </div>
