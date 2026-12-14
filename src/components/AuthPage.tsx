@@ -58,6 +58,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
+      options: { shouldCreateUser: false },
     });
 
     setIsSubmitting(false);
@@ -118,6 +119,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setIsSubmitting(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: pendingEmail,
+      options: { shouldCreateUser: false },
     });
     setIsSubmitting(false);
     if (error) {

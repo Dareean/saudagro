@@ -338,7 +338,20 @@ export const demoClient = {
   from(table: string): DemoQuery {
     return new DemoQuery(table);
   },
-  async rpc(_name: string): Promise<{ data: null; error: null }> {
+  async rpc(name: string): Promise<{ data: unknown; error: null }> {
+    if (name === 'list_harga_referensi') {
+      const store = db();
+      const nama = (id: unknown) =>
+        store.mitra.find((m) => m.id === id)?.nama ?? null;
+      const data = [...store.harga_referensi]
+        .sort((a, b) => String(b.berlaku_dari).localeCompare(String(a.berlaku_dari)))
+        .map((h) => ({
+          ...h,
+          ditetapkan_nama: nama(h.ditetapkan_oleh),
+          disetujui_nama: nama(h.disetujui_oleh),
+        }));
+      return { data, error: null };
+    }
     return { data: null, error: null };
   },
   auth: {

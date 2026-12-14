@@ -70,7 +70,8 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       const list = (admData as AdminOption[]) || [];
       setAdmins(list);
       if (!disetujuiOleh) {
-        setDisetujuiOleh(mitra.id);
+        const other = list.find((a) => a.id !== mitra.id);
+        if (other) setDisetujuiOleh(other.id);
       }
     }
 
@@ -92,12 +93,17 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       return;
     }
 
+    if (!disetujuiOleh || disetujuiOleh === mitra.id) {
+      setErrorMsg('Penyetuju harga harus pengurus lain, bukan penetap sendiri.');
+      return;
+    }
+
     setSaving(true);
     const { error } = await supabase.from('harga_referensi').insert({
       harga_per_kg: price,
       berlaku_dari: berlakuDari,
       ditetapkan_oleh: mitra.id,
-      disetujui_oleh: disetujuiOleh || mitra.id,
+      disetujui_oleh: disetujuiOleh,
     });
 
     setSaving(false);

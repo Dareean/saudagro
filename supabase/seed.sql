@@ -1,7 +1,8 @@
 -- Saudagro Tahap 1 — Seed Data Fiktif (Pengujian Lokal)
 -- Semua nama, email, nomor HP, lokasi, dan angka adalah FIKTIF.
 
--- Akun Auth uji fiktif (password semua akun uji: TestSaudagro123!)
+-- Akun Auth uji fiktif. PERINGATAN: seed ini HANYA untuk lokal.
+-- Jangan pernah jalankan ke proyek hosted.
 insert into auth.users (
   instance_id,
   id,
