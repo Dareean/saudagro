@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AuthProvider,
   MitraJenis,
@@ -16,6 +16,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
 import { DemoBanner } from './components/DemoBanner';
 import { LoadingState } from './components/Loading';
+import { PageTransition, TransitionPhase } from './components/PageTransition';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -87,36 +88,126 @@ const AppRoutes: React.FC = () => {
     normalizePath(window.location.pathname)
   );
   const [pendingEmail, setPendingEmail] = useState('');
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Transisi piksel ala HMTI: layar hijau malam menutup, halaman berganti
+  // di baliknya, blok dissolve staggered membuka halaman baru.
+  const [phase, setPhase] = useState<TransitionPhase>(() =>
+    reducedMotion ? 'idle' : 'hold'
+  );
+  const busyRef = useRef(!reducedMotion);
+  const navigateRef = useRef<(to: string) => void>(() => {});
+  const queuedRef = useRef<string | null>(null);
+  const timersRef = useRef<number[]>([]);
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setPathname(normalizePath(window.location.pathname));
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+  const later = useCallback((fn: () => void, ms: number) => {
+    timersRef.current.push(window.setTimeout(fn, ms));
   }, []);
 
-  const navigate = useCallback((to: string) => {
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  const finishTransition = useCallback(() => {
+    setPhase('idle');
+    busyRef.current = false;
+    const queued = queuedRef.current;
+    queuedRef.current = null;
+    if (queued) {
+      window.setTimeout(() => navigateRef.current(queued), 30);
+    }
+  }, []);
+
+  const runReveal = useCallback(() => {
+    setPhase('reveal');
+    later(finishTransition, 560);
+  }, [finishTransition, later]);
+
+  // Masuk pertama: blok piksel membuka halaman, sekali saja.
+  useEffect(() => {
+    if (reducedMotion) return;
+    const t = window.setTimeout(runReveal, 420);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const applyNavigation = useCallback((to: string) => {
     const [pathPart, hashPart] = to.split('#');
     const targetPath = normalizePath(pathPart || '/');
-
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', to);
       setPathname(targetPath);
     }
-
     if (hashPart) {
       requestAnimationFrame(() => {
-        const el = document.getElementById(hashPart);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        }
+        document
+          .getElementById(hashPart)
+          ?.scrollIntoView({ behavior: 'smooth' });
       });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, []);
 
+  const navigate = useCallback(
+    (to: string) => {
+      const [pathPart, hashPart] = to.split('#');
+      const targetPath = normalizePath(pathPart || '/');
+      const samePage = targetPath === normalizePath(window.location.pathname);
+
+      // Anchor di halaman yang sama: smooth scroll saja, tanpa transisi.
+      if (samePage && hashPart) {
+        applyNavigation(to);
+        return;
+      }
+      if (samePage && !hashPart) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (busyRef.current) {
+        queuedRef.current = to;
+        return;
+      }
+      if (reducedMotion) {
+        setPhase('fade');
+        later(() => {
+          applyNavigation(to);
+          later(finishTransition, 160);
+        }, 160);
+        busyRef.current = true;
+        return;
+      }
+      busyRef.current = true;
+      setPhase('cover');
+      later(() => {
+        applyNavigation(to);
+        setPhase('hold');
+      }, 430);
+      later(runReveal, 760);
+    },
+    [applyNavigation, finishTransition, later, reducedMotion, runReveal]
+  );
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(normalizePath(window.location.pathname));
+      if (reducedMotion || busyRef.current) return;
+      busyRef.current = true;
+      setPhase('cover');
+      later(() => setPhase('hold'), 430);
+      later(runReveal, 760);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [later, reducedMotion, runReveal]);
+
+  const page = (() => {
   if (pathname === '/daftar') {
     return <RegisterPage onNavigate={navigate} />;
   }
@@ -196,6 +287,14 @@ const AppRoutes: React.FC = () => {
   }
 
   return <LandingPage onNavigate={navigate} />;
+  })();
+
+  return (
+    <>
+      {page}
+      <PageTransition phase={phase} />
+    </>
+  );
 };
 
 export function App() {

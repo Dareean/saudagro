@@ -164,7 +164,7 @@ img {
   border-radius: 34px;
   overflow: hidden;
   isolation: isolate;
-  background-color: rgba(255, 253, 248, 0.58);
+  background-color: rgba(255, 253, 248, 0.74);
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
   backdrop-filter: blur(20px) saturate(1.7);
   border: 1px solid rgba(255, 255, 255, 0.65);
@@ -247,11 +247,11 @@ img {
   flex-shrink: 0;
   padding: 6px 2px;
   border-radius: 999px;
-  transition: transform 0.25s ease;
+  transition: opacity 0.15s ease;
 }
 
 .brand-link:hover {
-  transform: scale(1.03);
+  opacity: 0.85;
 }
 
 .brand-logo {
@@ -292,35 +292,41 @@ img {
   border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--brand-dark);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1.2),
-    box-shadow 0.3s ease;
+  position: relative;
+  color: rgba(0, 37, 21, 0.62);
+  /* Hover dither ala HMTI bersifat instan: tanpa transition. */
 }
 
-/* Highlight kaca membesar halus saat menu di-hover */
+/* Hover mozaik piksel dither ala HMTI, versi hijau Saudagro: instan. */
 .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.82);
-  color: var(--brand-primary);
-  transform: scale(1.06);
-  box-shadow:
-    0 10px 22px -12px rgba(0, 37, 21, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--brand-dark);
+  background-color: rgba(44, 146, 0, 0.1);
+  background-image:
+    repeating-conic-gradient(
+      rgba(44, 146, 0, 0.34) 0% 25%,
+      rgba(44, 146, 0, 0.05) 0% 50%
+    );
+  background-size: 6px 6px;
 }
 
 .nav-link.active {
-  background-color: var(--brand-primary);
-  color: #fff;
-  box-shadow:
-    0 12px 24px -12px rgba(0, 75, 43, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-primary);
 }
 
 .nav-link.active:hover {
-  background-color: var(--brand-primary-deep);
-  color: #fff;
+  color: var(--brand-dark);
 }
 
 .header-actions {
@@ -341,12 +347,11 @@ img {
   border-radius: 999px;
   color: var(--brand-dark);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition: background-color 0.15s ease;
 }
 
 .mobile-menu-btn:hover {
   background: rgba(255, 255, 255, 0.85);
-  transform: scale(1.05);
 }
 
 @media (min-width: 900px) {
@@ -391,17 +396,11 @@ img {
   border-radius: 999px;
   border: none;
   box-shadow: var(--shadow-cta);
-  transition: background-color 0.15s ease, transform 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-primary:hover {
   background-color: var(--brand-highlight-hover);
-  transform: translateY(-1px);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
 }
 
 .btn-primary:disabled {
@@ -438,12 +437,11 @@ img {
   font-weight: 700;
   background: rgba(255, 255, 255, 0.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  transition: background-color 0.25s ease, transform 0.25s ease;
+  transition: background-color 0.15s ease;
 }
 
 .btn-header-login:hover {
   background-color: rgba(255, 255, 255, 0.85);
-  transform: scale(1.04);
 }
 
 @media (max-width: 899px) {
@@ -788,23 +786,6 @@ img {
 
 .hero-route-labels .end {
   text-align: right;
-}
-
-/* Entrance hero halus (loader tampil lebih dulu) */
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-enter {
-  animation: hero-enter 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(1.02s + var(--enter-delay, 0ms));
 }
 
 /* ---------- Bagian umum ---------- */
@@ -1359,11 +1340,11 @@ img {
   border-radius: var(--radius-lg);
   background-color: var(--brand-cream);
   border: 1px solid var(--border-color);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .circular-item:hover {
-  transform: translateY(-3px);
+  border-color: rgba(44, 146, 0, 0.45);
   box-shadow: var(--shadow-card);
 }
 
@@ -1518,11 +1499,11 @@ img {
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--shadow-card);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .kelas-card:hover {
-  transform: translateY(-4px);
+  border-color: rgba(44, 146, 0, 0.45);
   box-shadow: var(--shadow-lift);
 }
 
@@ -1643,12 +1624,11 @@ img {
   font-weight: 700;
   font-size: 0.97rem;
   box-shadow: var(--shadow-cta);
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .footer-link:hover {
   background: var(--brand-highlight-hover);
-  transform: translateY(-1px);
 }
 
 .footer-bottom {
@@ -1719,13 +1699,11 @@ img {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  transition: border-color 0.15s ease, background-color 0.15s ease,
-    transform 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .role-option:hover {
   border-color: rgba(0, 75, 43, 0.55);
-  transform: translateY(-2px);
 }
 
 .role-option.selected {
@@ -2198,180 +2176,6 @@ select.field-input {
   min-height: 44px;
 }
 
-/* ---------- Loader + reveal (perilaku lama dipertahankan) ---------- */
-.landing-loader {
-  position: fixed;
-  z-index: 1200;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background-color: rgba(247, 244, 236, 0.96);
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 240ms ease-out;
-}
-
-.landing-loader.is-exiting {
-  opacity: 0;
-}
-
-.landing-loader-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: min(340px, calc(100vw - 40px));
-  padding: 30px 28px;
-  background-color: var(--surface-pure);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lift);
-}
-
-.landing-loader img {
-  width: 68px;
-  height: 68px;
-  object-fit: contain;
-  opacity: 0;
-  transform: scale(0.88);
-  animation: landing-mark-in 320ms ease-out forwards;
-}
-
-.landing-loader-name {
-  color: var(--brand-primary);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  opacity: 0;
-  transform: translateY(6px);
-  animation: landing-label-in 260ms ease-out 160ms forwards;
-}
-
-.landing-loader-route-label {
-  color: var(--brand-primary);
-  font-size: 0.9rem;
-  font-weight: 700;
-  opacity: 0;
-  transform: translateY(6px);
-  animation: landing-label-in 260ms ease-out 300ms forwards;
-}
-
-.landing-loader-track {
-  position: relative;
-  display: block;
-  width: min(260px, 100%);
-  height: 6px;
-  margin-top: 5px;
-  border-radius: 3px;
-  background-color: rgba(0, 75, 43, 0.16);
-  opacity: 0;
-  animation: landing-label-in 200ms ease-out 380ms forwards;
-}
-
-.landing-loader-progress {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: var(--brand-primary);
-  border-radius: inherit;
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: landing-progress-grow 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 380ms
-    forwards;
-}
-
-.landing-loader-arrow {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  color: var(--brand-primary);
-  transform: translateY(-50%);
-  animation: landing-route-travel 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 380ms
-    forwards;
-}
-
-@keyframes landing-mark-in {
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes landing-label-in {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes landing-progress-grow {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes landing-route-travel {
-  to {
-    left: calc(100% - 18px);
-  }
-}
-
-html.landing-motion-ready [data-scroll-reveal] {
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 500ms ease-out, transform 500ms ease-out;
-}
-
-html.landing-motion-ready [data-scroll-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .landing-loader {
-    display: none;
-  }
-
-  .landing-loader,
-  .landing-loader *,
-  .hero-enter,
-  .hero-route-path {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  html.landing-motion-ready [data-scroll-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .btn-primary:hover,
-  .footer-link:hover,
-  .kelas-card:hover,
-  .circular-item:hover,
-  .role-option:hover,
-  .nav-link:hover,
-  .brand-link:hover,
-  .mobile-menu-btn:hover,
-  .btn-header-login:hover {
-    transform: none;
-  }
-
-  .site-header,
-  .site-header::before,
-  .nav-link,
-  .dash-subnav-link {
-    transition: none;
-  }
-}
-
 /* ---------- Loading bernuansa Saudagro: biji jagung + skeleton ---------- */
 .corn-seeds {
   display: inline-flex;
@@ -2532,115 +2336,25 @@ html.landing-motion-ready [data-scroll-reveal].is-visible {
   font-weight: 600;
 }
 
-/* Splash: rute Sigi ke Palu menggambar, biji jagung berjalan di atasnya */
-.landing-loader {
-  cursor: pointer;
+/* ---------- Hover tenang ala HMTI: warna/border 150ms, tanpa scale ---------- */
+.step-card, .function-primary, .function-secondary, .circular-item, .price-row, .explain-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-
-.landing-loader-route {
-  width: min(280px, 100%);
-  margin-top: 2px;
-}
-
-.landing-loader-route-path {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  animation: landing-route-draw 700ms ease-out 240ms forwards;
-}
-
-.landing-loader-kernel {
-  offset-path: path('M14 40 C 90 6, 190 52, 266 16');
-  offset-distance: 0%;
-  animation: landing-kernel-travel 700ms ease-out 240ms forwards;
-}
-
-@keyframes landing-route-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes landing-kernel-travel {
-  to { offset-distance: 100%; }
-}
-
-.landing-loader-skip {
-  margin-top: 4px;
-  color: rgba(0, 75, 43, 0.62);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .corn-seed,
-  .skeleton-line,
-  .landing-loader-route-path,
-  .landing-loader-kernel {
-    animation: none !important;
-  }
-
-  .landing-loader-route-path {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* ---------- Micro-interaction landing premium ---------- */
-.btn-primary {
-  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 220ms ease, background-color 220ms ease;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px rgba(240, 140, 0, 0.32);
-}
-.btn-primary:active { transform: translateY(0) scale(0.985); }
-.btn-primary svg { transition: transform 220ms ease; }
-.btn-primary:hover svg { transform: translateX(4px); }
-
-.hero-price-panel {
-  transition: box-shadow 300ms ease;
-  will-change: transform;
-}
-.hero-price-panel:hover {
-  box-shadow: 0 32px 64px rgba(0, 37, 21, 0.28);
-}
-
-.step-card, .function-primary, .function-secondary, .circular-item, .price-row {
-  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 260ms ease, border-color 260ms ease;
-}
-.step-card:hover, .function-secondary:hover, .circular-item:hover {
-  transform: translateY(-4px);
+.step-card:hover, .function-secondary:hover, .explain-card:hover {
+  border-color: rgba(44, 146, 0, 0.45);
   box-shadow: 0 18px 36px rgba(0, 37, 21, 0.12);
 }
-.function-primary:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 44px rgba(0, 37, 21, 0.2);
-}
+.function-primary:hover { box-shadow: 0 24px 44px rgba(0, 37, 21, 0.2); }
 .price-row:hover { border-color: rgba(44, 146, 0, 0.45); }
-
-.ratio-segment {
-  overflow: hidden;
-  transition: filter 220ms ease;
-}
-.ratio-segment:hover { filter: brightness(1.1); }
-
-.faq-item summary { transition: color 200ms ease; cursor: pointer; }
+.ratio-segment { overflow: hidden; transition: width 700ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.15s ease; }
+.ratio-segment.is-dim { opacity: 0.32; }
+.faq-item summary { transition: color 0.15s ease; cursor: pointer; }
 .faq-item summary:hover { color: var(--brand-accent); }
 .faq-item[open] { border-color: rgba(44, 146, 0, 0.4); }
-
 .hero-mark {
   background-size: 100% 38%;
   background-repeat: no-repeat;
   background-position: 0 88%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-primary, .btn-primary svg, .step-card, .function-primary,
-  .function-secondary, .circular-item, .price-row, .ratio-segment,
-  .hero-price-panel {
-    transition: none !important;
-  }
-  .btn-primary:hover, .step-card:hover, .function-primary:hover,
-  .function-secondary:hover, .circular-item:hover {
-    transform: none;
-  }
 }
 
 /* ---------- Penjelasan gamblang + CTA lengket mobile ---------- */
@@ -2656,11 +2370,6 @@ html.landing-motion-ready [data-scroll-reveal].is-visible {
   background: var(--surface-pure, #fff);
   border: 1px solid var(--border-color, #d9e2d9);
   border-radius: 20px;
-  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 260ms ease;
-}
-.explain-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 36px rgba(0, 37, 21, 0.12);
 }
 .explain-card strong {
   display: block;
@@ -2729,7 +2438,364 @@ html.landing-motion-ready [data-scroll-reveal].is-visible {
     pointer-events: auto;
   }
 }
-.landing-loader-panel { gap: 6px; padding: 26px 28px 22px; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-cta-bar { transition: none !important; }
+}
+
+/* ---------- Transisi halaman piksel ala HMTI, versi Saudagro ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  pointer-events: auto;
+}
+
+.page-transition-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(28, 1fr);
+  grid-template-rows: repeat(18, 1fr);
+}
+
+.page-transition-block {
+  display: block;
+  opacity: 0;
+}
+
+.page-transition.is-cover .page-transition-block {
+  animation: pixel-cover 240ms steps(3, end) forwards;
+  animation-delay: var(--block-delay);
+}
+
+.page-transition.is-hold .page-transition-block {
+  opacity: 1;
+}
+
+.page-transition.is-reveal .page-transition-block {
+  opacity: 1;
+  animation: pixel-reveal 280ms steps(3, end) forwards;
+  animation-delay: var(--block-delay);
+}
+
+@keyframes pixel-cover {
+  0% { opacity: 0; }
+  55% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
+@keyframes pixel-reveal {
+  0% { opacity: 1; }
+  45% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+.page-transition.is-fade {
+  background: var(--brand-dark);
+  animation: page-fade 320ms ease both;
+}
+
+@keyframes page-fade {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.page-transition-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.page-transition-center img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--brand-cream);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+.page-transition-name {
+  color: var(--brand-cream);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.page-transition-progress {
+  display: block;
+  width: min(220px, 56vw);
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(247, 244, 236, 0.22);
+  overflow: hidden;
+}
+
+.page-transition-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--brand-highlight);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.page-transition.is-cover .page-transition-progress-bar,
+.page-transition.is-hold .page-transition-progress-bar {
+  animation: pixel-progress 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.page-transition.is-reveal .page-transition-center {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.page-transition.is-reveal .page-transition-progress-bar {
+  transform: scaleX(1);
+}
+
+@keyframes pixel-progress {
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Daftar isi landing + scrollspy ala HMTI ---------- */
+.landing-toc {
+  position: sticky;
+  top: 92px;
+  z-index: 35;
+  margin-top: 10px;
+}
+
+.landing-toc-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 14px 32px -18px rgba(0, 37, 21, 0.4);
+}
+
+.landing-toc-inner::-webkit-scrollbar { display: none; }
+
+.landing-toc-label {
+  flex: none;
+  padding: 0 10px 0 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 37, 21, 0.55);
+}
+
+.landing-toc-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(0, 37, 21, 0.66);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.landing-toc-link:hover {
+  color: var(--brand-dark);
+  background-color: rgba(44, 146, 0, 0.1);
+  background-image: repeating-conic-gradient(
+    rgba(44, 146, 0, 0.3) 0% 25%,
+    rgba(44, 146, 0, 0.05) 0% 50%
+  );
+  background-size: 6px 6px;
+}
+
+.landing-toc-link.active {
+  background: var(--brand-primary);
+  background-image: none;
+  color: #fff;
+}
+
+.section[id] {
+  scroll-margin-top: 168px;
+}
+
+/* ---------- Back to top: cincin progress scroll ---------- */
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 800;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 253, 248, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: 0 16px 34px -16px rgba(0, 37, 21, 0.5);
+  color: var(--brand-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@media (min-width: 721px) {
+  .back-to-top { bottom: 24px; }
+}
+
+.back-to-top:hover {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.back-to-top svg {
+  position: absolute;
+  inset: 2px;
+  transform: rotate(-90deg);
+}
+
+.back-to-top-track {
+  fill: none;
+  stroke: rgba(0, 75, 43, 0.16);
+  stroke-width: 3;
+}
+
+.back-to-top-ring {
+  fill: none;
+  stroke: var(--brand-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* ---------- Bar harga tiga angka + legenda interaktif ---------- */
+.price-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.price-bar-row {
+  display: grid;
+  grid-template-columns: 118px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.price-bar-row:hover { border-color: rgba(44, 146, 0, 0.4); }
+.price-bar-row.active { background: rgba(44, 146, 0, 0.08); border-color: rgba(44, 146, 0, 0.5); }
+.price-bar-row.is-dim { opacity: 0.35; }
+
+.price-bar-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.price-bar-track {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(0, 75, 43, 0.1);
+  overflow: hidden;
+}
+
+.price-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.price-bar-fill.petani { background: var(--brand-accent); }
+.price-bar-fill.margin { background: var(--brand-highlight); }
+.price-bar-fill.jual { background: var(--brand-primary); }
+
+.price-bar-value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .price-bar-row { grid-template-columns: 96px 1fr auto; gap: 8px; padding: 6px 4px; }
+  .price-bar-label { font-size: 0.8rem; }
+  .price-bar-value { font-size: 0.86rem; }
+}
+
+.ratio-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ratio-legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  font-weight: 600;
+  color: var(--brand-dark);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ratio-legend-btn:hover { border-color: rgba(44, 146, 0, 0.55); }
+.ratio-legend-btn.active {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-block,
+  .page-transition-progress-bar {
+    animation: none !important;
+  }
+  .ratio-segment,
+  .price-bar-fill {
+    transition: none !important;
+  }
 }

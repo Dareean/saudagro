@@ -6,8 +6,7 @@ import { formatRupiah, formatDate } from '../lib/format';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { SkeletonPrice } from './Loading';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BackToTop } from './PageTransition';
 
 interface LandingPageProps {
   onNavigate: (to: string) => void;
@@ -40,32 +39,46 @@ const STEPS = [
   },
 ];
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
-  const [loaderVisible, setLoaderVisible] = useState(() => {
-    if (prefersReducedMotion()) return false;
-    try {
-      if (sessionStorage.getItem('saudagro-splash')) return false;
-      sessionStorage.setItem('saudagro-splash', '1');
-    } catch { /* penyimpanan tidak tersedia, splash tetap tampil sekali */ }
-    return true;
-  });
-  const [loaderExiting, setLoaderExiting] = useState(false);
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
   const [hargaLoading, setHargaLoading] = useState(true);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const [activeSection, setActiveSection] = useState('apa-itu');
+  const [barsMounted, setBarsMounted] = useState(false);
+  const [selectedRatio, setSelectedRatio] = useState<string | null>(null);
+  const [selectedPrice, setSelectedPrice] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowStickyCta(window.scrollY > 560);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Bar grafik masuk dengan stagger 45ms per bar saat mount (ala HMTI),
+  // bukan saat scroll masuk viewport.
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setBarsMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Scrollspy daftar isi: item aktif jadi pill hijau tua.
+  useEffect(() => {
+    const ids = ['apa-itu', 'cara-kerja', 'harga', 'layanan', 'mutu', 'harga-mingguan', 'faq'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -84,173 +97,54 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!loaderVisible) return;
-
-    const exitTimer = window.setTimeout(() => setLoaderExiting(true), 950);
-    const hideTimer = window.setTimeout(() => setLoaderVisible(false), 1190);
-
-    return () => {
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(hideTimer);
-    };
-  }, [loaderVisible]);
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    );
-    if (motionPreference.matches || !('IntersectionObserver' in window)) return;
-
-    const revealTargets = document.querySelectorAll<HTMLElement>(
-      '[data-scroll-reveal]'
-    );
-    const activeFrames = new Set<number>();
-    const animateCount = (element: HTMLElement) => {
-      const target = Number(element.dataset.countTo);
-      if (!Number.isFinite(target)) return;
-
-      const prefix = element.dataset.countPrefix ?? '';
-      const suffix = element.dataset.countSuffix ?? '';
-      const startedAt = performance.now();
-      let frameId = 0;
-
-      const update = (time: number) => {
-        if (frameId) activeFrames.delete(frameId);
-        const progress = Math.min((time - startedAt) / 600, 1);
-        const easedProgress = 1 - (1 - progress) ** 3;
-        const value = Math.round(target * easedProgress);
-        element.textContent = `${prefix}${value}${suffix}`;
-
-        if (progress < 1 && !motionPreference.matches) {
-          frameId = window.requestAnimationFrame(update);
-          activeFrames.add(frameId);
-        } else if (motionPreference.matches) {
-          element.textContent = `${prefix}${target}${suffix}`;
-        }
-      };
-
-      frameId = window.requestAnimationFrame(update);
-      activeFrames.add(frameId);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          const target = entry.target as HTMLElement;
-          target.classList.add('is-visible');
-          const counter = target.querySelector<HTMLElement>('[data-count-to]');
-          if (counter && !counter.dataset.counted) {
-            counter.dataset.counted = 'true';
-            animateCount(counter);
-          }
-          observer.unobserve(target);
-        });
-      },
-      { threshold: 0.05, rootMargin: '0px 0px -4% 0px' }
-    );
-
-    document.documentElement.classList.add('landing-motion-ready');
-    revealTargets.forEach((target) => observer.observe(target));
-
-    return () => {
-      observer.disconnect();
-      activeFrames.forEach((frameId) => window.cancelAnimationFrame(frameId));
-      document.documentElement.classList.remove('landing-motion-ready');
-    };
-  }, []);
-
-  // Animasi scroll premium: reveal bertahap, parallax ringan, rute menggambar,
-  // bar pakan terisi, angka harga menghitung naik. Hormati reduced motion.
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('[data-scroll-reveal]').forEach((el) => {
-        gsap.fromTo(el, { opacity: 0, y: 26 }, {
-          opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        });
-      });
-      gsap.to('.hero-price-panel', {
-        y: -18, ease: 'none',
-        scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: 0.6 },
-      });
-      const route = document.querySelector<SVGPathElement>('.hero-route-path');
-      if (route) {
-        const len = route.getTotalLength();
-        gsap.fromTo(route, { strokeDasharray: len, strokeDashoffset: len }, {
-          strokeDashoffset: 0, ease: 'none',
-          scrollTrigger: { trigger: '.hero-route', start: 'top 92%', end: 'top 45%', scrub: 0.5 },
-        });
-      }
-      gsap.utils.toArray<HTMLElement>('.ratio-segment').forEach((seg, i) => {
-        const target = Number(seg.dataset.ratio ?? 0);
-        gsap.fromTo(seg, { width: '0%' }, {
-          width: `${target}%`, duration: 1, delay: i * 0.15, ease: 'power3.inOut',
-          scrollTrigger: { trigger: '.ratio-bar', start: 'top 85%', once: true },
-        });
-      });
-      const priceEl = document.querySelector<HTMLElement>('[data-price-count]');
-      if (priceEl) {
-        const target = Number(priceEl.dataset.priceCount ?? 0);
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: target, duration: 1.2, ease: 'power2.out',
-          scrollTrigger: { trigger: priceEl, start: 'top 92%', once: true },
-          onUpdate: () => {
-            priceEl.textContent = `Rp ${Math.round(obj.v).toLocaleString('id-ID')}`;
-          },
-        });
-      }
-    });
-    return () => ctx.revert();
-  }, [hargaRef]);
-
   return (
     <div className="page-shell">
-      {loaderVisible && (
-        <div
-          className={`landing-loader${loaderExiting ? ' is-exiting' : ''}`}
-          role="status"
-          aria-label="Memuat Saudagro"
-          aria-hidden={loaderExiting}
-          onClick={() => { setLoaderExiting(true); window.setTimeout(() => setLoaderVisible(false), 180); }}
-        >
-          <div className="landing-loader-panel">
-            <img src="/logo/04-submark-ikon.png" alt="" />
-            <span className="landing-loader-name">Saudagro</span>
-            <span className="landing-loader-route-label">Sigi → Palu</span>
-            <svg className="landing-loader-route" viewBox="0 0 280 56" aria-hidden="true">
-              <path className="landing-loader-route-path" d="M14 40 C 90 6, 190 52, 266 16" fill="none" stroke="#2C9200" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 7" />
-              <circle cx="14" cy="40" r="6" fill="#2C9200" stroke="#fff" strokeWidth="2.5" />
-              <circle cx="266" cy="16" r="6" fill="#FFA000" stroke="#fff" strokeWidth="2.5" />
-              <ellipse className="landing-loader-kernel" rx="5" ry="7.5" fill="#FFA000" stroke="#004B2B" strokeWidth="1.5" />
-            </svg>
-            <span className="landing-loader-skip">Ketuk untuk lewati</span>
-          </div>
-        </div>
-      )}
       <SiteHeader currentPath="/" onNavigate={onNavigate} showLogin />
+
+      <nav className="landing-toc" aria-label="Daftar isi halaman">
+        <div className="container landing-toc-inner">
+          <span className="landing-toc-label">Daftar isi</span>
+          {[
+            ['apa-itu', 'Apa itu Saudagro'],
+            ['cara-kerja', 'Cara kerja'],
+            ['harga', 'Harga transparan'],
+            ['layanan', 'Layanan anggota'],
+            ['mutu', 'Mutu telur'],
+            ['harga-mingguan', 'Harga mingguan'],
+            ['faq', 'Tanya jawab'],
+          ].map(([id, label]) => (
+            <a
+              key={id}
+              href={`/#${id}`}
+              className={`landing-toc-link${activeSection === id ? ' active' : ''}`}
+              aria-current={activeSection === id ? 'true' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/#${id}`);
+              }}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
       <main>
         {/* Hero */}
         <section className="hero-section">
           <div className="container hero-grid">
             <div>
-              <span className="hero-badge hero-enter">Uji coba terbatas Tahap 1</span>
+              <span className="hero-badge">Uji coba terbatas Tahap 1</span>
               <h1
-                className="hero-title hero-enter"
-                style={{ '--enter-delay': '90ms' } as React.CSSProperties}
+                className="hero-title"
+               
               >
                 Jagung petani <span className="hero-mark">Sigi</span>, sampai ke
                 kandang peternak <span className="hero-mark">Palu</span>.
               </h1>
               <p
-                className="hero-subtitle hero-enter"
-                style={{ '--enter-delay': '180ms' } as React.CSSProperties}
+                className="hero-subtitle"
+               
               >
                 Saudagro menghubungkan petani jagung dan peternak ayam petelur
                 dengan harga tiga angka yang terbuka. Margin kami{' '}
@@ -258,8 +152,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 pesanan.
               </p>
               <div
-                className="hero-actions hero-enter"
-                style={{ '--enter-delay': '270ms' } as React.CSSProperties}
+                className="hero-actions"
+               
               >
                 <button
                   type="button"
@@ -281,8 +175,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <ul
-                className="hero-points hero-enter"
-                style={{ '--enter-delay': '360ms' } as React.CSSProperties}
+                className="hero-points"
+               
               >
                 <li>
                   <Check size={17} strokeWidth={3} aria-hidden="true" />
@@ -300,8 +194,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </div>
 
             <div
-              className="hero-price-panel hero-enter"
-              style={{ '--enter-delay': '220ms' } as React.CSSProperties}
+              className="hero-price-panel"
+             
             >
               <div className="hero-price-head">
                 <span className="hero-price-label">
@@ -321,7 +215,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               {hargaRef ? (
                 <>
                   <p className="hero-price-big">
-                    <span className="amount" data-price-count={hargaRef.harga_per_kg}>
+                    <span className="amount">
                       {formatRupiah(hargaRef.harga_per_kg)}
                     </span>
                     <span className="per">/ kg</span>
@@ -397,26 +291,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         {/* Cara Kerja: 4 Langkah */}
 
         {/* Apa itu Saudagro: penjelasan gamblang untuk yang baru pertama dengar */}
-        <section className="section explain-section" aria-label="Apa itu Saudagro">
+        <section id="apa-itu" className="section explain-section" aria-label="Apa itu Saudagro">
           <div className="container">
-            <p className="section-eyebrow" data-scroll-reveal>Apa itu Saudagro?</p>
-            <h2 className="section-title" data-scroll-reveal>
+            <p className="section-eyebrow">Apa itu Saudagro?</p>
+            <h2 className="section-title">
               Kami mempertemukan petani jagung dan peternak ayam, dengan harga yang terbuka.
             </h2>
             <div className="explain-grid">
-              <article className="explain-card" data-scroll-reveal>
+              <article className="explain-card">
                 <strong>Petani Sigi, peternak Palu</strong>
                 <p>Petani jagung di Sigi menjual panennya lewat Saudagro. Peternak ayam petelur di Palu membeli jagung itu untuk pakan.</p>
               </article>
-              <article className="explain-card" data-scroll-reveal>
+              <article className="explain-card">
                 <strong>Harga tiga angka, terbuka</strong>
                 <p>Setiap pesanan menampilkan harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak. Tidak ada potongan tersembunyi.</p>
               </article>
-              <article className="explain-card" data-scroll-reveal>
+              <article className="explain-card">
                 <strong>Dana ditahan, aman untuk dua pihak</strong>
                 <p>Uang peternak ditahan dulu. Jagung sampai dan serah terima tercatat, dana diteruskan ke petani. Belum ada konfirmasi dalam 3 hari, dana rilis otomatis.</p>
               </article>
-              <article className="explain-card" data-scroll-reveal>
+              <article className="explain-card">
                 <strong>Kelas gratis tiap bulan</strong>
                 <p>Mitra ikut kelas dan konsultasi gratis setiap bulan, soal budidaya jagung dan pakan ayam.</p>
               </article>
@@ -427,10 +321,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         <section id="cara-kerja" className="section">
           <div className="container">
             <div className="section-header">
-              <p className="section-eyebrow" data-scroll-reveal>
+              <p className="section-eyebrow">
                 Cara Kerja
               </p>
-              <h2 className="section-title" data-scroll-reveal>
+              <h2 className="section-title">
                 Empat langkah kemitraan
               </h2>
               <p className="section-desc">
@@ -439,12 +333,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="steps-grid">
-              {STEPS.map((step, index) => (
+              {STEPS.map((step) => (
                 <article
                   key={step.number}
                   className="step-card"
-                  data-scroll-reveal
-                  style={{ transitionDelay: `${index * 90}ms` }}
+                 
+                 
                 >
                   <span className="step-number">{step.number}</span>
                   <h3 className="step-title">{step.title}</h3>
@@ -456,13 +350,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* Harga Transparan */}
-        <section className="section section-surface">
+        <section id="harga" className="section section-surface">
           <div className="container pricing-layout">
             <div>
-              <p className="section-eyebrow" data-scroll-reveal>
+              <p className="section-eyebrow">
                 Harga Transparan
               </p>
-              <h2 className="section-title" data-scroll-reveal>
+              <h2 className="section-title">
                 Tiga angka terbuka di setiap pesanan
               </h2>
               <p className="section-desc">
@@ -470,11 +364,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div className="price-breakdown price-breakdown--formula" data-scroll-reveal>
+            <div className="price-breakdown price-breakdown--formula">
               <div
                 className="price-row"
-                data-scroll-reveal
-                style={{ transitionDelay: '0ms' }}
               >
                 <div>
                   <p className="price-row-label">Harga petani</p>
@@ -485,8 +377,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
               <div
                 className="price-row"
-                data-scroll-reveal
-                style={{ transitionDelay: '90ms' }}
               >
                 <div>
                   <p className="price-row-label">Margin Saudagro</p>
@@ -494,9 +384,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </div>
                 <span
                   className="price-row-tag"
-                  data-count-to="5"
-                  data-count-prefix="Maks. "
-                  data-count-suffix="%"
+                 
+                 
+                 
                   aria-label="Maksimal 5 persen"
                 >
                   Maks. 5%
@@ -505,8 +395,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
               <div
                 className="price-row highlight"
-                data-scroll-reveal
-                style={{ transitionDelay: '180ms' }}
               >
                 <div>
                   <p className="price-row-label">Harga jual</p>
@@ -519,15 +407,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* Dua Fungsi Saudagro */}
-        <section className="section">
+        <section id="layanan" className="section">
           <div className="container">
             <div className="section-header">
-              <p className="section-eyebrow" data-scroll-reveal>Layanan Anggota</p>
-              <h2 className="section-title" data-scroll-reveal>Dua fungsi utama Saudagro</h2>
+              <p className="section-eyebrow">Layanan Anggota</p>
+              <h2 className="section-title">Dua fungsi utama Saudagro</h2>
             </div>
 
             <div className="functions-grid">
-              <article className="function-primary" data-scroll-reveal>
+              <article className="function-primary">
                 <span className="function-icon-chip">
                   <Wheat size={26} aria-hidden="true" />
                 </span>
@@ -540,35 +428,51 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   role="img"
                   aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung"
                 >
-                  <div className="ratio-segment dedak" data-ratio="15" style={{ width: '15%' }}>
+                  <div
+                    className={`ratio-segment dedak${selectedRatio && selectedRatio !== 'dedak' ? ' is-dim' : ''}`}
+                    style={{ width: barsMounted ? '15%' : '0%', transitionDelay: '$0ms' }}
+                  >
                     <span className="ratio-num">15</span>
                     <span className="ratio-name">Dedak</span>
                   </div>
-                  <div className="ratio-segment konsentrat" data-ratio="35" style={{ width: '35%' }}>
+                  <div
+                    className={`ratio-segment konsentrat${selectedRatio && selectedRatio !== 'konsentrat' ? ' is-dim' : ''}`}
+                    style={{ width: barsMounted ? '35%' : '0%', transitionDelay: '$45ms' }}
+                  >
                     <span className="ratio-num">35</span>
                     <span className="ratio-name">Konsentrat</span>
                   </div>
-                  <div className="ratio-segment jagung" data-ratio="50" style={{ width: '50%' }}>
+                  <div
+                    className={`ratio-segment jagung${selectedRatio && selectedRatio !== 'jagung' ? ' is-dim' : ''}`}
+                    style={{ width: barsMounted ? '50%' : '0%', transitionDelay: '$90ms' }}
+                  >
                     <span className="ratio-num">50</span>
                     <span className="ratio-name">Jagung</span>
                   </div>
                 </div>
-                <ul className="ratio-legend" aria-hidden="true">
-                  <li>
-                    <span className="dot dedak" /> Dedak <strong>15</strong>
-                  </li>
-                  <li>
-                    <span className="dot konsentrat" /> Konsentrat{' '}
-                    <strong>35</strong>
-                  </li>
-                  <li>
-                    <span className="dot jagung" /> Jagung dari petani Sigi{' '}
-                    <strong>50</strong>
-                  </li>
-                </ul>
+                <div className="ratio-legend" role="group" aria-label="Sorot komposisi pakan">
+                  {[
+                    ['dedak', 'Dedak', '15'],
+                    ['konsentrat', 'Konsentrat', '35'],
+                    ['jagung', 'Jagung dari petani Sigi', '50'],
+                  ].map(([key, label, value]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`ratio-legend-btn${selectedRatio === key ? ' active' : ''}`}
+                      aria-pressed={selectedRatio === key}
+                      onClick={() =>
+                        setSelectedRatio(selectedRatio === key ? null : key)
+                      }
+                    >
+                      <span className={`dot ${key}`} /> {label}{' '}
+                      <strong>{value}</strong>
+                    </button>
+                  ))}
+                </div>
               </article>
 
-              <article className="function-secondary" data-scroll-reveal>
+              <article className="function-secondary">
                 <span className="function-icon-chip light">
                   <BookOpen size={26} aria-hidden="true" />
                 </span>
@@ -594,11 +498,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* Aturan Mutu & Ekonomi Sirkular */}
-        <section className="section section-surface">
+        <section id="mutu" className="section section-surface">
           <div className="container">
-            <div className="rule-banner" data-scroll-reveal>
+            <div className="rule-banner">
               <div className="rule-days" aria-hidden="true">
-                <strong data-count-to="7">7</strong>
+                <strong>7</strong>
                 <span>hari</span>
               </div>
               <p>
@@ -607,7 +511,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <div className="circular-strip" data-scroll-reveal>
+            <div className="circular-strip">
               <div>
                 <p className="section-eyebrow">Ekonomi Sirkular</p>
                 <h3>Pemanfaatan limbah ternak</h3>
@@ -627,11 +531,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* Harga Referensi Mingguan */}
-        <section className="section">
+        <section id="harga-mingguan" className="section">
           <div className="container pricing-layout">
             <div>
-              <p className="section-eyebrow" data-scroll-reveal>Harga Referensi Mingguan</p>
-              <h2 className="section-title" data-scroll-reveal>Harga jagung minggu ini, terbuka</h2>
+              <p className="section-eyebrow">Harga Referensi Mingguan</p>
+              <h2 className="section-title">Harga jagung minggu ini, terbuka</h2>
               <p className="section-desc">
                 Harga referensi ditetapkan tiap minggu dari harga petani di Sigi dan
                 harga pasar Palu, disetujui Ketua. Petani dan peternak melihat angka
@@ -641,7 +545,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 <p className="field-hint">Angka di samping adalah data contoh mode demo.</p>
               )}
             </div>
-            <div className="price-breakdown price-breakdown--formula" data-scroll-reveal>
+            <div className="price-breakdown price-breakdown--formula">
               {hargaRef ? (
                 <>
                   <div className="price-row">
@@ -665,6 +569,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                     </div>
                     <span className="price-row-tag">{formatRupiah(hitungHarga(hargaRef.harga_per_kg).hargaJualPerKg)}/kg</span>
                   </div>
+                  <div className="price-bars" role="group" aria-label="Sorot komponen harga">
+                    {[
+                      ['petani', 'Harga petani', hargaRef.harga_per_kg],
+                      ['margin', 'Margin Saudagro', hitungHarga(hargaRef.harga_per_kg).marginPerKg],
+                      ['jual', 'Harga peternak', hitungHarga(hargaRef.harga_per_kg).hargaJualPerKg],
+                    ].map(([key, label, value], i) => (
+                      <button
+                        key={key as string}
+                        type="button"
+                        className={`price-bar-row${selectedPrice && selectedPrice !== key ? ' is-dim' : ''}${selectedPrice === key ? ' active' : ''}`}
+                        aria-pressed={selectedPrice === key}
+                        onClick={() =>
+                          setSelectedPrice(
+                            selectedPrice === key ? null : (key as string)
+                          )
+                        }
+                      >
+                        <span className="price-bar-label">{label}</span>
+                        <span className="price-bar-track">
+                          <span
+                            className={`price-bar-fill ${key}`}
+                            style={{
+                              width: barsMounted
+                                ? `${Math.max(3, ((value as number) / hitungHarga(hargaRef.harga_per_kg).hargaJualPerKg) * 100)}%`
+                                : '0%',
+                              transitionDelay: `${i * 45}ms`,
+                            }}
+                          />
+                        </span>
+                        <span className="price-bar-value">
+                          {formatRupiah(value as number)}/kg
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </>
               ) : (
                 <p className="section-desc">
@@ -677,35 +616,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         </section>
 
         {/* FAQ */}
-        <section className="section section-surface">
+        <section id="faq" className="section section-surface">
           <div className="container">
             <div className="section-header">
-              <p className="section-eyebrow" data-scroll-reveal>Sering Ditanyakan</p>
-              <h2 className="section-title" data-scroll-reveal>Sebelum daftar, ini yang perlu tahu</h2>
+              <p className="section-eyebrow">Sering Ditanyakan</p>
+              <h2 className="section-title">Sebelum daftar, ini yang perlu tahu</h2>
             </div>
             <div className="faq-list">
-              <details className="faq-item" data-scroll-reveal>
+              <details className="faq-item">
                 <summary>Siapa saja yang bisa jadi mitra?</summary>
                 <p>Petani atau kelompok tani jagung, dan peternak ayam petelur di Palu dan sekitarnya, termasuk Sigi. Pendaftaran diverifikasi tim Saudagro sebelum kemitraan aktif.</p>
               </details>
-              <details className="faq-item" data-scroll-reveal>
+              <details className="faq-item">
                 <summary>Bagaimana harga jagung ditentukan?</summary>
                 <p>Dari harga referensi mingguan: harga petani di Sigi dan harga pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.</p>
               </details>
-              <details className="faq-item" data-scroll-reveal>
+              <details className="faq-item">
                 <summary>Kapan petani menerima dana?</summary>
                 <p>Dana ditahan sampai jagung diterima dan serah terima tercatat dengan timbang dan berita acara. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.</p>
               </details>
-              <details className="faq-item" data-scroll-reveal>
+              <details className="faq-item">
                 <summary>Kalau jagung tidak sesuai mutu, bagaimana?</summary>
                 <p>Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.</p>
               </details>
-              <details className="faq-item" data-scroll-reveal>
+              <details className="faq-item">
                 <summary>Apakah kelas bulanannya berbayar?</summary>
                 <p>Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.</p>
               </details>
             </div>
-            <div className="kelas-cta" data-scroll-reveal>
+            <div className="kelas-cta">
               <div>
                 <h2>Masih ragu? Tanya dulu saja.</h2>
                 <p>Admin Saudagro menjawab lewat WhatsApp pada jam kerja.</p>
@@ -745,6 +684,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           WhatsApp
         </a>
       </div>
+      <BackToTop />
       <SiteFooter onNavigate={onNavigate} />
     </div>
   );
