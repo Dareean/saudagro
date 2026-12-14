@@ -3307,3 +3307,295 @@ select.field-input {
 @media (prefers-reduced-motion: reduce) {
   .niaga-ticker-track { animation: none; }
 }
+
+/* =====================================================================
+   LANDING HUMAN CRAFT — dikembangkan dari Konsep 3 pilihan user,
+   tanda slop mockup dibuang: tanpa pill melayang, tanpa coretan,
+   tanpa catatan tangan, tanpa kartu membulat berbayangan seragam.
+   Ide yang dipertahankan: rute Sigi ke Palu + nota harga pasar.
+   Eksekusi: grid editorial tegas, hairline, foto potong berani,
+   tanah spesifik (#e9dec4 / #dfd0ab), bukan krem default.
+   ===================================================================== */
+.hc-landing {
+  --hc-paper: #e9dec4;
+  --hc-paper-2: #e2d3ae;
+  --hc-paper-3: #f4ecd9;
+  --hc-ink: #1d2a16;
+  --hc-ink-2: #46543a;
+  --hc-line: rgba(29, 42, 22, 0.32);
+  --hc-line-soft: rgba(29, 42, 22, 0.16);
+  --hc-green: #004b2b;
+  --hc-leaf: #2c9200;
+  --hc-harvest: #e8890c;
+  background: var(--hc-paper);
+  color: var(--hc-ink);
+}
+.hc-landing .container { max-width: 1240px; }
+.hc-landing h1, .hc-landing h2, .hc-landing h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  color: var(--hc-ink);
+}
+.hc-landing h2 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.08; font-weight: 800; max-width: 22ch; }
+.hc-body { font-size: 17px; line-height: 1.7; color: var(--hc-ink-2); max-width: 58ch; }
+
+/* Navbar glass disesuaikan ke tanah: kaca hangat, garis tinta tipis */
+.hc-landing .site-header {
+  background-color: rgba(244, 236, 217, 0.78);
+  border-color: rgba(29, 42, 22, 0.18);
+  box-shadow: 0 16px 36px -22px rgba(60, 45, 10, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Hero ---------- */
+.hc-hero { padding: 54px 0 84px; }
+.hc-hero-meta {
+  display: flex; align-items: center; gap: 18px;
+  padding: 12px 0; border-top: 2px solid var(--hc-ink); border-bottom: 1px solid var(--hc-line);
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.hc-hero-meta-route { display: inline-flex; align-items: center; gap: 8px; flex: 1; }
+.hc-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.hc-dot-sigi { background: var(--hc-leaf); }
+.hc-dot-palu { background: var(--hc-harvest); }
+.hc-dash { flex: 1; border-top: 2px dashed rgba(29, 42, 22, 0.45); }
+.hc-hero-grid {
+  display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 56px;
+  padding-top: 52px; align-items: start;
+}
+.hc-hero-copy h1 {
+  font-size: clamp(44px, 5.2vw, 76px); line-height: 1.0; font-weight: 800;
+  letter-spacing: -0.032em; max-width: 11ch;
+}
+.hc-lede { margin-top: 26px; font-size: 19px; line-height: 1.65; color: var(--hc-ink-2); max-width: 46ch; }
+.hc-lede strong { color: var(--hc-green); }
+.hc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 34px; }
+.hc-cta { padding: 16px 30px; font-size: 16px; border-radius: 4px; box-shadow: none; }
+.hc-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 800; color: var(--hc-green); text-decoration: none;
+  border-bottom: 2px solid var(--hc-harvest); padding: 6px 1px;
+}
+.hc-link:hover { color: var(--hc-ink); }
+.hc-hero-facts {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  margin-top: 52px; border-top: 1px solid var(--hc-line);
+}
+.hc-hero-facts div { padding: 16px 18px 4px 0; }
+.hc-hero-facts div + div { border-left: 1px solid var(--hc-line-soft); padding-left: 18px; }
+.hc-hero-facts dt { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hc-ink-2); }
+.hc-hero-facts dd { margin-top: 6px; font-size: 16.5px; font-weight: 800; line-height: 1.35; }
+
+/* Foto: potong tegas, tanpa bingkai manis, caption indeks di bawah garis */
+.hc-photo { margin: 0; }
+.hc-photo img { display: block; width: 100%; object-fit: cover; border-radius: 2px; }
+.hc-photo figcaption {
+  display: flex; align-items: baseline; gap: 10px;
+  padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--hc-line);
+  font-size: 13.5px; font-weight: 700;
+}
+.hc-photo figcaption span { font-variant-numeric: tabular-nums; color: var(--hc-harvest); font-weight: 800; }
+.hc-photo figcaption em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 12px; color: var(--hc-ink-2); }
+.hc-photo-field img { aspect-ratio: 16 / 9.5; }
+.hc-hero-proof-row { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: 28px; margin-top: 30px; align-items: start; }
+.hc-photo-hen img { aspect-ratio: 4 / 4.6; }
+
+/* Nota harga pasar: tabel di atas kertas nota, garis putus, tanpa bayangan */
+.hc-nota {
+  background: var(--hc-paper-3);
+  border: 1px solid var(--hc-line);
+  border-top: 4px solid var(--hc-green);
+  padding: 20px 22px 18px;
+}
+.hc-nota-head {
+  display: flex; justify-content: space-between; gap: 14px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hc-ink-2);
+}
+.hc-nota-giant {
+  margin-top: 12px; font-size: clamp(40px, 3.6vw, 54px); font-weight: 800;
+  letter-spacing: -0.03em; color: var(--hc-green); font-variant-numeric: tabular-nums; line-height: 1;
+}
+.hc-nota-giant span { font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--hc-ink-2); margin-left: 8px; }
+.hc-nota-rows { margin-top: 16px; }
+.hc-nota-rows div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding: 10px 0; border-top: 1px dashed var(--hc-line);
+  font-size: 15px;
+}
+.hc-nota-rows dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-nota-rows .hc-nota-total { border-top: 2px solid var(--hc-ink); font-size: 16px; }
+.hc-nota-rows .hc-nota-total dd { color: var(--hc-green); }
+.hc-margin-bar { display: flex; height: 8px; margin-top: 14px; background: rgba(29,42,22,0.12); }
+.hc-margin-farmer { width: 95%; background: var(--hc-leaf); }
+.hc-margin-cut { width: 5%; background: var(--hc-harvest); }
+.hc-nota-foot { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--hc-ink-2); }
+.hc-nota-empty { margin-top: 14px; font-size: 15px; line-height: 1.6; color: var(--hc-ink-2); }
+
+/* ---------- Kerangka bagian: nomor, hairline, label kanan ---------- */
+.hc-section { padding: 88px 0; }
+.hc-section-alt { background: var(--hc-paper-2); }
+.hc-sec-head {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 24px; align-items: end;
+  padding-bottom: 22px; margin-bottom: 48px;
+  border-bottom: 2px solid var(--hc-ink);
+}
+.hc-sec-no {
+  font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--hc-harvest); padding-bottom: 8px;
+}
+.hc-sec-tag {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--hc-ink-2); padding-bottom: 10px; text-align: right;
+}
+
+/* 01 Apa itu */
+.hc-apa-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 64px; align-items: start; }
+.hc-apa-lead { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.4; font-weight: 700; letter-spacing: -0.015em; }
+.hc-apa-copy > p + p { margin-top: 20px; font-size: 17px; line-height: 1.7; color: var(--hc-ink-2); max-width: 56ch; }
+.hc-photo-cob { margin-top: 40px; max-width: 520px; }
+.hc-photo-cob img { aspect-ratio: 16 / 10; }
+.hc-ledger-list div { padding: 22px 0; border-top: 1px solid var(--hc-line); }
+.hc-ledger-list div:first-child { border-top: 2px solid var(--hc-ink); padding-top: 18px; }
+.hc-ledger-list dt { font-size: 19px; font-weight: 800; letter-spacing: -0.015em; }
+.hc-ledger-list dd { margin-top: 8px; font-size: 16px; line-height: 1.65; color: var(--hc-ink-2); max-width: 52ch; }
+
+/* 02 Rute: garis putus vertikal dengan pemberhentian */
+.hc-route-stops { list-style: none; position: relative; margin-left: 10px; }
+.hc-route-stops::before {
+  content: ''; position: absolute; left: 7px; top: 14px; bottom: 14px;
+  border-left: 2px dashed rgba(29, 42, 22, 0.5);
+}
+.hc-route-stops li {
+  position: relative; display: grid; grid-template-columns: 56px 84px 1fr; gap: 20px;
+  padding: 30px 0; border-bottom: 1px solid var(--hc-line-soft); align-items: start;
+}
+.hc-route-stops li:last-child { border-bottom: none; }
+.hc-stop-marker { position: relative; height: 100%; }
+.hc-stop-marker i {
+  position: absolute; left: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--hc-paper-2); border: 3px solid var(--hc-leaf);
+}
+.hc-route-stops li:last-child .hc-stop-marker i { border-color: var(--hc-harvest); background: var(--hc-harvest); }
+.hc-stop-no { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; color: var(--hc-green); font-variant-numeric: tabular-nums; line-height: 1; }
+.hc-stop-place { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hc-harvest); }
+.hc-stop-body h3 { margin-top: 8px; font-size: 23px; font-weight: 800; }
+.hc-stop-body > p:last-child { margin-top: 10px; font-size: 16.5px; line-height: 1.65; color: var(--hc-ink-2); max-width: 62ch; }
+
+/* 03 + 06 Ledger besar */
+.hc-harga-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 64px; align-items: start; }
+.hc-harga-copy { font-size: 19px; line-height: 1.65; color: var(--hc-ink-2); max-width: 44ch; }
+.hc-demo-note { margin-top: 18px; font-size: 14.5px; font-weight: 700; color: var(--hc-harvest); }
+.hc-big-ledger div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 28px;
+  padding: 24px 0; border-top: 1px dashed var(--hc-line);
+}
+.hc-big-ledger div:first-child { border-top: 2px solid var(--hc-ink); }
+.hc-big-ledger dt { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; }
+.hc-big-ledger dt small { display: block; margin-top: 6px; font-size: 14.5px; font-weight: 600; color: var(--hc-ink-2); letter-spacing: 0; }
+.hc-big-ledger dd {
+  font-size: clamp(24px, 2.6vw, 36px); font-weight: 800; letter-spacing: -0.025em;
+  color: var(--hc-green); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hc-big-ledger .hc-big-total { border-top: 2px solid var(--hc-ink); border-bottom: 4px double var(--hc-ink); }
+.hc-big-ledger .hc-big-total dd { color: var(--hc-ink); }
+
+/* 04 Pakan + kelas */
+.hc-feed-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 64px; align-items: start; }
+.hc-ratio { height: 92px; border-radius: 2px; margin-top: 34px; }
+.hc-ratio .ratio-segment { border-radius: 0; }
+.hc-class { background: var(--hc-green); color: #f4ecd9; padding: 34px 34px 30px; }
+.hc-class-tag { font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hc-harvest); }
+.hc-class h3 { margin-top: 14px; font-size: 28px; line-height: 1.15; font-weight: 800; color: #fff; }
+.hc-class p { margin-top: 14px; font-size: 16px; line-height: 1.65; color: rgba(244, 236, 217, 0.88); }
+.hc-class-link {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+  font-weight: 800; color: #fff; text-decoration: none;
+  border-bottom: 2px solid var(--hc-harvest); padding: 6px 1px;
+}
+
+/* 05 Mutu: satu-satunya band gelap, foto telur tegas */
+.hc-mutu { background: #16240f; color: #e9dec4; }
+.hc-sec-head-light { border-bottom-color: #e9dec4; }
+.hc-sec-head-light h2 { color: #f4ecd9; }
+.hc-sec-head-light .hc-sec-tag { color: rgba(233, 222, 196, 0.7); }
+.hc-mutu-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: start; }
+.hc-photo-egg img { aspect-ratio: 4 / 4.4; }
+.hc-photo-egg figcaption { border-top-color: rgba(233, 222, 196, 0.4); color: #f4ecd9; }
+.hc-photo-egg figcaption em { color: rgba(233, 222, 196, 0.65); }
+.hc-rules div { padding: 26px 0; border-top: 1px solid rgba(233, 222, 196, 0.3); display: grid; grid-template-columns: 170px 1fr; column-gap: 32px; }
+.hc-rules div:first-child { border-top: 2px solid #e9dec4; padding-top: 22px; }
+.hc-rule-num { font-size: 64px; font-weight: 800; letter-spacing: -0.035em; line-height: 0.95; color: var(--hc-harvest); font-variant-numeric: tabular-nums; grid-row: span 2; }
+.hc-rule-num span { font-size: 17px; letter-spacing: 0; margin-left: 6px; color: #e9dec4; }
+.hc-rule-word { font-size: 34px; padding-top: 14px; }
+.hc-rules h3 { font-size: 21px; font-weight: 800; color: #f4ecd9; }
+.hc-rules p:last-child { margin-top: 8px; font-size: 16px; line-height: 1.65; color: rgba(233, 222, 196, 0.82); max-width: 50ch; }
+
+/* 07 FAQ */
+.hc-faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 64px; align-items: start; }
+.hc-faq-grid .hc-link { margin-top: 20px; }
+.hc-faq details { border-top: 1px solid var(--hc-line); }
+.hc-faq details:first-child { border-top: 2px solid var(--hc-ink); }
+.hc-faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 22px 2px; cursor: pointer; list-style: none;
+  font-size: 18.5px; font-weight: 800; letter-spacing: -0.01em;
+}
+.hc-faq summary::-webkit-details-marker { display: none; }
+.hc-faq summary svg { flex-shrink: 0; transition: transform 180ms ease; color: var(--hc-harvest); }
+.hc-faq details[open] summary svg { transform: rotate(45deg); }
+.hc-faq details p { padding: 0 2px 24px; font-size: 16.5px; line-height: 1.7; color: var(--hc-ink-2); max-width: 62ch; }
+
+/* Penutup */
+.hc-closing { padding: 96px 0 104px; border-top: 2px solid var(--hc-ink); }
+.hc-closing-route {
+  display: flex; align-items: center; gap: 14px; max-width: 520px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.hc-closing h2 { margin-top: 34px; font-size: clamp(36px, 4.4vw, 60px); max-width: 18ch; }
+.hc-closing .container > p { margin-top: 22px; font-size: 18px; line-height: 1.65; color: var(--hc-ink-2); max-width: 52ch; }
+.hc-closing-actions { margin-top: 38px; }
+.hc-landing .site-footer { background: #16240f; background-image: none; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 980px) {
+  .hc-hero-grid, .hc-apa-grid, .hc-harga-grid, .hc-feed-grid, .hc-mutu-grid, .hc-faq-grid {
+    grid-template-columns: 1fr; gap: 44px;
+  }
+  .hc-hero { padding: 36px 0 64px; }
+  .hc-hero-copy h1 { max-width: 13ch; }
+  .hc-section { padding: 64px 0; }
+  .hc-sec-head { grid-template-columns: 44px 1fr; }
+  .hc-sec-tag { display: none; }
+}
+@media (max-width: 620px) {
+  .hc-hero-meta { font-size: 11px; gap: 10px; }
+  .hc-hero-proof-row { grid-template-columns: 1fr; gap: 26px; }
+  .hc-photo-hen img { aspect-ratio: 16 / 10; }
+  .hc-hero-facts { grid-template-columns: 1fr; }
+  .hc-hero-facts div { padding: 14px 0 2px; }
+  .hc-hero-facts div + div { border-left: none; padding-left: 0; border-top: 1px solid var(--hc-line-soft); }
+  .hc-route-stops li { grid-template-columns: 36px 52px 1fr; gap: 14px; padding: 24px 0; }
+  .hc-stop-no { font-size: 26px; }
+  .hc-rules div { grid-template-columns: 1fr; }
+  .hc-rule-num { font-size: 52px; }
+  .hc-big-ledger div { flex-direction: column; gap: 8px; }
+  .hc-closing { padding: 64px 0 76px; }
+  .hc-ratio { height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-faq summary svg { transition: none; }
+}
+
+/* Koreksi verifikasi screenshot: buang pola titik dan gradasi tema lama
+   dari landing Human Craft, kertas tanah harus rata dan spesifik. */
+.hc-landing, .hc-landing .hero-section, .hc-landing main {
+  background-image: none;
+}
+.hc-landing { background-color: var(--hc-paper); }
+.hc-nota-giant { white-space: nowrap; }
+.hc-nota-giant span { display: block; margin: 8px 0 0; }
+.hc-landing .hc-hero { background-color: var(--hc-paper); }
+body:has(.hc-landing) { background-color: #e9dec4; }
+.hc-landing .ratio-legend-btn { color: var(--hc-ink); background: transparent; border-color: var(--hc-line); border-radius: 4px; }
+.hc-landing .ratio-legend-btn strong { color: var(--hc-green); }
+.hc-landing .ratio-legend-btn.active { background: var(--hc-paper-3); border-color: var(--hc-ink); }

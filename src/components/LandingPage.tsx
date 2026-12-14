@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, MessageCircle, Plus } from 'lucide-react';
+import { ArrowRight, MessageCircle, Plus } from 'lucide-react';
 import { supabase, IS_DEMO } from '../lib/supabase';
 import { ADMIN_WA_NUMBER, hitungHarga } from '../lib/core';
 import { formatRupiah, formatDate } from '../lib/format';
@@ -12,27 +12,32 @@ interface LandingPageProps {
   onNavigate: (to: string) => void;
 }
 
-const STEPS = [
+/* Empat pemberhentian rute yang sama: Sigi menuju Palu. */
+const STOPS = [
   {
-    number: '1',
+    no: '01',
+    place: 'Sigi / Palu',
     title: 'Daftar sebagai mitra',
     description:
       'Petani jagung atau peternak mengisi data usaha dan kapasitas melalui formulir pendaftaran.',
   },
   {
-    number: '2',
+    no: '02',
+    place: 'Pemeriksaan',
     title: 'Verifikasi',
     description:
       'Tim Saudagro memeriksa kelengkapan data kelompok tani atau peternak sebelum kemitraan aktif.',
   },
   {
-    number: '3',
+    no: '03',
+    place: 'Kesepakatan',
     title: 'Komitmen pesanan, atau daftarkan lot jagung',
     description:
-      'Peternak mengajukan komitmen kebutuhan jagung. Petani mendaftarkan lot yang siap panen.',
+      'Peternak mengajukan komitmen kebutuhan jagung. Petani mendaftarkan lot yang siap panen. Harga tiga angka dilihat dua pihak sebelum sepakat.',
   },
   {
-    number: '4',
+    no: '04',
+    place: 'Palu',
     title: 'Pengiriman dan serah terima',
     description:
       'Lot jagung diantar ke kandang peternak. Serah terima dicatat dengan timbang, berita acara, dan foto.',
@@ -61,6 +66,14 @@ const FAQ = [
     a: 'Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.',
   },
 ];
+
+const PHOTO = {
+  field:
+    'https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1400',
+  cob: 'https://images.pexels.com/photos/37924359/pexels-photo-37924359.jpeg?auto=compress&cs=tinysrgb&w=900',
+  hen: 'https://images.pexels.com/photos/2255459/pexels-photo-2255459.jpeg?auto=compress&cs=tinysrgb&w=900',
+  egg: 'https://images.pexels.com/photos/10276378/pexels-photo-10276378.jpeg?auto=compress&cs=tinysrgb&w=900',
+};
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const [hargaRef, setHargaRef] = useState<{ harga_per_kg: number; berlaku_dari: string } | null>(null);
@@ -130,76 +143,55 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
   const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro Palu, saya mau bertanya soal kemitraan.')}`;
 
-  /* Panel harga: antarmuka produk yang benar-benar dipakai mitra,
-     bukan ilustrasi. Tiga angka terbuka, margin tampil terpisah. */
-  const pricePanel = (
-    <div className="md-price-panel">
-      <div className="md-price-head">
-        <div>
-          <p className="md-price-title">Harga referensi jagung</p>
-          <p className="md-price-sub">
-            {hargaRef
-              ? `Berlaku dari ${formatDate(hargaRef.berlaku_dari)} · diperbarui tiap minggu`
-              : 'Diperbarui tiap minggu'}
-          </p>
-        </div>
-        {IS_DEMO && <span className="md-demo-chip">Data contoh</span>}
+  /* Nota harga pasar: tabel, bukan kartu. Tiga angka, margin terlihat kecil. */
+  const nota = (
+    <div className="hc-nota">
+      <div className="hc-nota-head">
+        <span>Harga referensi jagung</span>
+        <span>{IS_DEMO ? 'Data contoh' : 'Mingguan'}</span>
       </div>
-
       {hargaRef && harga ? (
         <>
-          <p className="md-price-giant">
+          <p className="hc-nota-giant">
             {formatRupiah(hargaRef.harga_per_kg)}
             <span>/kg diterima petani</span>
           </p>
-          <dl className="md-price-rows">
+          <dl className="hc-nota-rows">
             <div>
-              <dt>
-                Harga petani
-                <span className="md-bar"><span style={{ width: '95%' }} /></span>
-              </dt>
+              <dt>Harga petani</dt>
               <dd>{formatRupiah(hargaRef.harga_per_kg)}</dd>
             </div>
             <div>
-              <dt>
-                Margin Saudagro, maks. 5%
-                <span className="md-bar md-bar-margin"><span style={{ width: '5%' }} /></span>
-              </dt>
+              <dt>Margin Saudagro, maks. 5%</dt>
               <dd>+{formatRupiah(harga.marginPerKg)}</dd>
             </div>
-            <div className="md-price-total">
+            <div className="hc-nota-total">
               <dt>Dibayar peternak</dt>
               <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
             </div>
           </dl>
+          <div className="hc-margin-bar" aria-hidden="true">
+            <span className="hc-margin-farmer" />
+            <span className="hc-margin-cut" />
+          </div>
+          <p className="hc-nota-foot">
+            Berlaku dari {formatDate(hargaRef.berlaku_dari)}. Diperbarui tiap minggu.
+            Batang oranye di atas adalah seluruh margin Saudagro.
+          </p>
         </>
       ) : hargaLoading ? (
         <SkeletonPrice />
       ) : (
-        <p className="md-price-empty">
+        <p className="hc-nota-empty">
           Harga referensi minggu ini diumumkan admin kepada mitra terdaftar.
           Tanya langsung lewat WhatsApp untuk angka terbaru.
         </p>
       )}
-
-      <div className="md-route" aria-label="Rute jagung dari petani Sigi ke peternak Palu">
-        <span className="md-route-point">
-          <span className="md-route-dot is-sigi" />
-          <strong>Sigi</strong>
-          <small>Petani jagung</small>
-        </span>
-        <span className="md-route-line" aria-hidden="true" />
-        <span className="md-route-point is-end">
-          <span className="md-route-dot is-palu" />
-          <strong>Palu</strong>
-          <small>Peternak ayam petelur</small>
-        </span>
-      </div>
     </div>
   );
 
   return (
-    <div className="page-shell md-landing">
+    <div className="page-shell hc-landing">
       <SiteHeader
         currentPath="/"
         onNavigate={onNavigate}
@@ -218,202 +210,236 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       />
 
       <main>
-        <section className="hero-section md-hero niaga-hero">
-          <img
-            className="niaga-hero-bg"
-            src="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1600"
-            alt=""
-            aria-hidden="true"
-            loading="eager"
-          />
-          <div className="niaga-hero-shade" aria-hidden="true" />
-          <span className="niaga-photo-chip">Foto ilustrasi</span>
-          <div className="container md-hero-grid niaga-hero-grid">
-            <div className="md-hero-copy">
-              <p className="md-status niaga-status">
-                <span className="md-status-dot" aria-hidden="true" />
-                Uji coba terbatas Tahap 1 · Sigi dan Palu
-              </p>
-              <h1>
-                Jagung petani <em>Sigi</em>, sampai ke kandang peternak <em>Palu</em>.
-              </h1>
-              <p className="md-lede">
-                Saudagro mempertemukan petani jagung dan peternak ayam
-                petelur dalam satu kemitraan. Harga tiga angka, terbuka.
-                Margin kami <strong>maksimal 5 persen</strong> dan tampil
-                terpisah di setiap pesanan.
-              </p>
-              <div className="md-hero-actions">
-                <button
-                  type="button"
-                  className="btn-primary md-cta"
-                  onClick={() => onNavigate('/daftar')}
-                >
-                  Daftar sebagai Mitra
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
-                <a
-                  href="/#cara-kerja"
-                  className="md-ghost-btn niaga-ghost"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/#cara-kerja');
-                  }}
-                >
-                  Lihat cara kerja
-                </a>
-              </div>
-              <ul className="md-hero-points niaga-points">
-                <li><Check size={16} aria-hidden="true" /> Harga tiga angka terbuka</li>
-                <li><Check size={16} aria-hidden="true" /> Kelas gratis tiap bulan</li>
-                <li><Check size={16} aria-hidden="true" /> Serah terima tercatat</li>
-              </ul>
-            </div>
-            <div className="niaga-hero-panel">{pricePanel}</div>
-          </div>
-        </section>
-
-        <div className="niaga-ticker" aria-label="Ringkasan Saudagro">
-          <div className="niaga-ticker-track">
-            {[0, 1].map((copy) => (
-              <span className="niaga-ticker-row" key={copy} aria-hidden={copy === 1}>
-                <span>Harga referensi diperbarui tiap minggu</span>
-                <span>Margin Saudagro maksimal 5%</span>
-                <span>Dana rilis otomatis 3 hari</span>
-                <span>Kelas gratis tiap bulan</span>
-                <span>Sigi ke Palu, tanpa potongan tersembunyi</span>
-                <span>Telur segar maksimal 7 hari</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <section id="apa-itu" className="md-section" aria-label="Apa itu Saudagro">
-          <div className="container md-split">
-            <div className="md-split-head">
-              <h2>Apa itu Saudagro?</h2>
-              <p>
-                Rantai jagung dari Sigi ke Palu panjang, dan setiap mata
-                rantai mengambil potongan yang tidak pernah ditampilkan.
-                Petani menerima harga di bawah pasar. Peternak membayar di
-                atasnya. Dua-duanya menebak.
-              </p>
-              <p>
-                Saudagro memotong tebakan itu. Petani menjual panennya lewat
-                satu kemitraan, peternak membeli jagung yang sama untuk
-                pakan, dan harga referensinya dilihat dua pihak sebelum
-                sepakat.
-              </p>
-            </div>
-            <dl className="md-facts">
-              <div>
-                <dt>Harga tiga angka</dt>
-                <dd>
-                  Harga petani, margin Saudagro maksimal 5 persen, dan harga
-                  yang dibayar peternak. Tampil terpisah, tanpa potongan
-                  tersembunyi.
-                </dd>
-              </div>
-              <div>
-                <dt>Dana ditahan dulu</dt>
-                <dd>
-                  Uang peternak ditahan sampai jagung sampai dan serah terima
-                  tercatat. Belum ada konfirmasi dalam 3 hari, dana rilis
-                  otomatis ke petani.
-                </dd>
-              </div>
-              <div>
-                <dt>Kelas gratis tiap bulan</dt>
-                <dd>
-                  Mitra ikut kelas dan konsultasi gratis setiap bulan, soal
-                  budidaya jagung dan pakan ayam.
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div className="container md-duo-photo">
-            <figure>
-              <img
-                src="https://images.pexels.com/photos/37924359/pexels-photo-37924359.jpeg?auto=compress&cs=tinysrgb&w=900"
-                alt="Tongkol jagung matang berwarna oranye dengan kelobot terbuka"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>Sisi petani Sigi.</strong> Panen jagung dijual dengan harga yang terlihat.
-                <span>Foto ilustrasi.</span>
-              </figcaption>
-            </figure>
-            <figure>
-              <img
-                src="https://images.pexels.com/photos/2255459/pexels-photo-2255459.jpeg?auto=compress&cs=tinysrgb&w=900"
-                alt="Ayam petelur cokelat berkumpul di area kandang"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>Sisi peternak Palu.</strong> Jagung yang sama menjadi pakan ayam petelur.
-                <span>Foto ilustrasi.</span>
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section id="cara-kerja" className="md-section md-section-tint">
+        {/* HERO: dua ujung perjalanan dalam satu grid tegas.
+            Kiri kata, kanan bukti: foto Sigi, foto Palu, nota harga. */}
+        <section className="hero-section hc-hero">
           <div className="container">
-            <div className="md-section-head">
-              <h2>Empat langkah, dari daftar sampai jagung di kandang.</h2>
+            <div className="hc-hero-meta">
+              <span>Uji coba terbatas Tahap 1</span>
+              <span className="hc-hero-meta-route" aria-hidden="true">
+                <i className="hc-dot hc-dot-sigi" />
+                <i className="hc-dash" />
+                <i className="hc-dot hc-dot-palu" />
+              </span>
+              <span>Sigi — Palu, Sulawesi Tengah</span>
             </div>
-            <ol className="md-steps">
-              {STEPS.map((step) => (
-                <li key={step.number}>
-                  <span className="md-step-no" aria-hidden="true">{step.number}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+
+            <div className="hc-hero-grid">
+              <div className="hc-hero-copy">
+                <h1>
+                  Jagung petani Sigi, sampai ke kandang peternak Palu.
+                </h1>
+                <p className="hc-lede">
+                  Saudagro mempertemukan petani jagung dan peternak ayam
+                  petelur dalam satu kemitraan. Harga tiga angka, terbuka.
+                  Margin kami <strong>maksimal 5 persen</strong> dan tampil
+                  terpisah di setiap pesanan.
+                </p>
+                <div className="hc-actions">
+                  <button
+                    type="button"
+                    className="btn-primary hc-cta"
+                    onClick={() => onNavigate('/daftar')}
+                  >
+                    Daftar sebagai Mitra
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                  <a
+                    href="/#cara-kerja"
+                    className="hc-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/#cara-kerja');
+                    }}
+                  >
+                    Lihat cara kerja
+                  </a>
+                </div>
+                <dl className="hc-hero-facts">
+                  <div><dt>Harga</dt><dd>Tiga angka terbuka</dd></div>
+                  <div><dt>Dana</dt><dd>Rilis otomatis 3 hari</dd></div>
+                  <div><dt>Kelas</dt><dd>Gratis tiap bulan</dd></div>
+                </dl>
+              </div>
+
+              <div className="hc-hero-proof">
+                <figure className="hc-photo hc-photo-field">
+                  <img
+                    src={PHOTO.field}
+                    alt="Ladang jagung hijau membentang sampai ke horizon"
+                    loading="eager"
+                  />
+                  <figcaption>
+                    <span>01</span> Sigi, petani jagung
+                    <em>Foto ilustrasi</em>
+                  </figcaption>
+                </figure>
+                <div className="hc-hero-proof-row">
+                  <figure className="hc-photo hc-photo-hen">
+                    <img
+                      src={PHOTO.hen}
+                      alt="Ayam petelur cokelat berkumpul di area kandang"
+                      loading="lazy"
+                    />
+                    <figcaption>
+                      <span>02</span> Palu, peternak petelur
+                      <em>Foto ilustrasi</em>
+                    </figcaption>
+                  </figure>
+                  {nota}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 01 APA ITU */}
+        <section id="apa-itu" className="hc-section" aria-label="Apa itu Saudagro">
+          <div className="container">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">01</span>
+              <h2>Apa itu Saudagro?</h2>
+              <span className="hc-sec-tag">Rantai yang dipotong tebakannya</span>
+            </header>
+            <div className="hc-apa-grid">
+              <div className="hc-apa-copy">
+                <p className="hc-apa-lead">
+                  Rantai jagung dari Sigi ke Palu panjang, dan setiap mata
+                  rantai mengambil potongan yang tidak pernah ditampilkan.
+                </p>
+                <p>
+                  Petani menerima harga di bawah pasar. Peternak membayar di
+                  atasnya. Dua-duanya menebak. Saudagro memotong tebakan itu:
+                  petani menjual panennya lewat satu kemitraan, peternak
+                  membeli jagung yang sama untuk pakan, dan harga
+                  referensinya dilihat dua pihak sebelum sepakat.
+                </p>
+                <figure className="hc-photo hc-photo-cob">
+                  <img
+                    src={PHOTO.cob}
+                    alt="Tongkol jagung matang berwarna oranye dengan kelobot terbuka"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <span>03</span> Panen yang dijual dengan harga terlihat
+                    <em>Foto ilustrasi</em>
+                  </figcaption>
+                </figure>
+              </div>
+              <dl className="hc-ledger-list">
+                <div>
+                  <dt>Harga tiga angka</dt>
+                  <dd>
+                    Harga petani, margin Saudagro maksimal 5 persen, dan
+                    harga yang dibayar peternak. Tampil terpisah, tanpa
+                    potongan tersembunyi.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dana ditahan dulu</dt>
+                  <dd>
+                    Uang peternak ditahan sampai jagung sampai dan serah
+                    terima tercatat. Belum ada konfirmasi dalam 3 hari, dana
+                    rilis otomatis ke petani.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Kelas gratis tiap bulan</dt>
+                  <dd>
+                    Mitra ikut kelas dan konsultasi gratis setiap bulan, soal
+                    budidaya jagung dan pakan ayam.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Serah terima tercatat</dt>
+                  <dd>
+                    Setiap pengiriman ditimbang, dibuatkan berita acara, dan
+                    difoto. Tidak ada angka yang hanya diingat.
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 CARA KERJA: rute berjalan vertikal, empat pemberhentian */}
+        <section id="cara-kerja" className="hc-section hc-section-alt">
+          <div className="container">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">02</span>
+              <h2>Empat pemberhentian, dari daftar sampai jagung di kandang.</h2>
+              <span className="hc-sec-tag">Rute Sigi ke Palu</span>
+            </header>
+            <ol className="hc-route-stops">
+              {STOPS.map((stop) => (
+                <li key={stop.no}>
+                  <span className="hc-stop-marker" aria-hidden="true">
+                    <i />
+                  </span>
+                  <span className="hc-stop-no">{stop.no}</span>
+                  <div className="hc-stop-body">
+                    <p className="hc-stop-place">{stop.place}</p>
+                    <h3>{stop.title}</h3>
+                    <p>{stop.description}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section id="harga" className="md-section">
-          <div className="container md-split">
-            <div className="md-split-head">
+        {/* 03 HARGA */}
+        <section id="harga" className="hc-section">
+          <div className="container">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">03</span>
               <h2>Tiga angka terbuka di setiap pesanan.</h2>
-              <p>
+              <span className="hc-sec-tag">Nota yang sama untuk dua pihak</span>
+            </header>
+            <div className="hc-harga-grid">
+              <p className="hc-harga-copy">
                 Petani dan peternak memeriksa keadilan harga dari angka yang
                 sama. Margin Saudagro dibatasi dan tidak pernah disembunyikan
-                di dalam harga.
+                di dalam harga. Kalau satu angka berubah, dua pihak melihat
+                perubahan yang sama.
               </p>
+              <dl className="hc-big-ledger">
+                <div>
+                  <dt>Harga petani<small>Diterima langsung petani atau kelompok tani</small></dt>
+                  <dd>Harga dasar</dd>
+                </div>
+                <div>
+                  <dt>Margin Saudagro<small>Operasional dan konsolidasi, dibatasi terbuka</small></dt>
+                  <dd>Maks. 5%</dd>
+                </div>
+                <div className="hc-big-total">
+                  <dt>Harga jual<small>Total yang dibayar peternak</small></dt>
+                  <dd>Terverifikasi</dd>
+                </div>
+              </dl>
             </div>
-            <dl className="md-ledger">
-              <div>
-                <dt>Harga petani<small>Nilai yang diterima langsung petani atau kelompok tani</small></dt>
-                <dd>Harga dasar</dd>
-              </div>
-              <div>
-                <dt>Margin Saudagro<small>Biaya operasional dan konsolidasi, dibatasi terbuka</small></dt>
-                <dd>Maks. 5%</dd>
-              </div>
-              <div className="md-ledger-total">
-                <dt>Harga jual<small>Total yang dibayar peternak, sesuai rincian di atas</small></dt>
-                <dd>Terverifikasi</dd>
-              </div>
-            </dl>
           </div>
         </section>
 
-        <section id="layanan" className="md-section md-section-tint">
+        {/* 04 LAYANAN: pakan kolektif + kelas */}
+        <section id="layanan" className="hc-section hc-section-alt">
           <div className="container">
-            <div className="md-feed-grid">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">04</span>
+              <h2>Pakan dibeli kolektif, komposisinya acuan terbuka.</h2>
+              <span className="hc-sec-tag">15 : 35 : 50</span>
+            </header>
+            <div className="hc-feed-grid">
               <div>
-                <h2>Pakan dibeli kolektif, komposisinya acuan terbuka.</h2>
-                <p className="md-body">
+                <p className="hc-body">
                   Saudagro mengoordinasikan pembelian pakan kolektif bagi
                   anggota peternak: jagung dari petani Sigi, dedak, dan
                   konsentrat dari luar. Perbandingannya tetap, supaya semua
-                  anggota menghitung dari acuan yang sama.
+                  anggota menghitung dari acuan yang sama. Ketuk satu bagian
+                  untuk menyorotnya.
                 </p>
                 <div
-                  className="ratio-bar md-ratio"
+                  className="ratio-bar hc-ratio"
                   role="img"
                   aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung"
                 >
@@ -457,7 +483,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                   ))}
                 </div>
               </div>
-              <aside className="md-class-panel">
+              <aside className="hc-class">
+                <p className="hc-class-tag">Untuk anggota</p>
                 <h3>Kelas dan konsultasi gratis, tiap bulan.</h3>
                 <p>
                   Petani dan peternak anggota mengikuti kelas teknis dan sesi
@@ -466,7 +493,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </p>
                 <a
                   href="/kelas"
-                  className="md-text-link"
+                  className="hc-class-link"
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate('/kelas');
@@ -480,130 +507,161 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        <section id="mutu" className="md-section md-dark">
+        {/* 05 MUTU */}
+        <section id="mutu" className="hc-section hc-mutu">
           <div className="container">
-            <div className="md-dark-head">
-              <h2 className="md-dark-title">
-                Jagung yang adil harganya harus berujung telur yang segar.
-              </h2>
-              <figure className="md-egg-photo">
+            <header className="hc-sec-head hc-sec-head-light">
+              <span className="hc-sec-no">05</span>
+              <h2>Jagung yang adil harganya harus berujung telur yang segar.</h2>
+              <span className="hc-sec-tag">Aturan main mitra</span>
+            </header>
+            <div className="hc-mutu-grid">
+              <figure className="hc-photo hc-photo-egg">
                 <img
-                  src="https://images.pexels.com/photos/10276378/pexels-photo-10276378.jpeg?auto=compress&cs=tinysrgb&w=900"
+                  src={PHOTO.egg}
                   alt="Telur ayam cokelat tersusun rapi dalam tray"
                   loading="lazy"
                 />
-                <figcaption>Foto ilustrasi telur segar.</figcaption>
+                <figcaption>
+                  <span>04</span> Telur peternak mitra
+                  <em>Foto ilustrasi</em>
+                </figcaption>
               </figure>
-            </div>
-            <div className="md-rules">
-              <div>
-                <p className="md-rule-num">7<span>hari</span></p>
-                <h3>Telur tidak boleh menua di gudang</h3>
-                <p>
-                  Peternak mitra wajib menjaga perputaran stok telur maksimal
-                  7 hari sejak produksi.
-                </p>
-              </div>
-              <div>
-                <p className="md-rule-num">3<span>hari</span></p>
-                <h3>Dana rilis otomatis</h3>
-                <p>
-                  Setelah serah terima tercatat, peternak punya 3 hari untuk
-                  konfirmasi. Lewat dari itu dana rilis ke petani, dengan
-                  pengingat di hari ke-2.
-                </p>
-              </div>
-              <div>
-                <p className="md-rule-num md-rule-num-word">Sirkular</p>
-                <h3>Limbah kembali ke lahan</h3>
-                <p>
-                  Kotoran ternak diolah menjadi pupuk organik. Cangkang telur
-                  menjadi suplemen pakan atau tepung kalsium.
-                </p>
+              <div className="hc-rules">
+                <div>
+                  <p className="hc-rule-num">7<span>hari</span></p>
+                  <h3>Telur tidak boleh menua di gudang</h3>
+                  <p>
+                    Peternak mitra wajib menjaga perputaran stok telur
+                    maksimal 7 hari sejak produksi.
+                  </p>
+                </div>
+                <div>
+                  <p className="hc-rule-num">3<span>hari</span></p>
+                  <h3>Dana rilis otomatis</h3>
+                  <p>
+                    Setelah serah terima tercatat, peternak punya 3 hari
+                    untuk konfirmasi. Lewat dari itu dana rilis ke petani,
+                    dengan pengingat di hari ke-2.
+                  </p>
+                </div>
+                <div>
+                  <p className="hc-rule-num hc-rule-word">Sirkular</p>
+                  <h3>Limbah kembali ke lahan</h3>
+                  <p>
+                    Kotoran ternak diolah menjadi pupuk organik. Cangkang
+                    telur menjadi suplemen pakan atau tepung kalsium.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="harga-mingguan" className="md-section">
-          <div className="container md-split">
-            <div className="md-split-head">
+        {/* 06 HARGA MINGGUAN */}
+        <section id="harga-mingguan" className="hc-section">
+          <div className="container">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">06</span>
               <h2>Harga jagung minggu ini, terbuka.</h2>
-              <p>
-                Harga referensi ditetapkan tiap minggu dari harga petani di
-                Sigi dan harga pasar Palu, disetujui Ketua. Petani dan
-                peternak melihat angka yang sama sebelum sepakat.
-              </p>
-              {IS_DEMO && (
-                <p className="md-demo-note">Angka di samping adalah data contoh mode demo.</p>
-              )}
-            </div>
-            <div>
+              <span className="hc-sec-tag">
+                {hargaRef ? `Berlaku dari ${formatDate(hargaRef.berlaku_dari)}` : 'Diperbarui tiap minggu'}
+              </span>
+            </header>
+            <div className="hc-harga-grid">
+              <div>
+                <p className="hc-harga-copy">
+                  Harga referensi ditetapkan tiap minggu dari harga petani di
+                  Sigi dan harga pasar Palu, disetujui Ketua. Petani dan
+                  peternak melihat angka yang sama sebelum sepakat.
+                </p>
+                {IS_DEMO && (
+                  <p className="hc-demo-note">
+                    Angka di samping adalah data contoh mode demo. Belum ada
+                    uang mitra yang bergerak.
+                  </p>
+                )}
+              </div>
               {hargaRef && harga ? (
-                <dl className="md-ledger">
+                <dl className="hc-big-ledger">
                   <div>
-                    <dt>Harga petani<small>Berlaku dari {formatDate(hargaRef.berlaku_dari)}</small></dt>
+                    <dt>Harga petani<small>Diterima petani per kilogram</small></dt>
                     <dd>{formatRupiah(hargaRef.harga_per_kg)}/kg</dd>
                   </div>
                   <div>
                     <dt>Margin Saudagro<small>Maksimal 5 persen, tampil terpisah</small></dt>
                     <dd>{formatRupiah(harga.marginPerKg)}/kg</dd>
                   </div>
-                  <div className="md-ledger-total">
+                  <div className="hc-big-total">
                     <dt>Dibayar peternak<small>Harga petani ditambah margin</small></dt>
                     <dd>{formatRupiah(harga.hargaJualPerKg)}/kg</dd>
                   </div>
                 </dl>
               ) : (
-                <p className="md-body">
+                <p className="hc-body">
                   Harga referensi minggu ini diumumkan admin kepada mitra
-                  terdaftar. Tanya langsung lewat WhatsApp untuk angka terbaru.
+                  terdaftar. Tanya langsung lewat WhatsApp untuk angka
+                  terbaru.
                 </p>
               )}
             </div>
           </div>
         </section>
 
-        <section id="faq" className="md-section md-section-tint">
-          <div className="container md-split">
-            <div className="md-split-head">
+        {/* 07 FAQ */}
+        <section id="faq" className="hc-section hc-section-alt">
+          <div className="container">
+            <header className="hc-sec-head">
+              <span className="hc-sec-no">07</span>
               <h2>Yang paling sering ditanyakan calon mitra.</h2>
-              <p>
-                Belum terjawab di sini? Tanya admin Saudagro langsung lewat
-                WhatsApp pada jam kerja.
-              </p>
-              <a className="md-text-link" href={waLink} target="_blank" rel="noreferrer">
-                <MessageCircle size={17} aria-hidden="true" />
-                Tanya admin di WhatsApp
-              </a>
-            </div>
-            <div className="md-faq">
-              {FAQ.map((item) => (
-                <details key={item.q}>
-                  <summary>
-                    {item.q}
-                    <Plus size={18} aria-hidden="true" />
-                  </summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
+              <span className="hc-sec-tag">Tanya jawab</span>
+            </header>
+            <div className="hc-faq-grid">
+              <div>
+                <p className="hc-body">
+                  Belum terjawab di sini? Tanya admin Saudagro langsung lewat
+                  WhatsApp pada jam kerja.
+                </p>
+                <a className="hc-link" href={waLink} target="_blank" rel="noreferrer">
+                  <MessageCircle size={17} aria-hidden="true" />
+                  Tanya admin di WhatsApp
+                </a>
+              </div>
+              <div className="hc-faq">
+                {FAQ.map((item) => (
+                  <details key={item.q}>
+                    <summary>
+                      {item.q}
+                      <Plus size={18} aria-hidden="true" />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="md-closing">
+        {/* PENUTUP: rute tiba di Palu */}
+        <section className="hc-closing">
           <div className="container">
+            <div className="hc-closing-route" aria-hidden="true">
+              <span>Sigi</span>
+              <i className="hc-dash" />
+              <i className="hc-dot hc-dot-palu" />
+              <span>Palu</span>
+            </div>
             <h2>Panen berikutnya, jual dengan harga yang bisa Anda lihat.</h2>
             <p>
               Daftar sebagai mitra petani atau peternak. Tim Saudagro
               memverifikasi data Anda sebelum kemitraan aktif.
             </p>
-            <div className="md-hero-actions md-closing-actions">
-              <button type="button" className="btn-primary md-cta" onClick={() => onNavigate('/daftar')}>
+            <div className="hc-actions hc-closing-actions">
+              <button type="button" className="btn-primary hc-cta" onClick={() => onNavigate('/daftar')}>
                 Daftar sebagai Mitra
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
-              <a className="md-ghost-btn" href={waLink} target="_blank" rel="noreferrer">
+              <a className="hc-link" href={waLink} target="_blank" rel="noreferrer">
                 <MessageCircle size={17} aria-hidden="true" />
                 Tanya admin di WhatsApp
               </a>
