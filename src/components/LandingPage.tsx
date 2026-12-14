@@ -119,9 +119,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       gsap.from('.ag-glass', { y: 44, opacity: 0, duration: 1, ease: 'power3.out', delay: 0.45 });
       gsap.to('.ag-hero-photo', { yPercent: 12, ease: 'none',
         scrollTrigger: { trigger: '.ag-hero', start: 'top top', end: 'bottom top', scrub: true } });
-      // Rute Sigi ke Palu menggambar mengikuti scroll di bagian cara kerja.
-      gsap.fromTo('.ag-route-path', { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
-        scrollTrigger: { trigger: '#cara-kerja', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } });
+      // Rute Sigi ke Palu menggambar mengikuti scroll di bagian cara kerja,
+      // versi berkelok desktop dan versi vertikal mobile.
+      gsap.utils.toArray<SVGPathElement>('.ag-route-path').forEach((path) => {
+        gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none',
+          scrollTrigger: { trigger: '#cara-kerja', start: 'top 72%', end: 'bottom 60%', scrub: 0.6 } });
+      });
+      gsap.utils.toArray<HTMLElement>('.ag-stop-dot').forEach((dot) => {
+        gsap.from(dot, { scale: 0, duration: 0.45, ease: 'back.out(2.2)',
+          scrollTrigger: { trigger: dot, start: 'top 82%' } });
+      });
       gsap.utils.toArray<HTMLElement>('.ag-card, .ag-steps li, .ag-arch, .ag-phone, .ag-panel').forEach((el, i) => {
         gsap.from(el, { y: 40, opacity: 0, duration: 0.8, delay: (i % 4) * 0.08, ease: 'power3.out',
           scrollTrigger: { trigger: el, start: 'top 88%' } });
@@ -312,27 +319,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        {/* CARA KERJA */}
-        <section id="cara-kerja" className="ag-section">
+        {/* CARA KERJA: perjalanan Sigi ke Palu, rute jadi tulang punggung */}
+        <section id="cara-kerja" className="ag-section ag-journey">
           <div className="container">
-            <p className="ag-eyebrow ag-center">Cara kerja</p>
-            <h2 className="ag-h2 ag-center">Dari daftar sampai jagung di kandang</h2>
-            <p className="ag-sub ag-center">Empat langkah yang sama untuk petani dan peternak.</p>
-            <svg className="ag-route" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-              <path className="ag-route-path" pathLength={1} d="M10,42 C220,6 420,58 620,26 C780,2 900,40 990,20" fill="none" />
-              <circle cx="10" cy="42" r="7" className="ag-route-dot-start" />
-              <circle cx="990" cy="20" r="7" className="ag-route-dot-end" />
-            </svg>
-            <p className="ag-route-labels" aria-hidden="true"><span>Sigi, petani jagung</span><span>Palu, peternak petelur</span></p>
-            <ol className="ag-steps">
-              {STEPS.map(([title, text], i) => (
-                <li key={title}>
-                  <span className="ag-step-no">{i + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
+            <div className="ag-journey-head">
+              <div>
+                <p className="ag-eyebrow">Cara kerja</p>
+                <h2 className="ag-h2">Dari daftar sampai jagung di kandang</h2>
+                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak, mengikuti perjalanan jagungnya.</p>
+              </div>
+              <p className="ag-journey-legend" aria-hidden="true">
+                <span className="ag-legend-start"><i />Sigi, petani jagung</span>
+                <span className="ag-legend-arrow">→</span>
+                <span className="ag-legend-end"><i />Palu, peternak petelur</span>
+              </p>
+            </div>
+            <div className="ag-journey-board">
+              <svg className="ag-journey-route" viewBox="0 0 1200 620" preserveAspectRatio="none" aria-hidden="true">
+                <path className="ag-route-track" pathLength={1} d="M70,150 C260,60 330,300 520,330 C700,358 760,120 950,150 C1040,164 1100,240 1130,330" fill="none" />
+                <path className="ag-route-path" pathLength={1} d="M70,150 C260,60 330,300 520,330 C700,358 760,120 950,150 C1040,164 1100,240 1130,330" fill="none" />
+              </svg>
+              <svg className="ag-journey-route-v" viewBox="0 0 60 1000" preserveAspectRatio="none" aria-hidden="true">
+                <path className="ag-route-track" pathLength={1} d="M30,10 C52,220 8,420 30,620 C46,760 20,880 30,990" fill="none" />
+                <path className="ag-route-path" pathLength={1} d="M30,10 C52,220 8,420 30,620 C46,760 20,880 30,990" fill="none" />
+              </svg>
+              <ol className="ag-steps">
+                {STEPS.map(([title, text], i) => (
+                  <li key={title} className={`ag-stop ag-stop-${i + 1}`}>
+                    <span className="ag-stop-dot" aria-hidden="true" />
+                    <span className="ag-step-no" aria-hidden="true">{i + 1}</span>
+                    {i === 0 && (
+                      <figure className="ag-stop-photo ag-stop-arch">
+                        <img src={PHOTO.field} alt="Ladang jagung hijau di lahan petani" loading="lazy" />
+                        <figcaption>Foto ilustrasi</figcaption>
+                      </figure>
+                    )}
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                    {i === 2 && (
+                      <p className="ag-stop-price" aria-hidden="true">
+                        <span>Harga petani</span><i /><span>Margin maks. 5%</span><i /><span>Dibayar peternak</span>
+                      </p>
+                    )}
+                    {i === 3 && (
+                      <figure className="ag-stop-photo ag-stop-blob">
+                        <img src={PHOTO.hen} alt="Ayam petelur cokelat di area kandang peternak" loading="lazy" />
+                        <figcaption>Foto ilustrasi</figcaption>
+                      </figure>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 

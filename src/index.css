@@ -3981,3 +3981,68 @@ body:has(.ag-landing) { background:#f6f8f1; }
   .tt-wave { height:44px; }
   .tt-leaf { width:130px; }
 }
+
+/* ===== Cara kerja: perjalanan Sigi ke Palu, rute jadi tulang punggung ===== */
+.ag-journey { padding:84px 0 92px; }
+.ag-journey-head { display:flex; align-items:flex-end; justify-content:space-between; gap:36px; flex-wrap:wrap; }
+.ag-journey-head .ag-h2 { margin-bottom:10px; }
+.ag-journey-head .ag-sub { margin:0; max-width:46ch; }
+.ag-journey-legend { display:flex; align-items:center; gap:14px; font-weight:800; font-size:14px; color:var(--ag-ink); padding-bottom:8px; }
+.ag-journey-legend span { display:inline-flex; align-items:center; gap:8px; }
+.ag-journey-legend i { width:15px; height:15px; border-radius:50%; border:3px solid #fff; box-shadow:0 3px 10px rgba(23,48,31,.3); }
+.ag-legend-start i { background:#2C9200; }
+.ag-legend-end i { background:#FFA000; }
+.ag-legend-arrow { color:var(--ag-muted); font-size:19px; }
+.ag-journey-board { position:relative; margin-top:44px; background:linear-gradient(160deg,#063d22,#002515 72%); border-radius:64px; padding:56px 52px 64px; overflow:hidden; }
+.ag-journey-board::before { content:''; position:absolute; width:460px; height:460px; border-radius:50%; background:radial-gradient(circle,rgba(44,146,0,.34),transparent 68%); top:-190px; left:-120px; }
+.ag-journey-board::after { content:''; position:absolute; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,rgba(255,160,0,.2),transparent 68%); bottom:-200px; right:-110px; }
+.ag-journey-route { position:absolute; inset:0; width:100%; height:100%; z-index:1; }
+.ag-journey-route-v { display:none; }
+.ag-route-track { stroke:rgba(255,255,255,.16); stroke-width:3; stroke-dasharray:.012 .014; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.ag-journey-route .ag-route-path,.ag-journey-route-v .ag-route-path { stroke:#7ed321; stroke-width:4; stroke-dasharray:1; stroke-linecap:round; vector-effect:non-scaling-stroke; filter:drop-shadow(0 0 7px rgba(126,211,33,.55)); }
+.ag-journey .ag-steps { position:relative; z-index:2; display:flex; align-items:flex-start; gap:26px; margin:0; }
+.ag-journey .ag-stop { position:relative; background:#fff; border:none; padding:30px 28px 32px; box-shadow:0 26px 54px rgba(0,20,10,.34); overflow:hidden; }
+.ag-stop-1 { flex:1.06; margin-top:0; border-radius:120px 120px 40px 16px; padding-top:24px; }
+.ag-stop-2 { flex:.86; margin-top:88px; border-radius:40px 120px 40px 40px; }
+.ag-stop-3 { flex:1.18; margin-top:34px; border-radius:40px 40px 120px 40px; background:#f2f7e8; }
+.ag-stop-4 { flex:1; margin-top:112px; border-radius:40px 40px 40px 120px; }
+.ag-stop-dot { position:absolute; top:22px; left:26px; width:19px; height:19px; border-radius:50%; background:#2C9200; border:4px solid #fff; box-shadow:0 0 0 5px rgba(44,146,0,.28),0 6px 14px rgba(23,48,31,.35); z-index:3; }
+.ag-stop-2 .ag-stop-dot { background:#57b31d; }
+.ag-stop-3 .ag-stop-dot { background:#c98a12; box-shadow:0 0 0 5px rgba(255,160,0,.3),0 6px 14px rgba(23,48,31,.35); }
+.ag-stop-4 .ag-stop-dot { background:#FFA000; box-shadow:0 0 0 5px rgba(255,160,0,.34),0 6px 14px rgba(23,48,31,.35); }
+.ag-journey .ag-step-no { position:absolute; top:-16px; right:12px; width:auto; height:auto; background:none; border-radius:0; font-family:'Bitter',Georgia,serif; font-size:118px; font-weight:800; line-height:1; color:rgba(44,146,0,.13); pointer-events:none; }
+.ag-stop-3 .ag-step-no,.ag-stop-4 .ag-step-no { color:rgba(255,160,0,.17); }
+.ag-journey .ag-stop h3 { position:relative; margin:26px 0 10px; font-family:'Bitter',Georgia,serif; font-size:21px; line-height:1.28; color:var(--ag-green); }
+.ag-stop-1 h3 { margin-top:16px; }
+.ag-journey .ag-stop p { position:relative; color:#46594c; font-size:15px; line-height:1.66; }
+.ag-stop-photo { position:relative; margin:0; }
+.ag-stop-photo img { width:100%; object-fit:cover; display:block; }
+.ag-stop-photo figcaption { position:absolute; right:12px; bottom:10px; font-size:10.5px; font-weight:700; color:#fff; background:rgba(6,38,20,.62); padding:4px 9px; border-radius:999px; }
+.ag-stop-arch { margin:-6px -10px 4px; }
+.ag-stop-arch img { height:168px; border-radius:104px 104px 26px 26px; }
+.ag-stop-blob { margin-top:20px; }
+.ag-stop-blob img { height:158px; border-radius:46% 54% 58% 42% / 52% 44% 56% 48%; border:5px solid #fff; box-shadow:0 16px 34px rgba(23,48,31,.2); }
+.ag-stop-price { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:20px; font-size:12.5px; font-weight:800; color:var(--ag-green); }
+.ag-stop-price span { background:#fff; border:1.5px solid rgba(0,75,43,.16); padding:8px 13px; border-radius:999px; }
+.ag-stop-price i { flex:1; min-width:14px; border-top:3px dotted #2C9200; }
+@media (max-width:1020px) {
+  .ag-journey-board { padding:52px 34px 64px; border-radius:52px; }
+  .ag-journey .ag-steps { flex-wrap:wrap; }
+  .ag-stop-1,.ag-stop-2,.ag-stop-3,.ag-stop-4 { flex:1 1 42%; margin-top:0; }
+  .ag-stop-2,.ag-stop-4 { margin-top:64px; }
+}
+@media (max-width:640px) {
+  .ag-journey { padding:60px 0 68px; }
+  .ag-journey-board { padding:40px 20px 48px 34px; border-radius:44px; }
+  .ag-journey-route { display:none; }
+  .ag-journey-route-v { display:block; position:absolute; left:8px; top:0; width:44px; height:100%; z-index:1; }
+  .ag-journey .ag-steps { flex-direction:column; gap:30px; }
+  .ag-stop-1,.ag-stop-2,.ag-stop-3,.ag-stop-4 { flex:none; width:100%; margin:0; }
+  .ag-stop-2,.ag-stop-4 { margin-left:14px; width:calc(100% - 14px); }
+  .ag-journey .ag-stop { overflow:visible; }
+  .ag-stop-dot { left:-32px; top:34px; }
+  .ag-stop-2 .ag-stop-dot,.ag-stop-4 .ag-stop-dot { left:-47px; }
+  .ag-journey .ag-step-no { font-size:92px; }
+  .ag-stop-arch img { height:150px; }
+  .ag-journey-legend { font-size:13px; gap:9px; }
+}
