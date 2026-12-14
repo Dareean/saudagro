@@ -12,9 +12,10 @@ Dokumen lengkap ada di arsip tim. Ringkasan ini yang dipakai kode web.
 - Proporsi 60-30-10. Oranye tidak pernah dominan.
 
 ## Font
-- Judul dan angka besar: Poppins Bold.
-- Isi dan antarmuka: Inter.
-- Fallback: Arial.
+- Judul dan angka besar: Bitter (slab serif kokoh, rasa papan harga pasar dan nota timbang; bukan serif lembut pasaran).
+- Isi, label, tombol, dan antarmuka: Hanken Grotesk (sans hangat, huruf terbuka, terbaca petani di ponsel).
+- Angka harga memakai tabular lining numerals agar kolom harga sejajar.
+- Fallback: Georgia untuk judul, Arial untuk isi.
 
 ## Logo
 - Header web: `02-secondary-horizontal.png`.

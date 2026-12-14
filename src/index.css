@@ -1,7 +1,7 @@
 /* Saudagro Palu — bahasa visual 14 Des 2026 (redesain)
    Brand: hijau tua #004B2B, hijau daun #2C9200, oranye panen #FFA000
    (aksen aksi saja), krem #F7F4EC, hijau malam #002515.
-   Tipografi: Plus Jakarta Sans. Visual murni CSS/SVG, tanpa foto. */
+   Tipografi: Bitter (slab papan pasar) + Hanken Grotesk (isi hangat terbaca). */
 
 :root {
   --brand-primary: #004b2b;
@@ -21,8 +21,8 @@
   --danger: #b42318;
   --danger-bg: #fef3f2;
 
-  --font-display: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Bitter', Georgia, 'Times New Roman', serif;
+  --font-body: 'Hanken Grotesk', 'Segoe UI', Arial, sans-serif;
   --font-heading: var(--font-display);
 
   --radius-sm: 12px;
@@ -60,10 +60,10 @@ h2,
 h3,
 .font-heading {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brand-primary);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.18;
+  letter-spacing: -0.012em;
 }
 
 a {
@@ -71,8 +71,13 @@ a {
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font-family: var(--font-body);
+}
+button {
   cursor: pointer;
 }
 
@@ -2873,7 +2878,7 @@ select.field-input {
 }
 .md-landing .container { max-width: 1180px; }
 .md-landing h1, .md-landing h2, .md-landing h3 {
-  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-family: 'Hanken Grotesk', 'Segoe UI', Arial, sans-serif;
   letter-spacing: -0.03em;
   color: var(--md-ink);
 }
@@ -3589,7 +3594,7 @@ body:has(.hc-landing) { background-color: #e9dec4; }
 body:has(.ag-landing) { background:#f6f8f1; }
 .ag-landing .container { max-width:1220px; }
 .ag-landing main { background:var(--ag-bg); background-image:none; }
-.ag-landing h1,.ag-landing .ag-h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; letter-spacing:-0.01em; }
+.ag-landing h1,.ag-landing .ag-h2 { font-family:'Bitter',Georgia,serif; font-weight:650; letter-spacing:-0.014em; }
 .ag-h2 { font-size:clamp(30px,3.6vw,46px); line-height:1.14; color:var(--ag-ink); margin:10px 0 14px; }
 .ag-h2 span { display:block; color:var(--ag-green); }
 .ag-center { text-align:center; margin-left:auto; margin-right:auto; }
@@ -3622,8 +3627,8 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-glass { margin-top:44px; width:min(560px,100%); text-align:left; color:#fff; background:rgba(10,52,30,.52); border:1px solid rgba(255,255,255,.32); border-radius:20px; padding:24px 28px; backdrop-filter:blur(18px) saturate(1.5); box-shadow:0 24px 60px rgba(0,0,0,.28); }
 .ag-glass-head { display:flex; justify-content:space-between; gap:12px; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#cfe8bd; }
 .ag-glass-head em { font-style:normal; color:#ffd98a; }
-.ag-glass-price { margin:12px 0 6px; font-family:'Fraunces',Georgia,serif; font-size:clamp(40px,5vw,56px); font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
-.ag-glass-price span { font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:600; color:rgba(255,255,255,.85); margin-left:8px; }
+.ag-glass-price { margin:12px 0 6px; font-family:'Bitter',Georgia,serif; font-size:clamp(40px,5vw,56px); font-weight:700; line-height:1; font-variant-numeric:tabular-nums lining-nums; }
+.ag-glass-price span { font-family:'Hanken Grotesk',sans-serif; font-size:14px; font-weight:600; color:rgba(255,255,255,.85); margin-left:8px; }
 .ag-glass dl { margin:14px 0 0; }
 .ag-glass dl div { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-top:1px solid rgba(255,255,255,.22); font-size:15px; }
 .ag-glass dt { color:rgba(255,255,255,.88); } .ag-glass dd { font-weight:800; font-variant-numeric:tabular-nums; }
@@ -3649,7 +3654,7 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-band { margin-top:56px; background:var(--ag-green); border-radius:22px; padding:38px 30px; display:grid; grid-template-columns:repeat(4,1fr); color:#fff; }
 .ag-band div { text-align:center; padding:0 18px; }
 .ag-band div + div { border-left:1px solid rgba(255,255,255,.18); }
-.ag-band strong { display:block; font-family:'Fraunces',Georgia,serif; font-size:clamp(30px,3.4vw,44px); font-weight:600; }
+.ag-band strong { display:block; font-family:'Bitter',Georgia,serif; font-size:clamp(30px,3.4vw,44px); font-weight:700; font-variant-numeric:tabular-nums lining-nums; }
 .ag-band span { display:block; margin-top:7px; font-size:13.5px; color:rgba(255,255,255,.86); line-height:1.45; }
 
 /* Teknologi + kolase arch */
@@ -3690,7 +3695,7 @@ body:has(.ag-landing) { background:#f6f8f1; }
 /* Cara kerja, harga, faq, penutup */
 .ag-steps { list-style:none; margin:46px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
 .ag-steps li { background:#fff; border:1px solid var(--ag-line); border-radius:18px; padding:28px 24px; }
-.ag-step-no { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:50% 50% 50% 8px; background:#e8f3dc; color:var(--ag-green); font-family:'Fraunces',Georgia,serif; font-size:19px; font-weight:700; }
+.ag-step-no { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:50% 50% 50% 8px; background:#e8f3dc; color:var(--ag-green); font-family:'Bitter',Georgia,serif; font-size:19px; font-weight:700; }
 .ag-steps h3 { margin:16px 0 9px; font-size:17.5px; line-height:1.32; }
 .ag-steps p { color:var(--ag-muted); font-size:14.5px; line-height:1.62; }
 .ag-price-grid { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
@@ -3818,7 +3823,7 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .ag-carousel .swiper-pagination-bullet-active { background:#FFA000; }
 .ag-chart { margin:30px 0 6px; background:#fff; border:1px solid rgba(0,75,43,.12); border-radius:36px; padding:22px 18px 12px; }
 .ag-chart figcaption { display:flex; flex-direction:column; gap:3px; margin-bottom:8px; padding:0 6px; }
-.ag-chart figcaption strong { font-family:'Fraunces',Georgia,serif; font-size:21px; color:#17301f; }
+.ag-chart figcaption strong { font-family:'Bitter',Georgia,serif; font-size:21px; color:#17301f; }
 .ag-chart figcaption span { font-size:13px; color:#6b7f6e; }
 
 /* Footer maksimal bahasa lengkung */
@@ -3831,7 +3836,7 @@ body:has(.ag-landing) { background:#f6f8f1; }
 .sg-footer-cta { display:inline-flex; align-items:center; gap:9px; background:#FFA000; color:#17301f; font-weight:800; text-decoration:none; padding:15px 28px; border-radius:999px; }
 .sg-footer-cta:hover { background:#ffb62e; }
 .sg-footer-col { display:flex; flex-direction:column; gap:13px; align-items:flex-start; }
-.sg-footer-col h3 { font-family:'Fraunces',Georgia,serif; font-size:20px; margin:4px 0 8px; color:#fff; }
+.sg-footer-col h3 { font-family:'Bitter',Georgia,serif; font-size:20px; margin:4px 0 8px; color:#fff; }
 .sg-footer-col a { display:inline-flex; align-items:center; gap:9px; flex-wrap:wrap; color:rgba(234,243,228,.88); text-decoration:none; font-weight:600; }
 .sg-footer-col a:hover { color:#FFA000; }
 .sg-footer-col a span { color:#b9e58a; font-weight:700; }
