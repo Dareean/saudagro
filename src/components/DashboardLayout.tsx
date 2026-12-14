@@ -1,6 +1,7 @@
 import React from 'react';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { SiteFooter } from './SiteFooter';
 
 export interface DashboardNavItem {
   path: string;
@@ -30,9 +31,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
   return (
-    <div className="page-shell">
+    <div className="page-shell dash-shell">
       <header className="site-header">
-        <div className="container header-inner">
+        <div className="header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <a
               href="/"
@@ -45,7 +46,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {/* TODO: salin file logo Brand Kit v1 ke public/logo/ */}
               <img
                 src="/logo/02-secondary-horizontal.png"
-                alt="Saudagro Palu"
+                alt="Saudagro"
                 className="brand-logo"
               />
             </a>
@@ -68,13 +69,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
 
         <div className="dash-subnav-bar">
-          <div className="container dash-subnav-inner">
+          <div className="dash-subnav-inner">
             {navItems.map((item) => {
               const isActive = currentPath === item.path;
               return (
                 <a
                   key={item.path}
                   href={item.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  ref={
+                    isActive
+                      ? (el) =>
+                          el?.scrollIntoView({ block: 'nearest', inline: 'center' })
+                      : undefined
+                  }
                   className={`dash-subnav-link${isActive ? ' active' : ''}`}
                   onClick={(e) => {
                     e.preventDefault();
@@ -92,6 +100,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       <main className="dash-main">
         <div className="container">{children}</div>
       </main>
+
+      <SiteFooter onNavigate={onNavigate} />
     </div>
   );
 };

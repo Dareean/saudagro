@@ -1,9 +1,19 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { IS_DEMO } from '../lib/supabase';
+const HargaChart = lazy(() => import('./HargaChart'));
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import {
+  ConfirmDialog,
+  ConfirmState,
+  DashAlert,
+  EmptyState,
+  useDashToast,
+} from './DashKit';
+import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface HargaHistoryRow {
   id: string;
@@ -42,6 +52,8 @@ export const HargaPage: React.FC<HargaPageProps> = ({
   );
   const [disetujuiOleh, setDisetujuiOleh] = useState('');
   const [saving, setSaving] = useState(false);
+  const { showToast, toastNode } = useDashToast();
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 
   const isAdmin = mitra?.jenis === 'admin';
   const isAdminRoute = currentPath === '/admin/harga';
@@ -70,7 +82,8 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       const list = (admData as AdminOption[]) || [];
       setAdmins(list);
       if (!disetujuiOleh) {
-        setDisetujuiOleh(mitra.id);
+        const other = list.find((a) => a.id !== mitra.id);
+        if (other) setDisetujuiOleh(other.id);
       }
     }
 
@@ -84,11 +97,16 @@ export const HargaPage: React.FC<HargaPageProps> = ({
   const handleCreateHarga = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mitra || !isAdmin) return;
-    setErrorMsg(null);
+    
 
     const price = Number(hargaPerKg);
     if (!(price > 0) || !berlakuDari) {
-      setErrorMsg('Masukkan harga per kg (lebih dari 0) dan tanggal berlaku.');
+      showToast('gagal', 'Masukkan harga per kg (lebih dari 0) dan tanggal berlaku.');
+      return;
+    }
+
+    if (!disetujuiOleh || disetujuiOleh === mitra.id) {
+      showToast('gagal', 'Penyetuju harga harus pengurus lain, bukan penetap sendiri.');
       return;
     }
 
@@ -97,16 +115,21 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       harga_per_kg: price,
       berlaku_dari: berlakuDari,
       ditetapkan_oleh: mitra.id,
-      disetujui_oleh: disetujuiOleh || mitra.id,
+      disetujui_oleh: disetujuiOleh,
     });
 
     setSaving(false);
     if (error) {
-      setErrorMsg(error.message);
+      showToast('gagal', error.message);
       return;
     }
 
     setHargaPerKg('');
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Harga referensi ${formatRupiah(price)} / kg berlaku mulai ${formatDate(berlakuDari)} untuk pesanan baru.`
+    );
     await loadData();
   };
 
@@ -141,21 +164,21 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       onNavigate={onNavigate}
     >
       {errorMsg && (
-        <div
-          className="dash-card"
-          style={{
-            borderColor: 'var(--danger)',
-            backgroundColor: 'var(--danger-bg)',
-            color: 'var(--danger)',
-            marginBottom: '16px',
-          }}
-        >
-          {errorMsg}
-        </div>
+        <DashAlert
+          pesan={`Data belum bisa dimuat: ${errorMsg}`}
+          onRetry={loadData}
+          onTutup={() => setErrorMsg(null)}
+        />
       )}
+      {toastNode}
+      <ConfirmDialog
+        state={confirm}
+        busy={saving}
+        onTutup={() => setConfirm(null)}
+      />
 
       {loading ? (
-        <div className="dash-card">Memuat data harga referensi...</div>
+        <><SkeletonCards label="Memuat data harga referensi" /><SkeletonTable label="Memuat data harga referensi…" /></>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <div className="dash-header-row" style={{ marginBottom: 0 }}>
@@ -166,7 +189,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                   : 'Harga Referensi Jagung'}
               </h1>
               <p className="section-desc">
-                Harga acuan mingguan dari harga petani Sigi dan pasar Palu untuk pesanan baru. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
+                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
               </p>
             </div>
             {isAdmin && !isAdminRoute && (
@@ -184,7 +207,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
           {/* Current active reference price */}
           <div className="dash-grid-asymmetric" style={{ marginBottom: 0 }}>
             <section className="dash-card-primary">
-              <p className="section-eyebrow" style={{ color: '#FFA000' }}>
+              <p className="section-eyebrow">
                 Harga Referensi Berlaku (Petani)
               </p>
               <div className="dash-kpi-value" style={{ marginBottom: '8px' }}>
@@ -224,8 +247,73 @@ export const HargaPage: React.FC<HargaPageProps> = ({
             </section>
           </div>
 
+          <section className="dash-card">
+            <Suspense fallback={null}>
+              <HargaChart data={history} demo={IS_DEMO} />
+            </Suspense>
+          </section>
+
           {isAdmin && isAdminRoute && (
-            <form onSubmit={handleCreateHarga} className="dash-card">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const price = Number(hargaPerKg);
+                if (!(price > 0) || !berlakuDari) {
+                  showToast(
+                    'gagal',
+                    'Masukkan harga per kg (lebih dari 0) dan tanggal berlaku.'
+                  );
+                  return;
+                }
+                if (!disetujuiOleh || disetujuiOleh === mitra?.id) {
+                  showToast(
+                    'gagal',
+                    'Penyetuju harga harus pengurus lain, bukan penetap sendiri.'
+                  );
+                  return;
+                }
+                const marginBaru = Math.round(price * 0.05);
+                const penyetuju =
+                  admins.find((a) => a.id === disetujuiOleh)?.nama ?? '-';
+                setConfirm({
+                  judul: 'Tetapkan harga referensi baru?',
+                  isi: (
+                    <>
+                      <p>
+                        Harga ini berlaku untuk pesanan baru mulai{' '}
+                        <strong>{formatDate(berlakuDari)}</strong>. Pesanan
+                        yang sudah dibuat tetap memakai harga saat pesanan
+                        dibuat.
+                      </p>
+                      <div className="dash-dialog-summary">
+                        <div>
+                          <span>Harga petani</span>
+                          <strong>{formatRupiah(price)} / kg</strong>
+                        </div>
+                        <div>
+                          <span>Margin (maks 5%)</span>
+                          <strong>{formatRupiah(marginBaru)} / kg</strong>
+                        </div>
+                        <div>
+                          <span>Harga total peternak</span>
+                          <strong>{formatRupiah(price + marginBaru)} / kg</strong>
+                        </div>
+                        <div>
+                          <span>Disetujui oleh</span>
+                          <strong>{penyetuju}</strong>
+                        </div>
+                      </div>
+                    </>
+                  ),
+                  labelKonfirmasi: 'Ya, tetapkan harga',
+                  onKonfirmasi: () =>
+                    handleCreateHarga({
+                      preventDefault: () => {},
+                    } as React.FormEvent),
+                });
+              }}
+              className="dash-card"
+            >
               <h2 style={{ fontSize: '1.15rem', marginBottom: '14px' }}>
                 Input Harga Referensi Baru
               </h2>
@@ -284,7 +372,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                     className="btn-primary"
                     disabled={saving}
                   >
-                    {saving ? 'Menyimpan...' : 'Simpan Harga Referensi'}
+                    {saving ? <BusyLabel text="Menyimpan harga…" /> : 'Simpan Harga Referensi'}
                   </button>
                 </div>
               </div>
@@ -297,7 +385,10 @@ export const HargaPage: React.FC<HargaPageProps> = ({
               Riwayat Harga Referensi
             </h2>
             {history.length === 0 ? (
-              <div className="dash-empty">Belum ada riwayat harga referensi.</div>
+              <EmptyState
+                judul="Belum ada harga referensi"
+                isi="Admin menetapkan harga petani mingguan dari harga petani mitra dan harga pasar wilayah kemitraan. Harga itu jadi acuan katalog dan pesanan baru."
+              />
             ) : (
               <div className="dash-table-wrap">
                 <table className="dash-table">
@@ -313,7 +404,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                   <tbody>
                     {history.map((row, idx) => (
                       <tr key={row.id}>
-                        <td>
+                        <td data-label="Berlaku Dari">
                           <strong>{formatDate(row.berlaku_dari)}</strong>
                           {idx === 0 && (
                             <span
@@ -324,12 +415,12 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                             </span>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Harga Petani">
                           <strong>{formatRupiah(row.harga_per_kg)} / kg</strong>
                         </td>
-                        <td>{row.ditetapkan_nama}</td>
-                        <td>{row.disetujui_nama}</td>
-                        <td>{formatDate(row.dibuat_pada)}</td>
+                        <td data-label="Ditetapkan Oleh">{row.ditetapkan_nama}</td>
+                        <td data-label="Disetujui Oleh">{row.disetujui_nama}</td>
+                        <td data-label="Waktu Catat">{formatDate(row.dibuat_pada)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, KeyRound, Mail } from 'lucide-react';
 import { isValidEmail } from '../lib/email';
-import { supabase } from '../lib/supabase';
+import { supabase, IS_DEMO } from '../lib/supabase';
+import { DEMO_ACCOUNTS, DEMO_OTP } from '../lib/demo';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { BusyLabel } from './Loading';
 
 interface AuthPageProps {
   mode: 'masuk' | 'verifikasi';
@@ -57,6 +59,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
+      options: { shouldCreateUser: false },
     });
 
     setIsSubmitting(false);
@@ -117,6 +120,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     setIsSubmitting(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: pendingEmail,
+      options: { shouldCreateUser: false },
     });
     setIsSubmitting(false);
     if (error) {
@@ -128,7 +132,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
   return (
     <div className="page-shell">
-      <SiteHeader currentPath={`/${mode}`} onNavigate={onNavigate} />
+      <SiteHeader currentPath={`/${mode}`} onNavigate={onNavigate} showLogin />
 
       <main className="register-main">
         <div className="container">
@@ -194,10 +198,31 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                     className="btn-primary"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting ? 'Mengirim OTP...' : 'Kirim Kode OTP'}
+                    {isSubmitting ? <BusyLabel text="Mengirim kode OTP…" /> : 'Kirim Kode OTP'}
                     <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </form>
+
+                {IS_DEMO && (
+                  <div className="summary-box" style={{ marginTop: '20px' }}>
+                    <p className="field-hint" style={{ marginBottom: '8px' }}>
+                      Akun contoh mode demo, kode OTP-nya {DEMO_OTP}:
+                    </p>
+                    {DEMO_ACCOUNTS.map((akun) => (
+                      <div className="summary-row" key={akun.email}>
+                        <span className="summary-key">{akun.peran}</span>
+                        <button
+                          type="button"
+                          className="summary-val"
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-primary)', fontWeight: 600, minHeight: '44px' }}
+                          onClick={() => setEmailInput(akun.email)}
+                        >
+                          {akun.email}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <p className="field-hint" style={{ marginTop: '20px' }}>
                   Belum terdaftar sebagai mitra?{' '}
@@ -262,7 +287,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                       className="btn-primary"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? 'Memverifikasi...' : 'Verifikasi & Masuk'}
+                      {isSubmitting ? <BusyLabel text="Memverifikasi kode…" /> : 'Verifikasi & Masuk'}
                     </button>
 
                     <button

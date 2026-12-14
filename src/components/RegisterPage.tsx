@@ -1,3 +1,4 @@
+import confetti from 'canvas-confetti';
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
 import { isValidEmail } from '../lib/email';
@@ -5,7 +6,8 @@ import { supabase } from '../lib/supabase';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 
-const ADMIN_WA_NUMBER = '6285340725481';
+import { ADMIN_WA_NUMBER, isValidIndonesianPhone, isPositiveNumber } from '../lib/core';
+import { BusyLabel } from './Loading';
 
 type PartnerRole = 'KELOMPOK_TANI' | 'PETERNAK';
 
@@ -23,7 +25,9 @@ interface FormValues {
   notes: string;
 }
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+type FormErrors = Partial<Record<keyof FormValues, string>> & {
+  agreed?: string;
+};
 
 interface RegisterPageProps {
   onNavigate: (to: string) => void;
@@ -43,23 +47,14 @@ const INITIAL_VALUES: FormValues = {
   notes: '',
 };
 
-function isValidIndonesianPhone(raw: string): boolean {
-  const cleaned = raw.replace(/[\s-]/g, '');
-  return /^(08|\+628)[0-9]{7,12}$/.test(cleaned);
-}
 
-function isPositiveNumber(raw: string): boolean {
-  if (!raw.trim()) return false;
-  const num = Number(raw);
-  return Number.isFinite(num) && num > 0;
-}
 
 function buildWhatsAppMessage(values: FormValues): string {
   const roleLabel =
     values.role === 'KELOMPOK_TANI' ? 'Kelompok Tani' : 'Peternak';
 
   const lines = [
-    'Halo Admin Saudagro Palu, saya ingin mendaftar sebagai mitra.',
+    'Halo Admin Saudagro, saya ingin mendaftar sebagai mitra.',
     '',
     `Peran: ${roleLabel}`,
     `Nama: ${values.name.trim()}`,
@@ -85,6 +80,11 @@ function buildWhatsAppMessage(values: FormValues): string {
     lines.push(`Catatan: ${values.notes.trim()}`);
   }
 
+  lines.push(
+    '',
+    'Saya sudah membaca dan menyetujui Syarat dan Ketentuan serta Kebijakan Privasi Saudagro.'
+  );
+
   return lines.join('\n');
 }
 
@@ -94,6 +94,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const updateField = <K extends keyof FormValues>(
     field: K,
@@ -160,6 +161,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
       }
     }
 
+    if (!agreed) {
+      nextErrors.agreed =
+        'Centang persetujuan Syarat dan Ketentuan serta Kebijakan Privasi untuk melanjutkan pendaftaran.';
+    }
+
     return nextErrors;
   };
 
@@ -199,6 +205,9 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
     }
 
     setSubmitted(true);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      confetti({ particleCount: 90, spread: 72, origin: { y: 0.7 }, colors: ['#004B2B', '#2C9200', '#FFA000'] });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -211,7 +220,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-shell">
-      <SiteHeader currentPath="/daftar" onNavigate={onNavigate} />
+      <SiteHeader currentPath="/daftar" onNavigate={onNavigate} showLogin />
 
       <main className="register-main">
         <div className="container">
@@ -242,7 +251,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                   <h1 style={{ fontSize: '1.625rem' }}>Pendaftaran siap dikirim</h1>
                 </div>
                 <p className="section-desc">
-                  Periksa ringkasan data Anda di bawah ini, lalu lanjutkan ke WhatsApp untuk mengirimkannya ke tim Saudagro Palu.
+                  Periksa ringkasan data Anda di bawah ini, lalu lanjutkan ke WhatsApp untuk mengirimkannya ke tim Saudagro.
                 </p>
 
                 <div className="summary-box">
@@ -371,8 +380,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         className={`field-input${errors.name ? ' error' : ''}`}
                         placeholder={
                           values.role === 'KELOMPOK_TANI'
-                            ? 'Contoh: Kelompok Tani Harapan Sigi'
-                            : 'Contoh: Budi Santoso / Peternakan Palu'
+                            ? 'Contoh: Kelompok Tani Harapan'
+                            : 'Contoh: Budi Santoso / Peternakan Berkah'
                         }
                         value={values.name}
                         onChange={(e) => updateField('name', e.target.value)}
@@ -426,7 +435,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                           id="partner-regency"
                           type="text"
                           className={`field-input${errors.regency ? ' error' : ''}`}
-                          placeholder="Contoh: Kabupaten Sigi / Kota Palu"
+                          placeholder="Contoh: kabupaten/kota tempat usaha Anda"
                           value={values.regency}
                           onChange={(e) => updateField('regency', e.target.value)}
                         />
@@ -443,7 +452,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                           id="partner-district"
                           type="text"
                           className={`field-input${errors.district ? ' error' : ''}`}
-                          placeholder="Contoh: Sigi Biromaru"
+                          placeholder="Contoh: kecamatan tempat usaha Anda"
                           value={values.district}
                           onChange={(e) => updateField('district', e.target.value)}
                         />
@@ -561,6 +570,40 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                       />
                     </div>
 
+                    <div className={`consent-field${errors.agreed ? ' error' : ''}`}>
+                      <label htmlFor="partner-agreement" className="consent-label">
+                        <input
+                          id="partner-agreement"
+                          type="checkbox"
+                          checked={agreed}
+                          aria-invalid={Boolean(errors.agreed)}
+                          aria-describedby={errors.agreed ? 'partner-agreement-error' : undefined}
+                          onChange={(e) => {
+                            setAgreed(e.target.checked);
+                            if (e.target.checked) {
+                              setErrors((prev) => ({ ...prev, agreed: undefined }));
+                            }
+                          }}
+                        />
+                        <span>
+                          Saya sudah membaca dan menyetujui{' '}
+                          <a href="/syarat-ketentuan" target="_blank" rel="noreferrer">
+                            Syarat dan Ketentuan
+                          </a>{' '}
+                          serta{' '}
+                          <a href="/privasi" target="_blank" rel="noreferrer">
+                            Kebijakan Privasi
+                          </a>{' '}
+                          Saudagro. *
+                        </span>
+                      </label>
+                      {errors.agreed && (
+                        <span id="partner-agreement-error" className="field-error" role="alert">
+                          {errors.agreed}
+                        </span>
+                      )}
+                    </div>
+
                     {submitError && <p className="field-error">{submitError}</p>}
 
                     <div>
@@ -569,7 +612,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                         className="btn-primary"
                         disabled={isSubmitting}
                       >
-                        {isSubmitting ? 'Menyimpan...' : 'Kirim Pendaftaran'}
+                        {isSubmitting ? <BusyLabel text="Mengirim pendaftaran…" /> : 'Kirim Pendaftaran'}
                       </button>
                     </div>
                   </div>
