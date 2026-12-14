@@ -160,7 +160,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         {/* HERO terang lapang: foto ladang memudar ke latar, kartu kaca harga */}
         <section className="hero-section ag-hero">
           <img className="ag-hero-photo" src={PHOTO.field} alt="Ladang jagung hijau membentang sampai ke horizon" loading="eager" />
-          <span className="ag-photo-label">Foto ilustrasi</span>
           <div className="container ag-hero-inner">
             <div className="ag-hero-copy">
               <h1>Jagung petani Sigi,<span>sampai ke kandang peternak Palu.</span></h1>

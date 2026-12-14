@@ -66,6 +66,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
         <div className="sg-footer-bottom">
           <span>© 2026 Saudagro Palu</span>
           <span>Harga petani, margin, dan harga peternak tampil terbuka.</span>
+          <span>Foto ilustrasi, akan diganti foto mitra.</span>
         </div>
       </div>
     </footer>
