@@ -105,7 +105,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   // GSAP + ScrollTrigger + Lenis: gerak premium, mati total di reduced-motion.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ duration: 1.15, anchors: true });
+    // anchors dimatikan: navigasi hash ditangani App. Bila Lenis ikut
+    // menangani klik anchor, tujuannya dihitung saat drawer mobile masih
+    // terbuka dan scroll meleset setinggi drawer.
+    const lenis = new Lenis({ duration: 1.15, anchors: false });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -160,7 +163,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           <span className="ag-photo-label">Foto ilustrasi</span>
           <div className="container ag-hero-inner">
             <div className="ag-hero-copy">
-              <p className="ag-badge"><Sprout size={15} aria-hidden="true" /> Uji coba terbatas Tahap 1 di Sigi dan Palu</p>
               <h1>Jagung petani Sigi,<span>sampai ke kandang peternak Palu.</span></h1>
               <p className="ag-lede">
                 Saudagro mempertemukan petani jagung dan peternak ayam petelur

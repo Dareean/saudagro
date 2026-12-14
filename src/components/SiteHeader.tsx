@@ -28,6 +28,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
   const tocRef = useRef<HTMLDivElement>(null);
+  const tocCloseTimer = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   // Morph navbar mengikuti scroll secara kontinu: --nav-p 0 di hero,
@@ -147,8 +148,15 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             <div
               className={`toc-dropdown${tocVisible ? ' toc-ready' : ''}`}
               ref={tocRef}
-              onMouseEnter={() => setTocOpen(true)}
-              onMouseLeave={() => setTocOpen(false)}
+              onMouseEnter={() => {
+                if (tocCloseTimer.current) window.clearTimeout(tocCloseTimer.current);
+                setTocOpen(true);
+              }}
+              onMouseLeave={() => {
+                // Jeda singkat: gerakan mouse yang sedikit meleset tidak
+                // langsung menutup panel sebelum item diklik.
+                tocCloseTimer.current = window.setTimeout(() => setTocOpen(false), 220);
+              }}
             >
               <span className="toc-clip">
                 <button
@@ -270,7 +278,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
                   href={`/#${item.id}`}
                   className={`nav-link mobile-toc-link${tocActiveId === item.id ? ' active' : ''}`}
                   aria-current={tocActiveId === item.id ? 'true' : undefined}
-                  onClick={(e) => handleNavClick(e, `/#${item.id}`)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMenuOpen(false);
+                    // Tunggu drawer tertutup dan layout stabil dulu, supaya
+                    // tujuan scroll tidak meleset setinggi drawer.
+                    window.setTimeout(() => onNavigate(`/#${item.id}`), 90);
+                  }}
                 >
                   {item.label}
                 </a>
