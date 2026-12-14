@@ -3902,3 +3902,26 @@ body:has(.ag-landing) { background:#f6f8f1; }
 @media (prefers-reduced-motion: reduce) {
   .toc-dropdown { transform: none; }
 }
+
+/* Navbar posisi atas menyatu dengan hero: bar penuh tanpa lengkungan pill
+   dan tanpa celah latar di sekelilingnya. Saat scroll, margin samping,
+   radius, dan bayangan tumbuh kontinu menjadi glass melayang. */
+.site-header {
+  width: auto;
+  align-self: stretch;
+  margin-top: 0;
+  margin-inline: calc(max(17px, (100% - 1090px) / 2) * var(--nav-p));
+  top: calc(8px * var(--nav-p));
+  border-radius: calc(26px * var(--nav-p));
+  background-color: rgba(255, 253, 248, calc(.9 + .04 * var(--nav-p)));
+  border-color: rgba(255, 255, 255, calc(.35 + .4 * var(--nav-p)));
+  box-shadow:
+    0 calc(18px * var(--nav-p)) calc(44px * var(--nav-p)) -20px rgba(0,37,21,calc(.5 * var(--nav-p))),
+    inset 0 1px 0 rgba(255,255,255,.8);
+}
+.site-header:hover {
+  background-color: rgba(255, 253, 248, calc(.94 + .03 * var(--nav-p)));
+  box-shadow:
+    0 calc(22px * var(--nav-p)) calc(52px * var(--nav-p)) -20px rgba(0,37,21,calc(.55 * var(--nav-p))),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
