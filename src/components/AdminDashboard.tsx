@@ -4,6 +4,24 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import {
+  ConfirmDialog,
+  ConfirmState,
+  DashAlert,
+  EmptyState,
+  NextStepPanel,
+  StatusBadge,
+  useDashToast,
+} from './DashKit';
+import {
+  batasPutusanPada,
+  labelStatus,
+  langkahAdmin,
+  rilisDanaPada,
+  selisihHari,
+  tanggalDanJarak,
+  sapaanTanggal,
+} from '../lib/dashflow';
 import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface MitraRow {
@@ -144,6 +162,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Dana manual release state
   const [releasingId, setReleasingId] = useState<string | null>(null);
+  const { showToast, toastNode } = useDashToast();
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -227,7 +247,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleApproveMitra = async (id: string) => {
     if (!mitra) return;
     setVerifyingId(id);
-    setErrorMsg(null);
+    
     const { error } = await supabase
       .from('mitra')
       .update({
@@ -238,19 +258,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       })
       .eq('id', id);
     setVerifyingId(null);
-    if (error) setErrorMsg(error.message);
-    else await loadData();
+    if (error) showToast('gagal', error.message);
+    else {
+      setConfirm(null);
+      const nama = mitras.find((m) => m.id === id)?.nama ?? 'Mitra';
+      showToast('berhasil', `${nama} terverifikasi dan bisa mulai bertransaksi.`);
+      await loadData();
+    }
   };
 
   const handleRejectMitra = async (e: React.FormEvent, id: string) => {
     e.preventDefault();
     if (!mitra) return;
     if (!rejectReason.trim()) {
-      setErrorMsg('Alasan penolakan wajib diisi.');
+      showToast('gagal', 'Alasan penolakan wajib diisi.');
       return;
     }
     setVerifyingId(id);
-    setErrorMsg(null);
+    
     const { error } = await supabase
       .from('mitra')
       .update({
@@ -262,37 +287,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       .eq('id', id);
     setVerifyingId(null);
     if (error) {
-      setErrorMsg(error.message);
+      showToast('gagal', error.message);
       return;
     }
     setRejectId(null);
     setRejectReason('');
+    setConfirm(null);
+    showToast('berhasil', 'Pendaftaran ditolak dan alasannya tercatat untuk mitra.');
     await loadData();
   };
 
   const handleCreateSchedule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mitra) return;
-    setErrorMsg(null);
+    
 
     const kom = activeCommitments.find((c) => c.id === selKomitmenId);
     const lot = activeLots.find((l) => l.id === selLotId);
     const qty = Number(schedQtyKg);
 
     if (!kom || !lot || !(qty > 0) || !schedDate || !schedCarrier.trim()) {
-      setErrorMsg(
+      showToast('gagal', 
         'Pilih komitmen, lot, kuantitas (> 0), tanggal kirim, dan nama pengangkut.'
       );
       return;
     }
 
     if (qty > Number(lot.sisa_kg)) {
-      setErrorMsg(`Kuantitas melebihi sisa stok lot (${formatNumber(lot.sisa_kg)} kg).`);
+      showToast('gagal', `Kuantitas melebihi sisa stok lot (${formatNumber(lot.sisa_kg)} kg).`);
       return;
     }
 
     if (!latestPrice) {
-      setErrorMsg('Tetapkan harga referensi terlebih dahulu di /admin/harga.');
+      showToast('gagal', 'Tetapkan harga referensi terlebih dahulu di /admin/harga.');
       return;
     }
 
@@ -322,7 +349,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     if (oErr || !createdOrder) {
       setSchedSaving(false);
-      setErrorMsg(oErr?.message || 'Gagal membuat pesanan konsolidasi.');
+      showToast('gagal', oErr?.message || 'Gagal membuat pesanan konsolidasi.');
       return;
     }
 
@@ -345,6 +372,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       .eq('id', lot.id);
 
     setSchedSaving(false);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Jadwal pengiriman ${kode} ditetapkan: ${formatNumber(qty)} kg pada ${formatDate(schedDate)} dengan ${schedCarrier.trim()}.`
+    );
     setSelKomitmenId('');
     setSelLotId('');
     setSchedQtyKg('');
@@ -354,11 +386,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleManualRelease = async (order: PesananRow) => {
     if (order.status !== 'DITERIMA' || order.dana?.status !== 'DITAHAN') {
-      setErrorMsg('Rilis manual hanya tersedia untuk dana ditahan setelah pesanan diterima.');
+      showToast('gagal', 'Rilis manual hanya tersedia untuk dana ditahan setelah pesanan diterima.');
       return;
     }
     setReleasingId(order.id);
-    setErrorMsg(null);
+    
 
     const { error: dErr } = await supabase
       .from('dana')
@@ -368,7 +400,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     if (dErr) {
       setReleasingId(null);
-      setErrorMsg(dErr.message);
+      showToast('gagal', dErr.message);
       return;
     }
 
@@ -382,16 +414,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     if (oErr) {
       setReleasingId(null);
-      setErrorMsg(oErr.message);
+      showToast('gagal', oErr.message);
       return;
     }
     if (!updatedOrder) {
       setReleasingId(null);
-      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
     setReleasingId(null);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Dana ${order.kode} dilepas ke kelompok tani (${formatRupiah(order.harga_petani)}).`
+    );
     await loadData();
   };
 
@@ -472,6 +509,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     keterlambatan: disputes.filter((d) => d.jenis === 'keterlambatan').length,
   };
 
+  const langkah = langkahAdmin({
+    mitraMenunggu: [...pendingMitras]
+      .sort((a, b) => a.dibuat_pada.localeCompare(b.dibuat_pada))
+      .map((m) => ({ nama: m.nama, dibuatPada: m.dibuat_pada })),
+    sengketaTerbuka: openDisputes.map((d) => ({
+      id: d.id,
+      kodePesanan: d.pesanan?.kode ?? '-',
+      jenis: d.jenis,
+      dibuatPada: d.dibuat_pada,
+      hargaTotal: Number(d.pesanan?.harga_total ?? 0),
+    })),
+    danaRilis: orders
+      .filter(
+        (o) =>
+          o.dana?.status === 'DITAHAN' &&
+          ['DIKIRIM', 'DITERIMA'].includes(o.status) &&
+          o.serah_terima?.tanggal
+      )
+      .map((o) => ({
+        kode: o.kode,
+        jumlah: Number(o.harga_petani),
+        serahTerimaPada: o.serah_terima!.tanggal,
+      })),
+    kebutuhanKg: totalNeedKg,
+    stokKg: totalStockKg,
+  });
+  const hariIni = sapaanTanggal();
+
   const activeSection =
     currentPath === '/admin/verifikasi'
       ? 'verifikasi'
@@ -491,18 +556,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       onNavigate={onNavigate}
     >
       {errorMsg && (
-        <div
-          className="dash-card"
-          style={{
-            borderColor: 'var(--danger)',
-            backgroundColor: 'var(--danger-bg)',
-            color: 'var(--danger)',
-            marginBottom: '16px',
-          }}
-        >
-          {errorMsg}
-        </div>
+        <DashAlert
+          pesan={`Data belum bisa dimuat: ${errorMsg}`}
+          onRetry={loadData}
+          onTutup={() => setErrorMsg(null)}
+        />
       )}
+      {toastNode}
+      <ConfirmDialog
+        state={confirm}
+        busy={verifyingId !== null || releasingId !== null || schedSaving}
+        onTutup={() => setConfirm(null)}
+      />
 
       {loading ? (
         <><SkeletonCards label="Memuat data admin" /><SkeletonTable label="Memuat data admin…" /></>
@@ -510,64 +575,106 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <>
           {activeSection === 'ringkasan' && (
             <div>
-              <div className="dash-header-row">
-                <div>
-                  <h1 className="dash-title">Ringkasan Admin Saudagro</h1>
-                  <p className="section-desc">
-                    Pantau konsolidasi pasokan jagung, antrean verifikasi mitra, dana ditahan, dan indikator uji coba.
-                  </p>
-                </div>
+              <div className="dash-hello">
+                <p className="dash-hello-date">{hariIni}</p>
+                <h1 className="dash-title">Ringkasan admin</h1>
+                <p className="section-desc">
+                  Antrean yang menunggu keputusan Anda, lalu keadaan pasokan
+                  dan dana hari ini.
+                </p>
               </div>
 
-              <div className="dash-grid-asymmetric">
+              <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+
+              <div className="dash-facts">
                 <section className="dash-card-primary">
-                  <p className="section-eyebrow" style={{ color: '#FFA000' }}>
-                    Papan Konsolidasi Utama
-                  </p>
-                  <div className="dash-kpi-value" style={{ marginBottom: '8px' }}>
-                    {formatNumber(totalNeedKg)} kg kebutuhan vs {formatNumber(totalStockKg)} kg stok
+                  <p className="dash-fact-label">Kebutuhan vs stok aktif</p>
+                  <div className="dash-fact-value">
+                    {formatNumber(totalNeedKg)} kg kebutuhan,{' '}
+                    {formatNumber(totalStockKg)} kg stok
                   </div>
-                  <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.94rem' }}>
-                    {activeCommitments.length} komitmen aktif peternak dan {activeLots.length} lot aktif kelompok tani siap dijadwalkan.
+                  <p className="dash-fact-context">
+                    {totalStockKg >= totalNeedKg
+                      ? `Stok menutup kebutuhan dengan sisa ${formatNumber(totalStockKg - totalNeedKg)} kg dari ${activeLots.length} lot aktif untuk ${activeCommitments.length} komitmen peternak.`
+                      : `Stok kurang ${formatNumber(totalNeedKg - totalStockKg)} kg dari kebutuhan ${activeCommitments.length} komitmen peternak. Lot aktif saat ini ${activeLots.length}.`}
                   </p>
-                  <div style={{ marginTop: '18px' }}>
+                  {(totalNeedKg > 0 || totalStockKg > 0) && (
+                    <div className="dash-balance" aria-hidden="true">
+                      <div className="dash-balance-row">
+                        <span>
+                          <span>Kebutuhan peternak</span>
+                          <strong>{formatNumber(totalNeedKg)} kg</strong>
+                        </span>
+                        <div className="dash-balance-track">
+                          <div
+                            className="dash-balance-fill need"
+                            style={{
+                              width: `${Math.min(100, (totalNeedKg / Math.max(totalNeedKg, totalStockKg, 1)) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="dash-balance-row">
+                        <span>
+                          <span>Stok lot aktif</span>
+                          <strong>{formatNumber(totalStockKg)} kg</strong>
+                        </span>
+                        <div className="dash-balance-track">
+                          <div
+                            className="dash-balance-fill"
+                            style={{
+                              width: `${Math.min(100, (totalStockKg / Math.max(totalNeedKg, totalStockKg, 1)) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className="dash-fact-action">
                     <button
                       type="button"
                       className="btn-primary"
                       onClick={() => onNavigate('/admin/konsolidasi')}
                     >
-                      Buka Papan Konsolidasi
+                      Buka papan konsolidasi
                     </button>
                   </div>
                 </section>
 
-                <section className="dash-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div>
-                    <p className="section-eyebrow">Antrean & Pengawasan</p>
-                    <div style={{ marginTop: '6px' }}>
-                      Mitra menunggu verifikasi: <strong>{pendingMitras.length}</strong>
-                    </div>
-                    <div>
-                      Sengketa terbuka (menahan dana): <strong>{openDisputes.length}</strong>
-                    </div>
-                    <div>
-                      Total pesanan tercatat: <strong>{orders.length}</strong>
-                    </div>
+                <section className="dash-card">
+                  <p className="dash-fact-label">Antrean keputusan</p>
+                  <div className="dash-fact-value">
+                    {pendingMitras.length + openDisputes.length} menunggu
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: 'auto' }}>
+                  <p className="dash-fact-context">
+                    {pendingMitras.length} mitra menunggu verifikasi dan{' '}
+                    {openDisputes.length} sengketa menunggu putusan Ketua
+                    {openDisputes.length > 0 &&
+                      (() => {
+                        const terdekat = [...openDisputes].sort((a, b) =>
+                          a.dibuat_pada.localeCompare(b.dibuat_pada)
+                        )[0];
+                        const batas = batasPutusanPada(terdekat.dibuat_pada);
+                        return batas
+                          ? `, tenggat terdekat ${tanggalDanJarak(batas)}`
+                          : '';
+                      })()}
+                    . Total pesanan tercatat {orders.length}.
+                  </p>
+                  <div className="dash-fact-action" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     <button
                       type="button"
                       className="dash-outline-btn"
                       onClick={() => onNavigate('/admin/verifikasi')}
                     >
-                      Verifikasi Mitra
+                      Verifikasi mitra
                     </button>
                     <button
                       type="button"
                       className="dash-outline-btn"
                       onClick={() => onNavigate('/admin/dana')}
                     >
-                      Monitor Dana
+                      Monitor dana
                     </button>
                   </div>
                 </section>
@@ -586,6 +693,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
+              {mitras.filter((m) => m.jenis !== 'admin').length === 0 ? (
+                <EmptyState
+                  judul="Belum ada mitra terdaftar"
+                  isi="Pendaftaran kelompok tani dan peternak yang masuk akan antre di sini untuk diverifikasi."
+                />
+              ) : (
               <div className="dash-card">
                 <div className="dash-table-wrap">
                   <table className="dash-table">
@@ -599,33 +712,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {mitras
+                      {[...mitras]
                         .filter((m) => m.jenis !== 'admin')
+                        .sort((a, b) => {
+                          const urut = { menunggu: 0, ditolak: 1, terverifikasi: 2 };
+                          return (
+                            urut[a.status_verifikasi] - urut[b.status_verifikasi] ||
+                            a.dibuat_pada.localeCompare(b.dibuat_pada)
+                          );
+                        })
                         .map((m) => (
                           <tr key={m.id}>
-                            <td>
+                            <td data-label="Nama & Peran">
                               <strong>{m.nama}</strong>
-                              <div className="field-hint">{m.jenis}</div>
+                              <div className="field-hint">
+                                {labelStatus(m.jenis)} • daftar{' '}
+                                {tanggalDanJarak(m.dibuat_pada)}
+                              </div>
                             </td>
-                            <td>
+                            <td data-label="HP & Lokasi">
                               <div>{m.hp}</div>
                               <div className="field-hint">
                                 Kec. {m.kecamatan}, {m.kabupaten}
                               </div>
                             </td>
-                            <td>{m.kapasitas || '-'}</td>
-                            <td>
-                              <span
-                                className={`dash-status-badge ${
-                                  m.status_verifikasi === 'terverifikasi'
-                                    ? 'accent'
-                                    : m.status_verifikasi === 'ditolak'
-                                    ? 'danger'
-                                    : 'highlight'
-                                }`}
-                              >
-                                {m.status_verifikasi}
-                              </span>
+                            <td data-label="Kapasitas">{m.kapasitas || '-'}</td>
+                            <td data-label="Status">
+                              <StatusBadge status={m.status_verifikasi} />
                               {m.diverifikasi_pada && (
                                 <div className="field-hint" style={{ marginTop: '4px' }}>
                                   Oleh {mitraMap.get(m.diverifikasi_oleh || '')?.nama || 'Admin'} ({formatDate(m.diverifikasi_pada)})
@@ -637,15 +750,45 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 </div>
                               )}
                             </td>
-                            <td>
+                            <td data-label="Aksi">
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                   <button
                                     type="button"
                                     className="btn-primary"
-                                    style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                                     disabled={verifyingId === m.id}
-                                    onClick={() => handleApproveMitra(m.id)}
+                                    onClick={() =>
+                                      setConfirm({
+                                        judul: `Setujui ${m.nama}?`,
+                                        isi: (
+                                          <>
+                                            <p>
+                                              {labelStatus(m.jenis)} dari Kec.{' '}
+                                              {m.kecamatan}, {m.kabupaten} ini
+                                              akan bisa bertransaksi di
+                                              Saudagro.
+                                            </p>
+                                            <div className="dash-dialog-summary">
+                                              <div>
+                                                <span>Kapasitas</span>
+                                                <strong>{m.kapasitas || '-'}</strong>
+                                              </div>
+                                              <div>
+                                                <span>HP</span>
+                                                <strong>{m.hp}</strong>
+                                              </div>
+                                            </div>
+                                            <p>
+                                              Keputusan mencatat nama Anda dan
+                                              waktunya.
+                                            </p>
+                                          </>
+                                        ),
+                                        labelKonfirmasi: 'Ya, setujui mitra',
+                                        onKonfirmasi: () =>
+                                          handleApproveMitra(m.id),
+                                      })
+                                    }
                                   >
                                     <Check size={14} aria-hidden="true" />
                                     Setujui
@@ -653,7 +796,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   <button
                                     type="button"
                                     className="dash-outline-btn"
-                                    style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                                     disabled={verifyingId === m.id}
                                     onClick={() => {
                                       setRejectId(m.id);
@@ -667,7 +809,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                                 {rejectId === m.id && (
                                   <form
-                                    onSubmit={(e) => handleRejectMitra(e, m.id)}
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      if (!rejectReason.trim()) {
+                                        showToast(
+                                          'gagal',
+                                          'Alasan penolakan wajib diisi.'
+                                        );
+                                        return;
+                                      }
+                                      setConfirm({
+                                        judul: `Tolak ${m.nama}?`,
+                                        isi: (
+                                          <>
+                                            <p>
+                                              Pendaftaran {labelStatus(m.jenis).toLowerCase()}{' '}
+                                              ini ditolak dengan alasan:
+                                            </p>
+                                            <div className="dash-dialog-summary">
+                                              <div>
+                                                <span>Alasan</span>
+                                                <strong>
+                                                  {rejectReason.trim()}
+                                                </strong>
+                                              </div>
+                                            </div>
+                                            <p>
+                                              Alasan ini tercatat dan bisa
+                                              dibaca mitra.
+                                            </p>
+                                          </>
+                                        ),
+                                        labelKonfirmasi: 'Ya, tolak pendaftaran',
+                                        nada: 'bahaya',
+                                        onKonfirmasi: () =>
+                                          handleRejectMitra(
+                                            { preventDefault: () => {} } as React.FormEvent,
+                                            m.id
+                                          ),
+                                      });
+                                    }}
                                     style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '6px' }}
                                   >
                                     <input
@@ -678,17 +859,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       onChange={(e) => setRejectReason(e.target.value)}
                                     />
                                     <div style={{ display: 'flex', gap: '6px' }}>
-                                      <button
-                                        type="submit"
-                                        className="btn-primary"
-                                        style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                                      >
+                                      <button type="submit" className="btn-primary">
                                         Simpan Penolakan
                                       </button>
                                       <button
                                         type="button"
                                         className="dash-outline-btn"
-                                        style={{ padding: '6px 10px', fontSize: '0.82rem' }}
                                         onClick={() => setRejectId(null)}
                                       >
                                         Batal
@@ -704,6 +880,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </table>
                 </div>
               </div>
+              )}
             </div>
           )}
 
@@ -722,7 +899,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <section className="dash-card-primary">
                 <div className="dash-grid-asymmetric" style={{ marginBottom: 0, alignItems: 'center' }}>
                   <div>
-                    <p className="section-eyebrow" style={{ color: '#FFA000' }}>
+                    <p className="section-eyebrow">
                       Neraca Kebutuhan vs Stok Aktif
                     </p>
                     <div className="dash-kpi-value" style={{ marginBottom: '6px' }}>
@@ -752,7 +929,84 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </section>
 
               {/* Schedule Builder */}
-              <form onSubmit={handleCreateSchedule} className="dash-card">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const kom = activeCommitments.find((c) => c.id === selKomitmenId);
+                  const lot = activeLots.find((l) => l.id === selLotId);
+                  const qty = Number(schedQtyKg);
+                  if (!kom || !lot || !(qty > 0) || !schedDate || !schedCarrier.trim()) {
+                    showToast(
+                      'gagal',
+                      'Pilih komitmen, lot, kuantitas (lebih dari 0), tanggal kirim, dan nama pengangkut.'
+                    );
+                    return;
+                  }
+                  if (qty > Number(lot.sisa_kg)) {
+                    showToast(
+                      'gagal',
+                      `Kuantitas melebihi sisa stok lot (${formatNumber(lot.sisa_kg)} kg).`
+                    );
+                    return;
+                  }
+                  if (!latestPrice) {
+                    showToast(
+                      'gagal',
+                      'Tetapkan harga referensi terlebih dahulu di halaman Harga Referensi.'
+                    );
+                    return;
+                  }
+                  const hargaPetani = Math.round(qty * Number(latestPrice.harga_per_kg));
+                  const margin = Math.round(hargaPetani * 0.05);
+                  setConfirm({
+                    judul: 'Tetapkan jadwal pengiriman ini?',
+                    isi: (
+                      <>
+                        <p>
+                          Pesanan baru dibuat dari komitmen{' '}
+                          <strong>
+                            {mitraMap.get(kom.peternak_id)?.nama || 'Peternak'}
+                          </strong>{' '}
+                          dan lot <strong>{lot.kode}</strong>, stok lot
+                          berkurang {formatNumber(qty)} kg.
+                        </p>
+                        <div className="dash-dialog-summary">
+                          <div>
+                            <span>Kuantitas</span>
+                            <strong>{formatNumber(qty)} kg</strong>
+                          </div>
+                          <div>
+                            <span>Tanggal kirim</span>
+                            <strong>{formatDate(schedDate)}</strong>
+                          </div>
+                          <div>
+                            <span>Pengangkut</span>
+                            <strong>{schedCarrier.trim()}</strong>
+                          </div>
+                          <div>
+                            <span>Harga petani</span>
+                            <strong>{formatRupiah(hargaPetani)}</strong>
+                          </div>
+                          <div>
+                            <span>Margin (maks 5%)</span>
+                            <strong>{formatRupiah(margin)}</strong>
+                          </div>
+                          <div>
+                            <span>Total peternak</span>
+                            <strong>{formatRupiah(hargaPetani + margin)}</strong>
+                          </div>
+                        </div>
+                      </>
+                    ),
+                    labelKonfirmasi: 'Ya, tetapkan jadwal',
+                    onKonfirmasi: () =>
+                      handleCreateSchedule({
+                        preventDefault: () => {},
+                      } as React.FormEvent),
+                  });
+                }}
+                className="dash-card"
+              >
                 <h2 style={{ fontSize: '1.2rem', marginBottom: '14px' }}>
                   Susun Jadwal Pengiriman Baru
                 </h2>
@@ -884,30 +1138,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         const ship = o.pengiriman[0];
                         return (
                           <tr key={o.id}>
-                            <td>
+                            <td data-label="Pesanan">
                               <strong>{o.kode}</strong>
-                              <div className="field-hint">{o.status}</div>
+                              <div className="field-hint">
+                                {labelStatus(o.status)}
+                              </div>
                             </td>
-                            <td>
+                            <td data-label="Peternak & Tani">
                               <div>{mitraMap.get(o.peternak_id)?.nama || '-'}</div>
                               <div className="field-hint">
                                 dari {mitraMap.get(o.kelompok_tani_id)?.nama || '-'}
                               </div>
                             </td>
-                            <td>{formatNumber(o.kuantitas_kg)} kg</td>
-                            <td>
+                            <td data-label="Kuantitas">{formatNumber(o.kuantitas_kg)} kg</td>
+                            <td data-label="Pengiriman">
                               {ship ? (
                                 <>
                                   <div>{ship.pengangkut}</div>
                                   <div className="field-hint">
-                                    {formatDate(ship.tanggal_kirim)} ({ship.status})
+                                    {formatDate(ship.tanggal_kirim)} ({labelStatus(ship.status)})
                                   </div>
                                 </>
                               ) : (
                                 '-'
                               )}
                             </td>
-                            <td>
+                            <td data-label="Diputuskan Oleh">
                               {ship?.diputuskan_oleh
                                 ? `${mitraMap.get(ship.diputuskan_oleh)?.nama || 'Admin'} (${formatDate(ship.diputuskan_pada)})`
                                 : '-'}
@@ -926,130 +1182,197 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               <div className="dash-header-row" style={{ marginBottom: 0 }}>
                 <div>
-                  <h1 className="dash-title">Monitor Dana per Pesanan</h1>
+                  <h1 className="dash-title">Monitor dana</h1>
                   <p className="section-desc">
-                    Pantau status dana (diterima, ditahan, dilepas, dikembalikan) dan lakukan rilis manual jika memenuhi syarat.
+                    Dana siapa ditahan, kapan rilisnya, dan mana yang menunggu
+                    putusan sengketa. Rilis manual hanya untuk pesanan yang
+                    sudah diterima peternak.
                   </p>
                 </div>
               </div>
 
               {openDisputes.length > 0 && (
-                <section className="dash-card" style={{ borderColor: 'var(--danger)' }}>
-                  <h2 style={{ fontSize: '1.1rem', color: 'var(--danger)', marginBottom: '10px' }}>
-                    Sengketa yang Sedang Menahan Dana ({openDisputes.length})
+                <section>
+                  <h2 className="dash-section-title" style={{ marginBottom: '6px' }}>
+                    Sengketa menahan dana ({openDisputes.length})
                   </h2>
-                  <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Pesanan</th>
-                          <th>Jenis Sengketa</th>
-                          <th>Status</th>
-                          <th>Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {openDisputes.map((d) => (
-                          <tr key={d.id}>
-                            <td>
-                              <strong>{d.pesanan?.kode ?? '-'}</strong>
-                            </td>
-                            <td>{d.jenis}</td>
-                            <td>
-                              <span className="dash-status-badge danger">{d.status}</span>
-                            </td>
-                            <td>
+                  <p className="section-desc" style={{ fontSize: '0.9rem', marginBottom: '14px' }}>
+                    Putusan Ketua maks 7 hari sejak sengketa diajukan. Urut
+                    dari tenggat terdekat.
+                  </p>
+                  <div className="dash-list">
+                    {[...openDisputes]
+                      .sort((a, b) => a.dibuat_pada.localeCompare(b.dibuat_pada))
+                      .map((d) => {
+                        const batas = batasPutusanPada(d.dibuat_pada);
+                        const sisa = batas ? selisihHari(batas) : null;
+                        return (
+                          <article key={d.id} className="dash-row-card">
+                            <div className="dash-row-top">
+                              <span className="dash-row-code">
+                                {d.pesanan?.kode ?? '-'}
+                              </span>
+                              <StatusBadge status={d.status} />
+                            </div>
+                            <p className="dash-row-meta">
+                              {labelStatus(d.jenis)} • dana ditahan{' '}
+                              {formatRupiah(d.pesanan?.harga_total ?? 0)} •
+                              diajukan {tanggalDanJarak(d.dibuat_pada)}
+                            </p>
+                            {batas && (
+                              <p
+                                className={
+                                  sisa !== null && sisa <= 2
+                                    ? 'dash-urgent-note'
+                                    : 'dash-row-meta'
+                                }
+                              >
+                                {sisa !== null && sisa < 0
+                                  ? `Melewati tenggat putusan (${tanggalDanJarak(batas)}). Segera putus.`
+                                  : `Batas putusan ${tanggalDanJarak(batas)}.`}
+                              </p>
+                            )}
+                            <div className="dash-row-actions">
                               <button
                                 type="button"
-                                className="dash-outline-btn"
+                                className="btn-primary"
                                 onClick={() => onNavigate(`/sengketa/${d.id}`)}
                               >
-                                Putus Sengketa
+                                Putus sengketa ini
                               </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </div>
+                          </article>
+                        );
+                      })}
                   </div>
                 </section>
               )}
 
               <section className="dash-card">
-                <div className="dash-table-wrap">
-                  <table className="dash-table">
-                    <thead>
-                      <tr>
-                        <th>Pesanan</th>
-                        <th>Rincian Dana</th>
-                        <th>Status Pesanan</th>
-                        <th>Status Dana</th>
-                        <th>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {orders.map((o) => {
-                        const dStatus = o.dana?.status ?? 'BELUM_ADA';
-                        const canManualRelease =
-                          o.status === 'DITERIMA' && dStatus === 'DITAHAN';
-                        return (
-                          <tr key={o.id}>
-                            <td>
-                              <strong>{o.kode}</strong>
-                              <div className="field-hint">{formatDate(o.dibuat_pada)}</div>
-                            </td>
-                            <td>
-                              <div>Petani: {formatRupiah(o.harga_petani)}</div>
-                              <div className="field-hint">
-                                Margin: {formatRupiah(o.margin)} • Total:{' '}
-                                {formatRupiah(o.harga_total)}
-                              </div>
-                            </td>
-                            <td>
-                              <span className="dash-status-badge highlight">
-                                {o.status}
-                              </span>
-                            </td>
-                            <td>
-                              <span
-                                className={`dash-status-badge ${
-                                  dStatus === 'DILEPAS'
-                                    ? 'accent'
-                                    : o.status === 'SENGKETA'
-                                    ? 'danger'
-                                    : ''
-                                }`}
-                              >
-                                {dStatus}
-                              </span>
-                            </td>
-                            <td>
-                              {canManualRelease ? (
-                                <button
-                                  type="button"
-                                  className="btn-primary"
-                                  style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                                  disabled={releasingId === o.id}
-                                  onClick={() => handleManualRelease(o)}
-                                >
-                                  {releasingId === o.id
-                                    ? 'Memproses...'
-                                    : 'Tandai Rilis Manual'}
-                                </button>
-                              ) : o.status === 'SENGKETA' ? (
-                                <span className="field-hint" style={{ color: 'var(--danger)' }}>
-                                  Ditahan sengketa
-                                </span>
-                              ) : (
-                                '-'
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <h2 className="dash-section-title" style={{ marginBottom: '14px' }}>
+                  Dana per pesanan
+                </h2>
+                {orders.length === 0 ? (
+                  <EmptyState
+                    judul="Belum ada pesanan"
+                    isi="Monitor dana terisi setelah pesanan pertama dibuat dan transfernya tercatat."
+                  />
+                ) : (
+                  <div className="dash-table-wrap">
+                    <table className="dash-table">
+                      <thead>
+                        <tr>
+                          <th>Pesanan</th>
+                          <th>Rincian Dana</th>
+                          <th>Status Pesanan</th>
+                          <th>Status Dana</th>
+                          <th>Rilis / Tenggat</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {orders.map((o) => {
+                          const dStatus = o.dana?.status ?? 'BELUM_ADA';
+                          const canManualRelease =
+                            o.status === 'DITERIMA' && dStatus === 'DITAHAN';
+                          const rilis =
+                            dStatus === 'DITAHAN' && o.serah_terima?.tanggal
+                              ? rilisDanaPada(o.serah_terima.tanggal)
+                              : null;
+                          return (
+                            <tr key={o.id}>
+                              <td data-label="Pesanan">
+                                <strong>{o.kode}</strong>
+                                <div className="field-hint">
+                                  {formatDate(o.dibuat_pada)}
+                                </div>
+                              </td>
+                              <td data-label="Rincian Dana">
+                                <div>Petani: {formatRupiah(o.harga_petani)}</div>
+                                <div className="field-hint">
+                                  Margin: {formatRupiah(o.margin)} • Total:{' '}
+                                  {formatRupiah(o.harga_total)}
+                                </div>
+                              </td>
+                              <td data-label="Status Pesanan">
+                                <StatusBadge status={o.status} />
+                              </td>
+                              <td data-label="Status Dana">
+                                <StatusBadge
+                                  status={
+                                    o.status === 'SENGKETA' ? 'SENGKETA' : dStatus
+                                  }
+                                />
+                              </td>
+                              <td data-label="Rilis / Tenggat">
+                                {o.status === 'SENGKETA'
+                                  ? 'Menunggu putusan Ketua'
+                                  : rilis
+                                  ? `Rilis ${tanggalDanJarak(rilis)}`
+                                  : dStatus === 'DILEPAS'
+                                  ? 'Sudah rilis'
+                                  : dStatus === 'DIKEMBALIKAN'
+                                  ? 'Dikembalikan ke peternak'
+                                  : 'Setelah serah terima'}
+                              </td>
+                              <td data-label="Aksi">
+                                {canManualRelease ? (
+                                  <button
+                                    type="button"
+                                    className="btn-primary"
+                                    disabled={releasingId === o.id}
+                                    onClick={() =>
+                                      setConfirm({
+                                        judul: `Rilis dana ${o.kode} sekarang?`,
+                                        isi: (
+                                          <>
+                                            <p>
+                                              Pesanan sudah diterima peternak.
+                                              Dana dilepas manual ke kelompok
+                                              tani tanpa menunggu jadwal
+                                              otomatis.
+                                            </p>
+                                            <div className="dash-dialog-summary">
+                                              <div>
+                                                <span>Bagian petani</span>
+                                                <strong>
+                                                  {formatRupiah(o.harga_petani)}
+                                                </strong>
+                                              </div>
+                                              <div>
+                                                <span>Total dana ditahan</span>
+                                                <strong>
+                                                  {formatRupiah(o.harga_total)}
+                                                </strong>
+                                              </div>
+                                            </div>
+                                          </>
+                                        ),
+                                        labelKonfirmasi: 'Ya, rilis dana',
+                                        onKonfirmasi: () =>
+                                          handleManualRelease(o),
+                                      })
+                                    }
+                                  >
+                                    {releasingId === o.id
+                                      ? 'Memproses…'
+                                      : 'Rilis manual'}
+                                  </button>
+                                ) : o.status === 'SENGKETA' ? (
+                                  <span className="field-hint" style={{ color: 'var(--danger)' }}>
+                                    Ditahan sengketa
+                                  </span>
+                                ) : (
+                                  '-'
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </section>
             </div>
           )}
@@ -1078,14 +1401,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </thead>
                     <tbody>
                       <tr>
-                        <td>1</td>
-                        <td><strong>Harga efektif pakan/kg vs baseline</strong></td>
-                        <td>
+                        <td data-label="#">1</td>
+                        <td data-label="Indikator"><strong>Harga efektif pakan/kg vs baseline</strong></td>
+                        <td data-label="Nilai Saat Ini">
                           {effectiveFeedPrice !== null
                             ? `${formatRupiah(effectiveFeedPrice)} / kg`
                             : 'Belum ada pesanan'}
                         </td>
-                        <td>
+                        <td data-label="Pembanding / Catatan Data">
                           Baseline referensi:{' '}
                           {baselineTotalPrice !== null
                             ? `${formatRupiah(baselineTotalPrice)} / kg`
@@ -1093,12 +1416,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
                       </tr>
                       <tr>
-                        <td>2</td>
-                        <td><strong>Fill rate komitmen & ketepatan 7 hari</strong></td>
-                        <td>
+                        <td data-label="#">2</td>
+                        <td data-label="Indikator"><strong>Fill rate komitmen & ketepatan 7 hari</strong></td>
+                        <td data-label="Nilai Saat Ini">
                           Fill rate: {fillRatePct !== null ? `${fillRatePct}%` : '-'}
                         </td>
-                        <td>
+                        <td data-label="Pembanding / Catatan Data">
                           Ketepatan ≤ 7 hari:{' '}
                           {onTimePct !== null
                             ? `${onTimePct}% (${onTimeCount}/${deliveredWithSt.length} serah terima)`
@@ -1106,40 +1429,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </td>
                       </tr>
                       <tr>
-                        <td>3</td>
-                        <td><strong>Proporsi repeat order</strong></td>
-                        <td>
+                        <td data-label="#">3</td>
+                        <td data-label="Indikator"><strong>Proporsi repeat order</strong></td>
+                        <td data-label="Nilai Saat Ini">
                           {repeatOrderPct !== null ? `${repeatOrderPct}%` : '-'}
                         </td>
-                        <td>
+                        <td data-label="Pembanding / Catatan Data">
                           {repeatBuyers} dari {uniqueBuyers} peternak memesan lebih dari 1 kali
                         </td>
                       </tr>
                       <tr>
-                        <td>4</td>
-                        <td><strong>Proporsi transaksi di luar pencatatan</strong></td>
-                        <td>
+                        <td data-label="#">4</td>
+                        <td data-label="Indikator"><strong>Proporsi transaksi di luar pencatatan</strong></td>
+                        <td data-label="Nilai Saat Ini">
                           {unrecordedPct !== null ? `${unrecordedPct}%` : '-'}
                         </td>
-                        <td>
+                        <td data-label="Pembanding / Catatan Data">
                           {unrecordedDeliveries} dari {nonCancelledOrders.length} pesanan selesai tanpa bukti kirim/terima
                         </td>
                       </tr>
                       <tr>
-                        <td>5</td>
-                        <td><strong>Waktu siklus pesanan hingga dana rilis</strong></td>
-                        <td>
+                        <td data-label="#">5</td>
+                        <td data-label="Indikator"><strong>Waktu siklus pesanan hingga dana rilis</strong></td>
+                        <td data-label="Nilai Saat Ini">
                           {avgCycleDays !== null ? `${avgCycleDays} hari` : '-'}
                         </td>
-                        <td>
+                        <td data-label="Pembanding / Catatan Data">
                           Dihitung dari {releasedOrders.length} pesanan yang dananya telah dilepas
                         </td>
                       </tr>
                       <tr>
-                        <td>6</td>
-                        <td><strong>Jumlah & jenis sengketa</strong></td>
-                        <td>{disputes.length} sengketa</td>
-                        <td>
+                        <td data-label="#">6</td>
+                        <td data-label="Indikator"><strong>Jumlah & jenis sengketa</strong></td>
+                        <td data-label="Nilai Saat Ini">{disputes.length} sengketa</td>
+                        <td data-label="Pembanding / Catatan Data">
                           Mutu: {disputeByType.mutu} • Jumlah: {disputeByType.jumlah} • Keterlambatan: {disputeByType.keterlambatan}
                         </td>
                       </tr>

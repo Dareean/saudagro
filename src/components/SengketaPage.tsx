@@ -4,6 +4,15 @@ import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import {
+  ConfirmDialog,
+  ConfirmState,
+  DashAlert,
+  EmptyState,
+  StatusBadge,
+  useDashToast,
+} from './DashKit';
+import { batasPutusanPada, labelStatus, tanggalDanJarak } from '../lib/dashflow';
 import { BusyLabel, SkeletonTable } from './Loading';
 
 type SengketaJenis = 'mutu' | 'jumlah' | 'keterlambatan';
@@ -101,6 +110,8 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
   const [putusanText, setPutusanText] = useState('');
   const [putusanDana, setPutusanDana] = useState<PutusanDana>('DILEPAS');
   const [deciding, setDeciding] = useState(false);
+  const { showToast, toastNode } = useDashToast();
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 
   const loadData = useCallback(async () => {
     if (!mitra) return;
@@ -163,10 +174,10 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
   const handleSubmitDispute = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mitra) return;
-    setErrorMsg(null);
+    
 
     if (!selectedOrderId || !keterangan.trim() || !buktiFotoUrl.trim()) {
-      setErrorMsg(
+      showToast('gagal', 
         'Pilih pesanan, isi keterangan sengketa, dan lampirkan bukti foto.'
       );
       return;
@@ -178,7 +189,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       !['DITAHAN', 'DIKIRIM'].includes(targetOrder.status) ||
       targetOrder.dana?.status !== 'DITAHAN'
     ) {
-      setErrorMsg('Sengketa hanya dapat diajukan untuk pesanan aktif dengan dana ditahan.');
+      showToast('gagal', 'Sengketa hanya dapat diajukan untuk pesanan aktif dengan dana ditahan.');
       return;
     }
 
@@ -199,7 +210,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
 
     if (insErr || !created) {
       setSubmitting(false);
-      setErrorMsg(insErr?.message || 'Gagal mengajukan sengketa.');
+      showToast('gagal', insErr?.message || 'Gagal mengajukan sengketa.');
       return;
     }
 
@@ -213,11 +224,16 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
 
     if (orderErr || !updatedOrder) {
       setSubmitting(false);
-      setErrorMsg(orderErr?.message || 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', orderErr?.message || 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
     setSubmitting(false);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      'Sengketa terkirim. Dana tetap ditahan sampai Ketua memutus, maks 7 hari.'
+    );
     setShowForm(false);
     setKeterangan('');
     setBuktiFotoUrl('');
@@ -227,14 +243,17 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
 
   const handleMarkDiproses = async (disputeId: string) => {
     setDeciding(true);
-    setErrorMsg(null);
+    
     const { error } = await supabase
       .from('sengketa')
       .update({ status: 'DIPROSES' })
       .eq('id', disputeId);
     setDeciding(false);
-    if (error) setErrorMsg(error.message);
-    else await loadData();
+    if (error) showToast('gagal', error.message);
+    else {
+      showToast('berhasil', 'Sengketa ditandai sedang diproses.');
+      await loadData();
+    }
   };
 
   const handleDecideDispute = async (
@@ -243,10 +262,10 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
   ) => {
     e.preventDefault();
     if (!mitra) return;
-    setErrorMsg(null);
+    
 
     if (!putusanText.trim()) {
-      setErrorMsg('Isi ringkasan putusan sengketa.');
+      showToast('gagal', 'Isi ringkasan putusan sengketa.');
       return;
     }
 
@@ -263,7 +282,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
 
     if (sErr) {
       setDeciding(false);
-      setErrorMsg(sErr.message);
+      showToast('gagal', sErr.message);
       return;
     }
 
@@ -275,7 +294,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
         .eq('status', 'DITAHAN');
       if (danaErr) {
         setDeciding(false);
-        setErrorMsg(danaErr.message);
+        showToast('gagal', danaErr.message);
         return;
       }
     }
@@ -290,11 +309,18 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       .maybeSingle();
     if (orderErr || !updatedOrder) {
       setDeciding(false);
-      setErrorMsg(orderErr?.message || 'Status sengketa berubah. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', orderErr?.message || 'Status sengketa berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
     setDeciding(false);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      putusanDana === 'DILEPAS'
+        ? 'Putusan ditetapkan: dana dilepas ke kelompok tani.'
+        : 'Putusan ditetapkan: dana dikembalikan ke peternak.'
+    );
     setPutusanText('');
     await loadData();
   };
@@ -322,18 +348,18 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
       onNavigate={onNavigate}
     >
       {errorMsg && (
-        <div
-          className="dash-card"
-          style={{
-            borderColor: 'var(--danger)',
-            backgroundColor: 'var(--danger-bg)',
-            color: 'var(--danger)',
-            marginBottom: '16px',
-          }}
-        >
-          {errorMsg}
-        </div>
+        <DashAlert
+          pesan={`Data belum bisa dimuat: ${errorMsg}`}
+          onRetry={loadData}
+          onTutup={() => setErrorMsg(null)}
+        />
       )}
+      {toastNode}
+      <ConfirmDialog
+        state={confirm}
+        busy={deciding || submitting}
+        onTutup={() => setConfirm(null)}
+      />
 
       {loading ? (
         <SkeletonTable label="Memuat data sengketa…" />
@@ -352,7 +378,12 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
           </a>
 
           {!detailDispute ? (
-            <div className="dash-empty">Data sengketa tidak ditemukan.</div>
+            <EmptyState
+              judul="Sengketa tidak ditemukan"
+              isi="Data sengketa ini mungkin sudah berubah. Kembali ke daftar untuk melihat sengketa yang tercatat."
+              labelAksi="Kembali ke daftar sengketa"
+              onAksi={() => onNavigate('/sengketa')}
+            />
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <section className="dash-card">
@@ -362,17 +393,11 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                       Sengketa Pesanan {detailDispute.pesanan?.kode ?? '-'}
                     </h1>
                     <p className="field-hint">
-                      Jenis: <strong>{detailDispute.jenis}</strong> • Diajukan{' '}
-                      {formatDate(detailDispute.dibuat_pada)}
+                      Jenis: <strong>{labelStatus(detailDispute.jenis)}</strong>{' '}
+                      • Diajukan {tanggalDanJarak(detailDispute.dibuat_pada)}
                     </p>
                   </div>
-                  <span
-                    className={`dash-status-badge ${
-                      detailDispute.status === 'DIPUTUS' ? 'accent' : 'danger'
-                    }`}
-                  >
-                    {detailDispute.status}
-                  </span>
+                  <StatusBadge status={detailDispute.status} />
                 </div>
 
                 {detailDispute.status !== 'DIPUTUS' && (
@@ -382,7 +407,15 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                   >
                     <Clock size={20} color="#FFA000" aria-hidden="true" style={{ flexShrink: 0 }} />
                     <p>
-                      {getDeadlineInfo(detailDispute.dibuat_pada).label}. Dana tetap ditahan sampai ada putusan Ketua.
+                      {getDeadlineInfo(detailDispute.dibuat_pada).label}
+                      {(() => {
+                        const batas = batasPutusanPada(detailDispute.dibuat_pada);
+                        return batas
+                          ? `, batas putusan ${tanggalDanJarak(batas)}`
+                          : '';
+                      })()}
+                      . Dana {formatRupiah(detailDispute.pesanan?.harga_total ?? 0)}{' '}
+                      tetap ditahan sampai ada putusan Ketua.
                     </p>
                   </div>
                 )}
@@ -391,13 +424,13 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                   <div className="summary-row">
                     <span className="summary-key">Status pesanan</span>
                     <span className="summary-val">
-                      {detailDispute.pesanan?.status ?? '-'}
+                      {labelStatus(detailDispute.pesanan?.status)}
                     </span>
                   </div>
                   <div className="summary-row">
                     <span className="summary-key">Status dana</span>
                     <span className="summary-val">
-                      {detailDispute.pesanan?.dana?.status ?? 'DITAHAN'} (
+                      {labelStatus(detailDispute.pesanan?.dana?.status ?? 'DITAHAN')} (
                       {formatRupiah(detailDispute.pesanan?.harga_total ?? 0)})
                     </span>
                   </div>
@@ -444,7 +477,52 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                   )}
 
                   <form
-                    onSubmit={(e) => handleDecideDispute(e, detailDispute)}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!putusanText.trim()) {
+                        showToast('gagal', 'Isi ringkasan putusan sengketa.');
+                        return;
+                      }
+                      setConfirm({
+                        judul: 'Tetapkan putusan ini?',
+                        isi: (
+                          <>
+                            <p>
+                              {putusanDana === 'DILEPAS'
+                                ? 'Dana dilepas ke kelompok tani dan pesanan ditutup sebagai selesai.'
+                                : 'Dana dikembalikan ke peternak dan pesanan dibatalkan.'}{' '}
+                              Putusan ini final untuk sengketa{' '}
+                              {detailDispute.pesanan?.kode ?? '-'}.
+                            </p>
+                            <div className="dash-dialog-summary">
+                              <div>
+                                <span>Dana yang diputus</span>
+                                <strong>
+                                  {formatRupiah(
+                                    detailDispute.pesanan?.harga_total ?? 0
+                                  )}
+                                </strong>
+                              </div>
+                              <div>
+                                <span>Arah dana</span>
+                                <strong>{labelStatus(putusanDana)}</strong>
+                              </div>
+                              <div>
+                                <span>Ringkasan</span>
+                                <strong>{putusanText.trim()}</strong>
+                              </div>
+                            </div>
+                          </>
+                        ),
+                        labelKonfirmasi: 'Ya, tetapkan putusan',
+                        nada: putusanDana === 'DIKEMBALIKAN' ? 'bahaya' : 'biasa',
+                        onKonfirmasi: () =>
+                          handleDecideDispute(
+                            { preventDefault: () => {} } as React.FormEvent,
+                            detailDispute
+                          ),
+                      });
+                    }}
                     className="form-grid"
                   >
                     <div className="field-group">
@@ -520,7 +598,49 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
 
           {showForm && (
             <form
-              onSubmit={handleSubmitDispute}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!selectedOrderId || !keterangan.trim() || !buktiFotoUrl.trim()) {
+                  showToast(
+                    'gagal',
+                    'Pilih pesanan, isi keterangan sengketa, dan lampirkan bukti foto.'
+                  );
+                  return;
+                }
+                const target = orders.find((o) => o.id === selectedOrderId);
+                setConfirm({
+                  judul: `Ajukan sengketa ${target?.kode ?? ''}?`,
+                  isi: (
+                    <>
+                      <p>
+                        Dana{' '}
+                        <strong>{formatRupiah(target?.harga_total ?? 0)}</strong>{' '}
+                        tetap ditahan selama sengketa berjalan. Ketua memutus
+                        maks 7 hari sejak diajukan, lalu dana mengikuti putusan.
+                      </p>
+                      <div className="dash-dialog-summary">
+                        <div>
+                          <span>Jenis</span>
+                          <strong>{labelStatus(jenis)}</strong>
+                        </div>
+                        <div>
+                          <span>Keterangan</span>
+                          <strong>{keterangan.trim()}</strong>
+                        </div>
+                        <div>
+                          <span>Bukti foto</span>
+                          <strong>{buktiFotoUrl.trim()}</strong>
+                        </div>
+                      </div>
+                    </>
+                  ),
+                  labelKonfirmasi: 'Ya, kirim sengketa',
+                  onKonfirmasi: () =>
+                    handleSubmitDispute({
+                      preventDefault: () => {},
+                    } as React.FormEvent),
+                });
+              }}
               className="dash-card"
               style={{ marginBottom: '24px' }}
             >
@@ -542,7 +662,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                       <option value="">-- Pilih pesanan --</option>
                       {orders.map((o) => (
                         <option key={o.id} value={o.id}>
-                          {o.kode} ({o.status}) — {formatRupiah(o.harga_total)}
+                          {o.kode} ({labelStatus(o.status)}) — {formatRupiah(o.harga_total)}
                         </option>
                       ))}
                     </select>
@@ -617,7 +737,16 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
           )}
 
           {disputes.length === 0 ? (
-            <div className="dash-empty">Belum ada sengketa yang tercatat.</div>
+            <EmptyState
+              judul="Belum ada sengketa"
+              isi={
+                isAdmin
+                  ? 'Sengketa yang diajukan mitra akan antre di sini dengan tenggat putusan 7 hari.'
+                  : 'Bila jagung tidak sesuai mutu atau jumlah, ajukan sengketa dari pesanan yang dananya masih ditahan, lengkap dengan bukti foto.'
+              }
+              labelAksi={isAdmin ? undefined : 'Ajukan sengketa'}
+              onAksi={isAdmin ? undefined : () => setShowForm(true)}
+            />
           ) : (
             <div className="dash-card">
               <div className="dash-table-wrap">
@@ -636,28 +765,27 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                       const deadline = getDeadlineInfo(d.dibuat_pada);
                       return (
                         <tr key={d.id}>
-                          <td>
+                          <td data-label="Pesanan">
                             <strong>{d.pesanan?.kode ?? '-'}</strong>
                             <div className="field-hint">
                               {formatDate(d.dibuat_pada)}
                             </div>
                           </td>
-                          <td>{d.jenis}</td>
-                          <td>
+                          <td data-label="Jenis">{labelStatus(d.jenis)}</td>
+                          <td data-label="Tenggat 7 Hari">
                             {d.status === 'DIPUTUS'
                               ? 'Selesai diputus'
-                              : deadline.label}
+                              : `${deadline.label}${(() => {
+                                  const batas = batasPutusanPada(d.dibuat_pada);
+                                  return batas
+                                    ? ` (batas ${tanggalDanJarak(batas)})`
+                                    : '';
+                                })()}`}
                           </td>
-                          <td>
-                            <span
-                              className={`dash-status-badge ${
-                                d.status === 'DIPUTUS' ? 'accent' : 'danger'
-                              }`}
-                            >
-                              {d.status}
-                            </span>
+                          <td data-label="Status">
+                            <StatusBadge status={d.status} />
                           </td>
-                          <td>
+                          <td data-label="Aksi">
                             <button
                               type="button"
                               className="dash-outline-btn"

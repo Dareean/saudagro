@@ -37,6 +37,8 @@ function seedDb(): Record<string, Row[]> {
       { id: TERNAK1, user_id: TERNAK1, jenis: 'peternak', nama: 'Kandang Contoh Mamboro', email: 'peternak@contoh.saudagro.id', hp: '081100000201', kabupaten: 'Kota Palu', kecamatan: 'Palu Utara', desa: 'Mamboro', status_verifikasi: 'terverifikasi', kapasitas: '2000 ekor / 6000 kg per bulan', catatan: 'Data contoh', dibuat_pada: daysAgo(35) },
       { id: TERNAK2, user_id: TERNAK2, jenis: 'peternak', nama: 'Kandang Contoh Tondo', email: 'peternak2@contoh.saudagro.id', hp: '081100000202', kabupaten: 'Kota Palu', kecamatan: 'Mantikulore', desa: 'Tondo', status_verifikasi: 'menunggu', kapasitas: '1200 ekor / 3600 kg per bulan', catatan: 'Data contoh', dibuat_pada: daysAgo(2) },
       { id: ADMIN, user_id: ADMIN, jenis: 'admin', nama: 'Admin Contoh Saudagro', email: 'admin@contoh.saudagro.id', hp: '081100000901', kabupaten: 'Kota Palu', kecamatan: 'Palu Selatan', desa: null, status_verifikasi: 'terverifikasi', kapasitas: null, catatan: 'Data contoh', dibuat_pada: daysAgo(60) },
+      // Admin kedua contoh: penyetuju harga referensi harus pengurus lain.
+      { id: 'demo-admin-2', user_id: 'demo-admin-2', jenis: 'admin', nama: 'Ketua Contoh Saudagro', email: 'ketua@contoh.saudagro.id', hp: '081100000902', kabupaten: 'Kota Palu', kecamatan: 'Palu Selatan', desa: null, status_verifikasi: 'terverifikasi', kapasitas: null, catatan: 'Data contoh', dibuat_pada: daysAgo(60) },
     ],
     lot: [
       { id: 'demo-lot-1', mitra_id: TANI1, kode: 'LOT-CONTOH-001', asal: 'Lolu, Sigi Biromaru', tanggal_panen: dateOnly(daysAgo(6)), kadar_air: 14.5, kuantitas_kg: 8000, sisa_kg: 5000, lokasi_gudang: 'Gudang kelompok, Lolu', jadwal_tersedia: 'Siap kirim minggu ini', status: 'aktif', dibuat_pada: daysAgo(5) },

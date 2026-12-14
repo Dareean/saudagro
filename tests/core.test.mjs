@@ -5,6 +5,10 @@ import {
   sengketaLewatBatas, komposisiPakan, isValidIndonesianPhone, isPositiveNumber,
   kadarAirWajar,
 } from '../src/lib/core.ts';
+import {
+  frasaHari, labelStatus, langkahAdmin, langkahPetani, langkahPeternak,
+  rilisDanaPada, tanggalDanJarak,
+} from '../src/lib/dashflow.ts';
 
 test('harga tiga angka: margin 5% terpisah', () => {
   const h = hitungHarga(5500);
@@ -76,4 +80,121 @@ test('angka positif dan kadar air', () => {
   assert.equal(isPositiveNumber(''), false);
   assert.equal(kadarAirWajar(14.5), true);
   assert.equal(kadarAirWajar(25), false);
+});
+
+// ---- Dashboard: langkah berikutnya dari data nyata ----
+const SEKARANG = new Date('2026-12-14T09:00:00');
+
+test('label status manusiawi, bukan kode database', () => {
+  assert.equal(labelStatus('DITAHAN'), 'Dana ditahan');
+  assert.equal(labelStatus('DIKIRIM'), 'Sedang dikirim');
+  assert.equal(labelStatus('menunggu'), 'Menunggu verifikasi');
+  assert.equal(labelStatus(null), '-');
+});
+
+test('frasa tanggal dan jarak hari', () => {
+  assert.equal(frasaHari('2026-12-14T20:00:00', SEKARANG), 'hari ini');
+  assert.equal(frasaHari('2026-12-15T08:00:00', SEKARANG), 'besok');
+  assert.equal(frasaHari('2026-12-16T08:00:00', SEKARANG), '2 hari lagi');
+  assert.equal(frasaHari('2026-12-12T08:00:00', SEKARANG), '2 hari lalu');
+  assert.match(tanggalDanJarak('2026-12-17T08:00:00', SEKARANG), /17 Des, 3 hari lagi/);
+  assert.equal(rilisDanaPada('2026-12-12T08:00:00.000Z'), '2026-12-15T08:00:00.000Z');
+});
+
+test('petani: pesanan belum konfirmasi jadi langkah pertama', () => {
+  const l = langkahPetani(
+    [{ kode: 'PSN-1', status: 'DITAHAN', kuantitasKg: 3000, hargaPetani: 16500000, taniKonfirmasiPada: null, danaStatus: 'DITAHAN', serahTerimaPada: null }],
+    [{ kode: 'LOT-1', status: 'aktif', sisaKg: 5000 }],
+    SEKARANG
+  );
+  assert.equal(l.nada, 'mendesak');
+  assert.match(l.judul, /Konfirmasi pesanan PSN-1/);
+  assert.equal(l.tujuan, '/tani/pesanan');
+});
+
+test('petani: sengketa mendahului info rilis, rilis tetap disebut', () => {
+  const l = langkahPetani(
+    [
+      { kode: 'PSN-2', status: 'DIKIRIM', kuantitasKg: 3000, hargaPetani: 16500000, taniKonfirmasiPada: '2026-12-10', danaStatus: 'DITAHAN', serahTerimaPada: '2026-12-12T08:00:00' },
+      { kode: 'PSN-3', status: 'SENGKETA', kuantitasKg: 2000, hargaPetani: 11000000, taniKonfirmasiPada: '2026-12-05', danaStatus: 'DITAHAN', serahTerimaPada: null },
+    ],
+    [{ kode: 'LOT-1', status: 'aktif', sisaKg: 5000 }, { kode: 'LOT-0', status: 'habis', sisaKg: 0 }],
+    SEKARANG
+  );
+  assert.match(l.judul, /ditahan sengketa/);
+  assert.ok(l.juga.some((j) => /rilis 15 Des, besok/.test(j)), l.juga.join(' | '));
+  assert.ok(l.juga.some((j) => /LOT-0 sudah habis/.test(j)));
+});
+
+test('petani: tenang bila tidak ada yang mendesak, kosong bila lot habis semua', () => {
+  const tenang = langkahPetani([], [{ kode: 'LOT-1', status: 'aktif', sisaKg: 5000 }], SEKARANG);
+  assert.equal(tenang.nada, 'tenang');
+  assert.match(tenang.isi, /5\.000 kg/);
+  const kosong = langkahPetani([], [{ kode: 'LOT-0', status: 'habis', sisaKg: 0 }], SEKARANG);
+  assert.match(kosong.judul, /Stok lot sedang kosong/);
+  assert.equal(kosong.tujuan, '/tani/lot');
+});
+
+test('peternak: kiriman perlu konfirmasi terima dengan tenggat', () => {
+  const l = langkahPeternak(
+    [{ id: 'p2', kode: 'PSN-2', status: 'DIKIRIM', kuantitasKg: 3000, hargaTotal: 17325000, danaStatus: 'DITAHAN', tanggalKirimTerakhir: '2026-12-12' }],
+    { jumlah: 1, totalKg: 6000 },
+    SEKARANG
+  );
+  assert.equal(l.nada, 'mendesak');
+  assert.match(l.judul, /Konfirmasi terima PSN-2/);
+  assert.match(l.isi, /15 Des, besok/);
+  assert.equal(l.tujuan, '/peternak/pesanan/p2');
+});
+
+test('peternak: belum transfer, lalu komitmen kosong, lalu tenang', () => {
+  const transfer = langkahPeternak(
+    [{ id: 'p4', kode: 'PSN-4', status: 'DIBUAT', kuantitasKg: 1500, hargaTotal: 8662500, danaStatus: null, tanggalKirimTerakhir: null }],
+    { jumlah: 1, totalKg: 3600 },
+    SEKARANG
+  );
+  assert.match(transfer.judul, /Selesaikan pembayaran PSN-4/);
+  const komitmen = langkahPeternak([], { jumlah: 0, totalKg: 0 }, SEKARANG);
+  assert.match(komitmen.judul, /Buat komitmen/);
+  const tenang = langkahPeternak([], { jumlah: 1, totalKg: 6000 }, SEKARANG);
+  assert.equal(tenang.nada, 'tenang');
+  assert.equal(tenang.tujuan, '/peternak/katalog');
+});
+
+test('admin: sengketa dekat tenggat mendahului verifikasi mitra', () => {
+  const l = langkahAdmin({
+    mitraMenunggu: [{ nama: 'Kandang Contoh Tondo', dibuatPada: '2026-12-12T08:00:00' }],
+    sengketaTerbuka: [{ id: 's1', kodePesanan: 'PSN-3', jenis: 'mutu', dibuatPada: '2026-12-09T08:00:00', hargaTotal: 11550000 }],
+    danaRilis: [{ kode: 'PSN-2', jumlah: 16500000, serahTerimaPada: '2026-12-12T08:00:00' }],
+    kebutuhanKg: 9600,
+    stokKg: 11000,
+  }, SEKARANG);
+  assert.equal(l.nada, 'mendesak');
+  assert.match(l.judul, /Putus sengketa PSN-3/);
+  assert.match(l.isi, /Batas putusan Ketua 16 Des, 2 hari lagi/);
+  assert.equal(l.tujuan, '/sengketa/s1');
+  assert.ok(l.juga.some((j) => /menunggu verifikasi/.test(j)));
+  assert.ok(l.juga.some((j) => /rilis otomatis 15 Des, besok/.test(j)));
+});
+
+test('admin: verifikasi dulu bila sengketa masih jauh, tenang bila antrean kosong', () => {
+  const verif = langkahAdmin({
+    mitraMenunggu: [{ nama: 'Poktan Baru', dibuatPada: '2026-12-13T08:00:00' }],
+    sengketaTerbuka: [{ id: 's2', kodePesanan: 'PSN-9', jenis: 'jumlah', dibuatPada: '2026-12-13T08:00:00', hargaTotal: 1000000 }],
+    danaRilis: [],
+    kebutuhanKg: 1000,
+    stokKg: 5000,
+  }, SEKARANG);
+  assert.match(verif.judul, /Verifikasi Poktan Baru/);
+  const tenang = langkahAdmin(
+    { mitraMenunggu: [], sengketaTerbuka: [], danaRilis: [], kebutuhanKg: 1000, stokKg: 5000 },
+    SEKARANG
+  );
+  assert.equal(tenang.nada, 'tenang');
+  const kurang = langkahAdmin(
+    { mitraMenunggu: [], sengketaTerbuka: [], danaRilis: [], kebutuhanKg: 9000, stokKg: 5000 },
+    SEKARANG
+  );
+  assert.match(kurang.judul, /Stok belum menutup kebutuhan/);
+  assert.match(kurang.isi, /Kekurangan 4\.000 kg/);
 });

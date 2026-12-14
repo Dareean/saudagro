@@ -12,6 +12,16 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
 import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import {
+  ConfirmDialog,
+  ConfirmState,
+  DashAlert,
+  EmptyState,
+  NextStepPanel,
+  StatusBadge,
+  useDashToast,
+} from './DashKit';
+import { labelStatus, langkahPeternak, sapaanTanggal } from '../lib/dashflow';
 import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
 
 interface KomitmenRow {
@@ -183,6 +193,9 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   const [kadarAirPeriksa, setKadarAirPeriksa] = useState('');
   const [kebersihanPeriksa, setKebersihanPeriksa] = useState('Bersih, tanpa jamur');
   const [confirmSaving, setConfirmSaving] = useState(false);
+  const { showToast, toastNode } = useDashToast();
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [dialogBusy, setDialogBusy] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!mitra) return;
@@ -308,10 +321,10 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   const handleSaveKomitmen = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mitra) return;
-    setErrorMsg(null);
+    
     const vol = Number(komVolume);
     if (!(vol > 0) || !komJadwal.trim() || !komMutu.trim()) {
-      setErrorMsg('Volume (lebih dari 0), jadwal, dan spesifikasi mutu wajib diisi.');
+      showToast('gagal', 'Volume (lebih dari 0), jadwal, dan spesifikasi mutu wajib diisi.');
       return;
     }
 
@@ -326,44 +339,50 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
     setKomSaving(false);
 
     if (error) {
-      setErrorMsg(error.message);
+      showToast('gagal', error.message);
       return;
     }
 
     setKomVolume('');
     setKomJadwal('');
     setShowKomitmenForm(false);
+    showToast(
+      'berhasil',
+      `Komitmen ${formatNumber(vol)} kg tercatat. Admin dan kelompok tani bisa menyiapkan pasokannya.`
+    );
     await loadData();
   };
 
   const handleCancelKomitmen = async (id: string) => {
-    setErrorMsg(null);
+    
     const { error } = await supabase
       .from('komitmen')
       .update({ status: 'batal' })
       .eq('id', id);
     if (error) {
-      setErrorMsg(error.message);
+      showToast('gagal', error.message);
       return;
     }
+    setConfirm(null);
+    showToast('berhasil', 'Komitmen dibatalkan.');
     await loadData();
   };
 
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!mitra || !orderingLot) return;
-    setErrorMsg(null);
+    
 
     const qty = Number(orderQtyKg);
     if (!(qty > 0) || qty > Number(orderingLot.sisa_kg)) {
-      setErrorMsg(
+      showToast('gagal', 
         `Kuantitas harus antara 1 kg dan ${formatNumber(orderingLot.sisa_kg)} kg.`
       );
       return;
     }
 
     if (!latestRefPrice || !(refFarmerPerKg > 0)) {
-      setErrorMsg('Harga referensi belum ditetapkan oleh admin.');
+      showToast('gagal', 'Harga referensi belum ditetapkan oleh admin.');
       return;
     }
 
@@ -393,11 +412,16 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
     if (orderErr || !createdOrder) {
       setOrderCreating(false);
-      setErrorMsg(orderErr?.message || 'Gagal membuat pesanan.');
+      showToast('gagal', orderErr?.message || 'Gagal membuat pesanan.');
       return;
     }
 
     setOrderCreating(false);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Pesanan ${orderCode} dibuat. Selesaikan transfer agar dana ditahan dan jagung bisa dikirim.`
+    );
     setOrderingLot(null);
     setOrderQtyKg('');
     setOrderKomitmenId('');
@@ -406,9 +430,9 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   };
 
   const handleRecordTransfer = async (order: PesananRow) => {
-    setErrorMsg(null);
+    
     if (order.status !== 'DIBUAT') {
-      setErrorMsg('Transfer hanya dapat dicatat untuk pesanan yang baru dibuat.');
+      showToast('gagal', 'Transfer hanya dapat dicatat untuk pesanan yang baru dibuat.');
       return;
     }
 
@@ -431,11 +455,11 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
           .single();
 
     if (danaResult.error) {
-      setErrorMsg(danaResult.error.message);
+      showToast('gagal', danaResult.error.message);
       return;
     }
     if (!danaResult.data) {
-      setErrorMsg('Dana tidak dapat ditahan. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', 'Dana tidak dapat ditahan. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
@@ -447,29 +471,34 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       .select('id')
       .maybeSingle();
     if (oErr) {
-      setErrorMsg(oErr.message);
+      showToast('gagal', oErr.message);
       return;
     }
     if (!updatedOrder) {
-      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Transfer ${order.kode} tercatat, dana ${formatRupiah(order.harga_total)} ditahan. Kelompok tani bisa mengirim jagungnya.`
+    );
     await loadData();
   };
 
   const handleConfirmReceipt = async (e: React.FormEvent, order: PesananRow) => {
     e.preventDefault();
-    setErrorMsg(null);
+    
     const weight = Number(beratTimbang);
 
     if (order.status !== 'DIKIRIM' || order.dana?.status !== 'DITAHAN') {
-      setErrorMsg('Konfirmasi terima hanya tersedia setelah pengiriman dan dana ditahan.');
+      showToast('gagal', 'Konfirmasi terima hanya tersedia setelah pengiriman dan dana ditahan.');
       return;
     }
 
     if (!(weight > 0) || !fotoTerimaUrl.trim() || !beritaAcaraUrl.trim()) {
-      setErrorMsg(
+      showToast('gagal', 
         'Berat timbang, foto serah terima, dan berita acara wajib diisi.'
       );
       return;
@@ -487,7 +516,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
     if (stErr) {
       setConfirmSaving(false);
-      setErrorMsg(stErr.message);
+      showToast('gagal', stErr.message);
       return;
     }
 
@@ -501,12 +530,12 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
     if (oErr) {
       setConfirmSaving(false);
-      setErrorMsg(oErr.message);
+      showToast('gagal', oErr.message);
       return;
     }
     if (!updatedOrder) {
       setConfirmSaving(false);
-      setErrorMsg('Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
+      showToast('gagal', 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
       return;
     }
 
@@ -518,18 +547,43 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
         .eq('status', 'DITAHAN');
       if (danaErr) {
         setConfirmSaving(false);
-        setErrorMsg(danaErr.message);
+        showToast('gagal', danaErr.message);
         return;
       }
     }
 
     setConfirmSaving(false);
+    setConfirm(null);
+    showToast(
+      'berhasil',
+      `Penerimaan ${order.kode} terkonfirmasi. Dana dilepas ke kelompok tani.`
+    );
     setBeratTimbang('');
     setFotoTerimaUrl('');
     setBeritaAcaraUrl('');
     setKadarAirPeriksa('');
     await loadData();
   };
+
+  const langkah = langkahPeternak(
+    orders.map((o) => ({
+      id: o.id,
+      kode: o.kode,
+      status: o.status,
+      kuantitasKg: Number(o.kuantitas_kg),
+      hargaTotal: Number(o.harga_total),
+      danaStatus: o.dana?.status ?? null,
+      tanggalKirimTerakhir:
+        o.pengiriman.length > 0
+          ? o.pengiriman.reduce(
+              (a, b) => (b.tanggal_kirim > a ? b.tanggal_kirim : a),
+              o.pengiriman[0].tanggal_kirim
+            )
+          : null,
+    })),
+    { jumlah: activeCommitments.length, totalKg: activeCommitmentKg }
+  );
+  const hariIni = sapaanTanggal();
 
   const detailOrderId = currentPath.startsWith('/peternak/pesanan/')
     ? currentPath.replace('/peternak/pesanan/', '')
@@ -554,18 +608,18 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       onNavigate={onNavigate}
     >
       {errorMsg && (
-        <div
-          className="dash-card"
-          style={{
-            borderColor: 'var(--danger)',
-            backgroundColor: 'var(--danger-bg)',
-            color: 'var(--danger)',
-            marginBottom: '16px',
-          }}
-        >
-          {errorMsg}
-        </div>
+        <DashAlert
+          pesan={`Data belum bisa dimuat: ${errorMsg}`}
+          onRetry={loadData}
+          onTutup={() => setErrorMsg(null)}
+        />
       )}
+      {toastNode}
+      <ConfirmDialog
+        state={confirm}
+        busy={dialogBusy || confirmSaving || orderCreating}
+        onTutup={() => setConfirm(null)}
+      />
 
       {loading ? (
         <><SkeletonCards label="Memuat data peternak" /><SkeletonTable label="Memuat data peternak…" /></>
@@ -573,136 +627,136 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
         <>
           {activeSection === 'ringkasan' && (
             <div>
-              <div className="dash-header-row">
-                <div>
-                  <h1 className="dash-title">Ringkasan Peternak</h1>
-                  <p className="section-desc">
-                    Pantau komitmen kebutuhan jagung, pesanan berjalan, dan harga efektif bulan ini.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => onNavigate('/peternak/katalog')}
-                >
-                  Lihat Katalog Lot
-                </button>
+              <div className="dash-hello">
+                <p className="dash-hello-date">{hariIni}</p>
+                <h1 className="dash-title">
+                  Halo{mitra ? `, ${mitra.nama}` : ''}
+                </h1>
+                <p className="section-desc">
+                  Ini keadaan komitmen, pesanan, dan harga jagung kandang Anda
+                  hari ini.
+                </p>
               </div>
 
-              <div className="dash-grid-asymmetric">
+              <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+
+              <div className="dash-facts">
                 <section className="dash-card-primary">
-                  <p className="section-eyebrow" style={{ color: '#FFA000' }}>
-                    Komitmen Aktif
-                  </p>
-                  <div className="dash-kpi-value" style={{ marginBottom: '6px' }}>
+                  <p className="dash-fact-label">Komitmen aktif</p>
+                  <div className="dash-fact-value">
                     {formatNumber(activeCommitmentKg)} kg
                   </div>
-                  <p style={{ color: 'rgba(255,255,255,0.88)', fontSize: '0.92rem' }}>
-                    Tercatat dalam {activeCommitments.length} komitmen aktif.
+                  <p className="dash-fact-context">
+                    {activeCommitments.length > 0
+                      ? `Tercatat dalam ${activeCommitments.length} komitmen. Admin dan kelompok tani menyiapkan pasokan mengikuti jadwal Anda.`
+                      : 'Belum ada komitmen aktif. Buat komitmen agar kebutuhan kandang Anda terlihat admin dan kelompok tani.'}
                   </p>
-                  <div style={{ marginTop: '16px' }}>
+                  <div className="dash-fact-action">
                     <button
                       type="button"
                       className="btn-primary"
                       onClick={() => onNavigate('/peternak/komitmen')}
                     >
-                      Kelola Komitmen
+                      Kelola komitmen
                     </button>
                   </div>
                 </section>
 
                 <section className="dash-card">
-                  <p className="section-eyebrow">Harga Efektif Bulan Ini vs Baseline</p>
-                  <div className="dash-kpi-value" style={{ marginBottom: '6px' }}>
+                  <p className="dash-fact-label">Harga jagung bulan ini</p>
+                  <div className="dash-fact-value">
                     {effectivePricePerKg !== null
                       ? `${formatRupiah(effectivePricePerKg)} / kg`
                       : 'Belum ada transaksi'}
                   </div>
-                  <p className="section-desc" style={{ fontSize: '0.9rem' }}>
-                    Acuan baseline referensi:{' '}
+                  <p className="dash-fact-context">
+                    {effectivePricePerKg !== null
+                      ? `Harga efektif dari ${formatNumber(monthTotalKg)} kg pesanan bulan ini. `
+                      : 'Harga efektif muncul setelah pesanan pertama bulan ini. '}
+                    Acuan harga total saat ini:{' '}
                     <strong>
                       {refTotalPerKg > 0
                         ? `${formatRupiah(refTotalPerKg)} / kg`
-                        : 'Belum ditetapkan'}
+                        : 'belum ditetapkan admin'}
                     </strong>
+                    {refTotalPerKg > 0 &&
+                      ` (petani ${formatRupiah(refFarmerPerKg)} + margin ${formatRupiah(refMarginPerKg)})`}
+                    .
                   </p>
+                  <div className="dash-fact-action">
+                    <button
+                      type="button"
+                      className="dash-outline-btn"
+                      onClick={() => onNavigate('/peternak/katalog')}
+                    >
+                      Lihat katalog lot
+                    </button>
+                  </div>
                 </section>
               </div>
 
-              <section className="dash-card">
+              <section>
                 <div className="dash-header-row" style={{ marginBottom: '14px' }}>
                   <div>
-                    <h2 style={{ fontSize: '1.15rem' }}>Pesanan Berjalan</h2>
-                    <p className="section-desc" style={{ fontSize: '0.88rem' }}>
-                      {runningOrders.length} pesanan aktif dari {orders.length} total pesanan.
+                    <h2 className="dash-section-title">Pesanan Anda</h2>
+                    <p className="section-desc" style={{ fontSize: '0.9rem' }}>
+                      {orders.length === 0
+                        ? 'Belum ada pesanan.'
+                        : `${runningOrders.length} pesanan berjalan dari ${orders.length} total pesanan.`}
                     </p>
                   </div>
                 </div>
 
                 {orders.length === 0 ? (
-                  <div className="dash-empty">
-                    Belum ada pesanan. Buka katalog lot untuk membuat pesanan jagung.
-                  </div>
+                  <EmptyState
+                    judul="Belum ada pesanan"
+                    isi="Buka katalog lot untuk memesan jagung. Harga petani, margin, dan harga total tampil terpisah sebelum Anda sepakat."
+                    labelAksi="Buka katalog lot"
+                    onAksi={() => onNavigate('/peternak/katalog')}
+                  />
                 ) : (
-                  <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Kode</th>
-                          <th>Lot</th>
-                          <th>Kuantitas</th>
-                          <th>Rincian Harga</th>
-                          <th>Status</th>
-                          <th>Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {orders.map((order) => (
-                          <tr key={order.id}>
-                            <td>
-                              <strong>{order.kode}</strong>
-                            </td>
-                            <td>{order.lot?.kode ?? '-'}</td>
-                            <td>{formatNumber(order.kuantitas_kg)} kg</td>
-                            <td>
-                              <div>Petani: {formatRupiah(order.harga_petani)}</div>
-                              <div className="field-hint">
-                                Margin: {formatRupiah(order.margin)} • Total:{' '}
-                                {formatRupiah(order.harga_total)}
-                              </div>
-                            </td>
-                            <td>
-                              <span className="dash-status-badge highlight">
-                                {order.status}
-                              </span>
-                              {getDayTwoReminder(order) && (
-                                <div
-                                  className="field-hint"
-                                  style={{
-                                    color: 'var(--danger)',
-                                    fontWeight: 600,
-                                    marginTop: '4px',
-                                  }}
-                                >
-                                  {getDayTwoReminder(order)}
-                                </div>
-                              )}
-                            </td>
-                            <td>
-                              <button
-                                type="button"
-                                className="dash-outline-btn"
-                                onClick={() =>
-                                  onNavigate(`/peternak/pesanan/${order.id}`)
-                                }
-                              >
-                                Detail
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="dash-list">
+                    {orders.map((order) => (
+                      <article key={order.id} className="dash-row-card">
+                        <div className="dash-row-top">
+                          <span className="dash-row-code">{order.kode}</span>
+                          <StatusBadge status={order.status} />
+                        </div>
+                        <p className="dash-row-meta">
+                          Lot {order.lot?.kode ?? '-'} •{' '}
+                          {formatNumber(order.kuantitas_kg)} kg • total{' '}
+                          {formatRupiah(order.harga_total)} (petani{' '}
+                          {formatRupiah(order.harga_petani)} + margin{' '}
+                          {formatRupiah(order.margin)})
+                        </p>
+                        {getDayTwoReminder(order) && (
+                          <p className="dash-urgent-note">
+                            {getDayTwoReminder(order)}. Konfirmasi terima
+                            sebelum dana rilis otomatis.
+                          </p>
+                        )}
+                        <div className="dash-row-actions">
+                          <button
+                            type="button"
+                            className={
+                              order.status === 'DIKIRIM' ||
+                              order.status === 'DIBUAT'
+                                ? 'btn-primary'
+                                : 'dash-outline-btn'
+                            }
+                            onClick={() =>
+                              onNavigate(`/peternak/pesanan/${order.id}`)
+                            }
+                          >
+                            {order.status === 'DIKIRIM'
+                              ? 'Konfirmasi terima'
+                              : order.status === 'DIBUAT'
+                              ? 'Selesaikan pembayaran'
+                              : 'Lihat detail'}
+                          </button>
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 )}
               </section>
@@ -802,7 +856,12 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
               )}
 
               {commitments.length === 0 ? (
-                <div className="dash-empty">Belum ada komitmen yang dibuat.</div>
+                <EmptyState
+                  judul="Belum ada komitmen"
+                  isi="Komitmen memberi tahu admin dan kelompok tani berapa jagung yang Anda butuhkan dan kapan, supaya pasokan disiapkan."
+                  labelAksi="Buat komitmen pertama"
+                  onAksi={() => setShowKomitmenForm(true)}
+                />
               ) : (
                 <div className="dash-card">
                   <div className="dash-table-wrap">
@@ -819,26 +878,42 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                       <tbody>
                         {commitments.map((k) => (
                           <tr key={k.id}>
-                            <td>
+                            <td data-label="Volume">
                               <strong>{formatNumber(k.volume_kg)} kg</strong>
                             </td>
-                            <td>{k.jadwal}</td>
-                            <td>{k.spesifikasi_mutu}</td>
-                            <td>
-                              <span
-                                className={`dash-status-badge ${
-                                  k.status === 'aktif' ? 'accent' : ''
-                                }`}
-                              >
-                                {k.status}
-                              </span>
+                            <td data-label="Jadwal">{k.jadwal}</td>
+                            <td data-label="Spesifikasi Mutu">{k.spesifikasi_mutu}</td>
+                            <td data-label="Status">
+                              <StatusBadge status={k.status} />
                             </td>
-                            <td>
+                            <td data-label="Aksi">
                               {k.status === 'aktif' && (
                                 <button
                                   type="button"
                                   className="dash-outline-btn"
-                                  onClick={() => handleCancelKomitmen(k.id)}
+                                  onClick={() =>
+                                    setConfirm({
+                                      judul: 'Batalkan komitmen ini?',
+                                      isi: (
+                                        <p>
+                                          Komitmen{' '}
+                                          <strong>
+                                            {formatNumber(k.volume_kg)} kg
+                                          </strong>{' '}
+                                          ({k.jadwal}) tidak lagi dihitung
+                                          sebagai kebutuhan aktif. Pesanan yang
+                                          sudah dibuat tidak ikut batal.
+                                        </p>
+                                      ),
+                                      labelKonfirmasi: 'Ya, batalkan',
+                                      nada: 'bahaya',
+                                      onKonfirmasi: async () => {
+                                        setDialogBusy(true);
+                                        await handleCancelKomitmen(k.id);
+                                        setDialogBusy(false);
+                                      },
+                                    })
+                                  }
                                 >
                                   Batalkan
                                 </button>
@@ -949,7 +1024,55 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
               {orderingLot && (
                 <form
-                  onSubmit={handleCreateOrder}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const qty = Number(orderQtyKg);
+                    if (!(qty > 0) || qty > Number(orderingLot.sisa_kg)) {
+                      showToast(
+                        'gagal',
+                        `Kuantitas harus antara 1 kg dan ${formatNumber(orderingLot.sisa_kg)} kg.`
+                      );
+                      return;
+                    }
+                    const hargaPetani = Math.round(qty * refFarmerPerKg);
+                    const margin = Math.round(hargaPetani * 0.05);
+                    setConfirm({
+                      judul: `Pesan ${formatNumber(qty)} kg dari ${orderingLot.kode}?`,
+                      isi: (
+                        <>
+                          <p>
+                            Harga tiga angka pesanan ini, terbuka sebelum Anda
+                            sepakat:
+                          </p>
+                          <div className="dash-dialog-summary">
+                            <div>
+                              <span>Harga petani</span>
+                              <strong>{formatRupiah(hargaPetani)}</strong>
+                            </div>
+                            <div>
+                              <span>Margin Saudagro (maks 5%)</span>
+                              <strong>{formatRupiah(margin)}</strong>
+                            </div>
+                            <div>
+                              <span>Total yang Anda bayar</span>
+                              <strong>
+                                {formatRupiah(hargaPetani + margin)}
+                              </strong>
+                            </div>
+                          </div>
+                          <p>
+                            Sesudah pesanan dibuat, transfer dicatat dan dana
+                            ditahan sampai jagung Anda terima.
+                          </p>
+                        </>
+                      ),
+                      labelKonfirmasi: 'Ya, buat pesanan',
+                      onKonfirmasi: () =>
+                        handleCreateOrder({
+                          preventDefault: () => {},
+                        } as React.FormEvent),
+                    });
+                  }}
                   className="dash-card"
                   style={{
                     marginBottom: '20px',
@@ -1050,11 +1173,19 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
               )}
 
               {filteredLots.length === 0 ? (
-                <div className="dash-empty">
-                  Tidak ada lot aktif yang sesuai filter.
-                </div>
+                <EmptyState
+                  judul="Tidak ada lot yang cocok"
+                  isi="Tidak ada lot aktif yang sesuai filter saat ini. Longgarkan filter lokasi, jadwal, atau kadar air untuk melihat pilihan lain."
+                  labelAksi="Hapus semua filter"
+                  onAksi={() => {
+                    setFilterLokasi('');
+                    setFilterJadwal('');
+                    setFilterMaxHarga('');
+                    setFilterKadarAir('all');
+                  }}
+                />
               ) : (
-                <div className="steps-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
+                <div className="dash-catalog-grid">
                   {filteredLots.map((lot) => (
                     <article key={lot.id} className="dash-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
@@ -1098,7 +1229,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                         onClick={() => {
                           setOrderingLot(lot);
                           setOrderQtyKg(String(Math.min(500, lot.sisa_kg)));
-                          setErrorMsg(null);
+                          
                         }}
                       >
                         Pesan Lot Ini
@@ -1125,7 +1256,12 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
               </a>
 
               {!detailOrder ? (
-                <div className="dash-empty">Pesanan tidak ditemukan.</div>
+                <EmptyState
+                  judul="Pesanan tidak ditemukan"
+                  isi="Pesanan ini mungkin sudah berubah atau tautannya tidak tepat. Kembali ke ringkasan untuk melihat daftar pesanan Anda."
+                  labelAksi="Kembali ke ringkasan"
+                  onAksi={() => onNavigate('/peternak')}
+                />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   <section className="dash-card">
@@ -1137,9 +1273,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                           {formatNumber(detailOrder.kuantitas_kg)} kg
                         </p>
                       </div>
-                      <span className="dash-status-badge highlight">
-                        {detailOrder.status}
-                      </span>
+                      <StatusBadge status={detailOrder.status} />
                     </div>
 
                     {/* State machine timeline */}
@@ -1163,15 +1297,13 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                               isCurrent ? 'highlight' : isDone ? 'accent' : ''
                             }`}
                           >
-                            {step}
+                            {labelStatus(step)}
                           </span>
                         );
                       })}
                       {(detailOrder.status === 'SENGKETA' ||
                         detailOrder.status === 'BATAL') && (
-                        <span className="dash-status-badge danger">
-                          {detailOrder.status}
-                        </span>
+                        <StatusBadge status={detailOrder.status} />
                       )}
                     </div>
 
@@ -1204,7 +1336,54 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                         <button
                           type="button"
                           className="btn-primary"
-                          onClick={() => handleRecordTransfer(detailOrder)}
+                          onClick={() =>
+                            setConfirm({
+                              judul: `Catat transfer ${detailOrder.kode}?`,
+                              isi: (
+                                <>
+                                  <p>
+                                    Pastikan transfer{' '}
+                                    <strong>
+                                      {formatRupiah(detailOrder.harga_total)}
+                                    </strong>{' '}
+                                    sudah benar-benar terkirim. Dana dicatat
+                                    ditahan, bukan langsung ke petani.
+                                  </p>
+                                  <div className="dash-dialog-summary">
+                                    <div>
+                                      <span>Harga petani</span>
+                                      <strong>
+                                        {formatRupiah(detailOrder.harga_petani)}
+                                      </strong>
+                                    </div>
+                                    <div>
+                                      <span>Margin (maks 5%)</span>
+                                      <strong>
+                                        {formatRupiah(detailOrder.margin)}
+                                      </strong>
+                                    </div>
+                                    <div>
+                                      <span>Total ditahan</span>
+                                      <strong>
+                                        {formatRupiah(detailOrder.harga_total)}
+                                      </strong>
+                                    </div>
+                                  </div>
+                                  <p>
+                                    Dana baru rilis ke petani setelah Anda
+                                    konfirmasi terima, atau otomatis 3 hari
+                                    setelah serah terima tercatat.
+                                  </p>
+                                </>
+                              ),
+                              labelKonfirmasi: 'Ya, dana sudah ditransfer',
+                              onKonfirmasi: async () => {
+                                setDialogBusy(true);
+                                await handleRecordTransfer(detailOrder);
+                                setDialogBusy(false);
+                              },
+                            })
+                          }
                         >
                           Catat Transfer Manual (Tahan Dana)
                         </button>
@@ -1223,7 +1402,60 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                       </p>
 
                       <form
-                        onSubmit={(e) => handleConfirmReceipt(e, detailOrder)}
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const weight = Number(beratTimbang);
+                          if (
+                            !(weight > 0) ||
+                            !fotoTerimaUrl.trim() ||
+                            !beritaAcaraUrl.trim()
+                          ) {
+                            showToast(
+                              'gagal',
+                              'Berat timbang, foto serah terima, dan berita acara wajib diisi.'
+                            );
+                            return;
+                          }
+                          setConfirm({
+                            judul: `Konfirmasi terima ${detailOrder.kode}?`,
+                            isi: (
+                              <>
+                                <p>
+                                  Anda menyatakan jagung diterima dengan berat
+                                  timbang{' '}
+                                  <strong>{formatNumber(weight)} kg</strong>.
+                                  Dana yang ditahan langsung dilepas ke
+                                  kelompok tani.
+                                </p>
+                                <div className="dash-dialog-summary">
+                                  <div>
+                                    <span>Dana dilepas (total)</span>
+                                    <strong>
+                                      {formatRupiah(detailOrder.harga_total)}
+                                    </strong>
+                                  </div>
+                                  <div>
+                                    <span>Bagian petani</span>
+                                    <strong>
+                                      {formatRupiah(detailOrder.harga_petani)}
+                                    </strong>
+                                  </div>
+                                </div>
+                                <p>
+                                  Bila mutu atau jumlah tidak sesuai, jangan
+                                  konfirmasi dulu. Ajukan sengketa supaya dana
+                                  tetap ditahan.
+                                </p>
+                              </>
+                            ),
+                            labelKonfirmasi: 'Ya, jagung diterima',
+                            onKonfirmasi: () =>
+                              handleConfirmReceipt(
+                                { preventDefault: () => {} } as React.FormEvent,
+                                detailOrder
+                              ),
+                          });
+                        }}
                         className="form-grid"
                       >
                         <div className="form-row-2">

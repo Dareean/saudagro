@@ -1,6 +1,7 @@
 import React from 'react';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { SiteFooter } from './SiteFooter';
 
 export interface DashboardNavItem {
   path: string;
@@ -30,7 +31,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
   return (
-    <div className="page-shell">
+    <div className="page-shell dash-shell">
       <header className="site-header">
         <div className="header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -75,6 +76,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 <a
                   key={item.path}
                   href={item.path}
+                  aria-current={isActive ? 'page' : undefined}
+                  ref={
+                    isActive
+                      ? (el) =>
+                          el?.scrollIntoView({ block: 'nearest', inline: 'center' })
+                      : undefined
+                  }
                   className={`dash-subnav-link${isActive ? ' active' : ''}`}
                   onClick={(e) => {
                     e.preventDefault();
@@ -92,6 +100,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       <main className="dash-main">
         <div className="container">{children}</div>
       </main>
+
+      <SiteFooter onNavigate={onNavigate} />
     </div>
   );
 };
