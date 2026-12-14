@@ -260,7 +260,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 <li><Check size={16} aria-hidden="true" /> Serah terima tercatat</li>
               </ul>
             </div>
-            {pricePanel}
+            <div className="md-hero-visual">
+              <figure className="md-hero-photo">
+                <img
+                  src="https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                  alt="Ladang jagung hijau yang luas di bawah langit cerah"
+                  loading="eager"
+                />
+                <figcaption>Foto ilustrasi</figcaption>
+              </figure>
+              {pricePanel}
+            </div>
           </div>
         </section>
 
@@ -306,6 +316,30 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 </dd>
               </div>
             </dl>
+          </div>
+          <div className="container md-duo-photo">
+            <figure>
+              <img
+                src="https://images.pexels.com/photos/37924359/pexels-photo-37924359.jpeg?auto=compress&cs=tinysrgb&w=900"
+                alt="Tongkol jagung matang berwarna oranye dengan kelobot terbuka"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Sisi petani Sigi.</strong> Panen jagung dijual dengan harga yang terlihat.
+                <span>Foto ilustrasi.</span>
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                src="https://images.pexels.com/photos/2255459/pexels-photo-2255459.jpeg?auto=compress&cs=tinysrgb&w=900"
+                alt="Ayam petelur cokelat berkumpul di area kandang"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Sisi peternak Palu.</strong> Jagung yang sama menjadi pakan ayam petelur.
+                <span>Foto ilustrasi.</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -434,9 +468,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
 
         <section id="mutu" className="md-section md-dark">
           <div className="container">
-            <h2 className="md-dark-title">
-              Jagung yang adil harganya harus berujung telur yang segar.
-            </h2>
+            <div className="md-dark-head">
+              <h2 className="md-dark-title">
+                Jagung yang adil harganya harus berujung telur yang segar.
+              </h2>
+              <figure className="md-egg-photo">
+                <img
+                  src="https://images.pexels.com/photos/10276378/pexels-photo-10276378.jpeg?auto=compress&cs=tinysrgb&w=900"
+                  alt="Telur ayam cokelat tersusun rapi dalam tray"
+                  loading="lazy"
+                />
+                <figcaption>Foto ilustrasi telur segar.</figcaption>
+              </figure>
+            </div>
             <div className="md-rules">
               <div>
                 <p className="md-rule-num">7<span>hari</span></p>

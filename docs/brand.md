@@ -32,3 +32,10 @@ Dokumen lengkap ada di arsip tim. Ringkasan ini yang dipakai kode web.
 - Dahulukan foto lapangan mitra nyata di Palu dan Sigi, cahaya pagi.
 - Wajah yang tampil jelas wajib izin lisan.
 - Selama foto asli belum ada, placeholder wajib berlabel "Foto contoh — akan diganti".
+
+### Kredit foto ilustrasi landing (14 Des 2026)
+Foto stok sementara, berlabel "Foto ilustrasi" di halaman, siap diganti foto panen dan kandang mitra asli. Sumber Pexels, lisensi Pexels (bebas dipakai, atribusi tidak wajib, dicatat di sini untuk ketertelusuran):
+- Ladang jagung hero: https://images.pexels.com/photos/8411350/pexels-photo-8411350.jpeg
+- Tongkol jagung: https://images.pexels.com/photos/37924359/pexels-photo-37924359.jpeg
+- Ayam petelur: https://images.pexels.com/photos/2255459/pexels-photo-2255459.jpeg
+- Telur dalam tray: https://images.pexels.com/photos/10276378/pexels-photo-10276378.jpeg
