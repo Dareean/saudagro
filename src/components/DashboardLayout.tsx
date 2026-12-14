@@ -32,7 +32,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   return (
     <div className="page-shell">
       <header className="site-header">
-        <div className="container header-inner">
+        <div className="header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <a
               href="/"
@@ -68,7 +68,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
 
         <div className="dash-subnav-bar">
-          <div className="container dash-subnav-inner">
+          <div className="dash-subnav-inner">
             {navItems.map((item) => {
               const isActive = currentPath === item.path;
               return (

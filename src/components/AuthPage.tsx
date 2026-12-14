@@ -132,7 +132,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
 
   return (
     <div className="page-shell">
-      <SiteHeader currentPath={`/${mode}`} onNavigate={onNavigate} />
+      <SiteHeader currentPath={`/${mode}`} onNavigate={onNavigate} showLogin />
 
       <main className="register-main">
         <div className="container">

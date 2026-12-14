@@ -4046,3 +4046,38 @@ body:has(.ag-landing) { background:#f6f8f1; }
   .ag-stop-arch img { height:150px; }
   .ag-journey-legend { font-size:13px; gap:9px; }
 }
+
+/* ===== Navbar satu layout di semua halaman =====
+   Penyebab beda Beranda vs Tentang: wadah navbar memakai class
+   .container, dan .ag-landing .container (max-width 1220px) hanya ada
+   di Beranda sehingga logo/menu Beranda terinset, halaman lain mepet
+   tepi. Wadah navbar sekarang .header-inner saja, diatur di sini
+   sebagai aturan terakhir: lebar, padding, tinggi, dan morph scroll
+   identik di Beranda, Tentang, Kelas, Daftar, Masuk, dan dashboard. */
+.site-header .header-inner {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 10px 0 18px;
+  box-sizing: border-box;
+}
+.site-header .dash-subnav-inner {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-left: 18px;
+  padding-right: 10px;
+  box-sizing: border-box;
+}
+@media (min-width: 768px) {
+  .site-header .header-inner { padding: 0 12px 0 24px; }
+  .site-header .dash-subnav-inner { padding-left: 24px; padding-right: 12px; }
+}
+/* Tombol kanan identik di mobile semua halaman: CTA daftar tidak
+   tampil di navbar mobile (satu CTA, di hero/form/drawer). */
+@media (max-width: 720px) {
+  .site-header .btn-header { display: none; }
+}
+/* Celah flex untuk dropdown daftar isi tidak boleh menggeser menu
+   Beranda dibanding halaman lain saat dropdown belum terbuka. */
+.site-header .toc-dropdown { margin-left: calc(-6px + 6px * var(--toc-p)); }

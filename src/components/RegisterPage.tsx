@@ -207,7 +207,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
 
   return (
     <div className="page-shell">
-      <SiteHeader currentPath="/daftar" onNavigate={onNavigate} />
+      <SiteHeader currentPath="/daftar" onNavigate={onNavigate} showLogin />
 
       <main className="register-main">
         <div className="container">
