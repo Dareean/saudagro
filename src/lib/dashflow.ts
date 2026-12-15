@@ -22,7 +22,9 @@ const LABEL_STATUS: Record<string, string> = {
   DIAJUKAN: 'Baru diajukan',
   DIPROSES: 'Sedang diproses',
   DIPUTUS: 'Sudah diputus',
-  BELUM_ADA: 'Dana belum masuk',
+  BELUM_ADA: 'Menunggu bukti transfer',
+  MENUNGGU_VERIFIKASI: 'Menunggu verifikasi bukti',
+  BUKTI_DITOLAK: 'Bukti ditolak, unggah ulang',
   aktif: 'Aktif',
   habis: 'Habis',
   terpenuhi: 'Terpenuhi',
@@ -55,12 +57,14 @@ export function kelasStatus(status: string | null | undefined): string {
     case 'terpenuhi':
       return 'accent';
     case 'SENGKETA':
+    case 'BUKTI_DITOLAK':
     case 'BATAL':
     case 'batal':
     case 'ditolak':
     case 'habis':
       return 'danger';
     case 'DIBUAT':
+    case 'MENUNGGU_VERIFIKASI':
     case 'DITAHAN':
     case 'DIKIRIM':
     case 'DIAJUKAN':
@@ -326,14 +330,46 @@ export function langkahPeternak(
     };
   }
 
-  const belumTransfer = pesanan.filter((p) => p.status === 'DIBUAT');
+  const buktiDitolak = pesanan.filter(
+    (p) => p.status === 'DIBUAT' && p.danaStatus === 'BUKTI_DITOLAK'
+  );
+  if (buktiDitolak.length > 0) {
+    const p = buktiDitolak[0];
+    return {
+      nada: 'mendesak',
+      judul: `Unggah ulang bukti transfer ${p.kode}`,
+      isi: `Bukti transfer pesanan ${formatNumber(p.kuantitasKg)} kg senilai ${formatRupiah(p.hargaTotal)} ditolak admin. Baca catatan penolakannya di halaman pesanan, lalu unggah bukti yang benar.`,
+      labelAksi: 'Buka pesanan ini',
+      tujuan: `/peternak/pesanan/${p.id}`,
+      juga,
+    };
+  }
+
+  const belumTransfer = pesanan.filter(
+    (p) => p.status === 'DIBUAT' && p.danaStatus !== 'MENUNGGU_VERIFIKASI'
+  );
   if (belumTransfer.length > 0) {
     const p = belumTransfer[0];
     return {
       nada: 'mendesak',
       judul: `Selesaikan pembayaran ${p.kode}`,
-      isi: `Pesanan ${formatNumber(p.kuantitasKg)} kg senilai ${formatRupiah(p.hargaTotal)} menunggu transfer. Setelah dana tercatat ditahan, kelompok tani bisa mengirim jagungnya.`,
+      isi: `Pesanan ${formatNumber(p.kuantitasKg)} kg senilai ${formatRupiah(p.hargaTotal)} menunggu bukti transfer. Setelah admin memverifikasi bukti, dana ditahan dan kelompok tani bisa mengirim jagungnya.`,
       labelAksi: 'Buka pesanan ini',
+      tujuan: `/peternak/pesanan/${p.id}`,
+      juga,
+    };
+  }
+
+  const menungguVerifikasi = pesanan.filter(
+    (p) => p.status === 'DIBUAT' && p.danaStatus === 'MENUNGGU_VERIFIKASI'
+  );
+  if (menungguVerifikasi.length > 0) {
+    const p = menungguVerifikasi[0];
+    return {
+      nada: 'info',
+      judul: `Bukti transfer ${p.kode} menunggu verifikasi`,
+      isi: `Admin sedang memeriksa bukti transfer ${formatRupiah(p.hargaTotal)}. Dana ditahan begitu bukti terverifikasi, lalu kelompok tani bisa mengirim jagungnya.`,
+      labelAksi: 'Lihat pesanan ini',
       tujuan: `/peternak/pesanan/${p.id}`,
       juga,
     };
@@ -400,6 +436,7 @@ export interface DanaRilisRingkas {
 }
 
 export function langkahAdmin(input: {
+  buktiMenunggu?: { kodePesanan: string; jumlah: number; dicatatPada: string }[];
   mitraMenunggu: { nama: string; dibuatPada: string }[];
   sengketaTerbuka: SengketaRingkas[];
   danaRilis: DanaRilisRingkas[];
@@ -421,6 +458,14 @@ export function langkahAdmin(input: {
     .sort((a, b) => a.pada.localeCompare(b.pada));
   const rilisTerdekat = rilisUrut[0];
 
+  const buktiMenunggu = [...(input.buktiMenunggu ?? [])].sort((a, b) =>
+    a.dicatatPada.localeCompare(b.dicatatPada)
+  );
+  if (buktiMenunggu.length > 0) {
+    juga.push(
+      `${buktiMenunggu.length} bukti transfer menunggu verifikasi, paling lama ${buktiMenunggu[0].kodePesanan} sejak ${tanggalDanJarak(buktiMenunggu[0].dicatatPada, sekarang)}.`
+    );
+  }
   if (input.mitraMenunggu.length > 0) {
     juga.push(
       `${input.mitraMenunggu.length} mitra menunggu verifikasi, paling lama ${input.mitraMenunggu[0].nama} sejak ${tanggalDanJarak(input.mitraMenunggu[0].dibuatPada, sekarang)}.`
@@ -449,6 +494,21 @@ export function langkahAdmin(input: {
       labelAksi: 'Buka sengketa ini',
       tujuan: `/sengketa/${sengketaTerdekat.id}`,
       juga: juga.filter((j) => !j.startsWith('Sengketa ')),
+    };
+  }
+
+  if (buktiMenunggu.length > 0) {
+    const b = buktiMenunggu[0];
+    return {
+      nada: 'mendesak',
+      judul:
+        buktiMenunggu.length === 1
+          ? `Verifikasi bukti transfer ${b.kodePesanan}`
+          : `Verifikasi ${buktiMenunggu.length} bukti transfer menunggu`,
+      isi: `Bukti transfer ${formatRupiah(b.jumlah)} untuk ${b.kodePesanan} dicatat ${tanggalDanJarak(b.dicatatPada, sekarang)}. Periksa nominal dan pengirimnya di monitor dana, lalu verifikasi atau tolak dengan catatan. Dana ditahan dan jagung bisa dikirim begitu bukti terverifikasi.`,
+      labelAksi: 'Buka monitor dana',
+      tujuan: '/admin/dana',
+      juga: juga.filter((j) => !j.includes('bukti transfer menunggu')),
     };
   }
 

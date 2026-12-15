@@ -9,6 +9,9 @@ import {
   frasaHari, labelStatus, langkahAdmin, langkahPetani, langkahPeternak,
   rilisDanaPada, tanggalDanJarak,
 } from '../src/lib/dashflow.ts';
+import {
+  statusPembayaran, transisiDanaSah, validasiBuktiTransfer,
+} from '../src/lib/pembayaran.ts';
 
 test('harga tiga angka: margin 5% terpisah', () => {
   const h = hitungHarga(5500);
@@ -329,4 +332,51 @@ test('profil: daftar perubahan untuk konfirmasi simpan', () => {
   assert.equal(perubahan[0].sesudah, 'Poktan Lembah Sigi Baru');
   assert.equal(perubahan[1].sesudah, '(kosong)');
   assert.equal(judulTab('/profil'), 'Profil | Saudagro');
+});
+
+test('pembayaran manual: status menunggu bukti sampai rilis, sengketa menahan', () => {
+  assert.equal(statusPembayaran('DIBUAT', null), 'BELUM_ADA');
+  assert.equal(labelStatus('BELUM_ADA'), 'Menunggu bukti transfer');
+  assert.equal(labelStatus('MENUNGGU_VERIFIKASI'), 'Menunggu verifikasi bukti');
+  assert.equal(statusPembayaran('SENGKETA', 'DITAHAN'), 'SENGKETA');
+  assert.equal(transisiDanaSah('BELUM_ADA', 'MENUNGGU_VERIFIKASI'), true);
+  assert.equal(transisiDanaSah('MENUNGGU_VERIFIKASI', 'DITAHAN'), true);
+  assert.equal(transisiDanaSah('MENUNGGU_VERIFIKASI', 'BUKTI_DITOLAK'), true);
+  assert.equal(transisiDanaSah('BUKTI_DITOLAK', 'MENUNGGU_VERIFIKASI'), true);
+  assert.equal(transisiDanaSah('DITAHAN', 'DILEPAS'), true);
+  // Tanpa verifikasi admin dana tidak boleh langsung ditahan atau rilis.
+  assert.equal(transisiDanaSah('BELUM_ADA', 'DITAHAN'), false);
+  assert.equal(transisiDanaSah('MENUNGGU_VERIFIKASI', 'DILEPAS'), false);
+});
+
+test('pembayaran manual: bukti wajib jumlah persis dan berkas ada', () => {
+  const dasar = {
+    jumlahTransfer: 5775000, jumlahSeharusnya: 5775000,
+    bankAsal: 'BRI', namaPengirim: 'Kandang Contoh',
+    tanggalTransfer: '2026-12-15', buktiNama: 'bukti.jpg', buktiUrl: '',
+  };
+  const kini = new Date('2026-12-15T08:00:00');
+  assert.equal(validasiBuktiTransfer(dasar, kini), null);
+  assert.match(validasiBuktiTransfer({ ...dasar, jumlahTransfer: 5774000 }, kini), /persis/);
+  assert.match(validasiBuktiTransfer({ ...dasar, buktiNama: '', buktiUrl: '' }, kini), /Unggah/);
+  assert.match(validasiBuktiTransfer({ ...dasar, tanggalTransfer: '2026-12-20' }, kini), /masa depan/);
+});
+
+test('pembayaran manual: langkah peternak dan admin mengikuti antrean bukti', () => {
+  const menunggu = langkahPeternak(
+    [{ id: 'p5', kode: 'PSN-5', status: 'DIBUAT', kuantitasKg: 1000, hargaTotal: 5775000, danaStatus: 'MENUNGGU_VERIFIKASI', tanggalKirimTerakhir: null }],
+    { jumlah: 1, totalKg: 6000 }
+  );
+  assert.match(menunggu.judul, /menunggu verifikasi/);
+  const ditolak = langkahPeternak(
+    [{ id: 'p5', kode: 'PSN-5', status: 'DIBUAT', kuantitasKg: 1000, hargaTotal: 5775000, danaStatus: 'BUKTI_DITOLAK', tanggalKirimTerakhir: null }],
+    { jumlah: 1, totalKg: 6000 }
+  );
+  assert.match(ditolak.judul, /Unggah ulang bukti/);
+  const admin = langkahAdmin({
+    buktiMenunggu: [{ kodePesanan: 'PSN-4', jumlah: 8662500, dicatatPada: '2026-12-15T08:00:00' }],
+    mitraMenunggu: [], sengketaTerbuka: [], danaRilis: [], kebutuhanKg: 0, stokKg: 0,
+  });
+  assert.match(admin.judul, /Verifikasi bukti transfer PSN-4/);
+  assert.equal(admin.tujuan, '/admin/dana');
 });

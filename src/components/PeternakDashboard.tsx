@@ -25,6 +25,8 @@ import {
   useDashToast,
 } from './DashKit';
 import { labelStatus, langkahPeternak, sapaanTanggal } from '../lib/dashflow';
+import { beritaTransfer, statusPembayaran, validasiBuktiTransfer } from '../lib/pembayaran';
+import { ADMIN_WA_NUMBER } from '../lib/core';
 import { BusyLabel, DashboardSkeleton } from './Loading';
 import { PapanStatus, countByStatus } from './DashCharts';
 
@@ -79,8 +81,25 @@ interface SerahTerimaRow {
 interface DanaRow {
   id: string;
   jumlah: number;
-  status: 'DITERIMA' | 'DITAHAN' | 'DILEPAS' | 'DIKEMBALIKAN';
+  status: string;
   tanggal: string;
+  bukti_nama: string | null;
+  bukti_url: string | null;
+  bank_asal: string | null;
+  nama_pengirim: string | null;
+  tanggal_transfer: string | null;
+  bukti_dicatat_pada: string | null;
+  diverifikasi_pada: string | null;
+  catatan_verifikasi: string | null;
+}
+
+interface AuditRow {
+  id: string;
+  pesanan_id: string;
+  aksi: string;
+  oleh_nama: string;
+  catatan: string | null;
+  dibuat_pada: string;
 }
 
 interface PesananRow {
@@ -192,6 +211,15 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   const [kadarAirPeriksa, setKadarAirPeriksa] = useState('');
   const [kebersihanPeriksa, setKebersihanPeriksa] = useState('Bersih, tanpa jamur');
   const [confirmSaving, setConfirmSaving] = useState(false);
+  const [audit, setAudit] = useState<AuditRow[]>([]);
+  // Formulir bukti transfer manual
+  const [buktiJumlah, setBuktiJumlah] = useState('');
+  const [buktiBank, setBuktiBank] = useState('');
+  const [buktiPengirim, setBuktiPengirim] = useState('');
+  const [buktiTanggal, setBuktiTanggal] = useState(() => new Date().toISOString().slice(0, 10));
+  const [buktiNama, setBuktiNama] = useState('');
+  const [buktiUrl, setBuktiUrl] = useState('');
+  const [buktiSaving, setBuktiSaving] = useState(false);
   const { showToast, toastNode } = useDashToast();
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [dialogBusy, setDialogBusy] = useState(false);
@@ -201,7 +229,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
     setLoading(true);
     setErrorMsg(null);
 
-    const [komRes, lotRes, orderRes, refRes] = await Promise.all([
+    const [komRes, lotRes, orderRes, refRes, auditRes] = await Promise.all([
       supabase
         .from('komitmen')
         .select('*')
@@ -227,6 +255,10 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
         .order('dibuat_pada', { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from('pembayaran_audit')
+        .select('*')
+        .order('dibuat_pada', { ascending: false }),
     ]);
 
     if (komRes.error) setErrorMsg(komRes.error.message);
@@ -252,6 +284,8 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       }));
       setOrders(normalized as PesananRow[]);
     }
+
+    if (!auditRes.error) setAudit((auditRes.data as AuditRow[]) || []);
 
     setLoading(false);
   }, [mitra]);
@@ -425,7 +459,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
     setConfirm(null);
     showToast(
       'berhasil',
-      `Pesanan ${orderCode} dibuat. Selesaikan transfer agar dana ditahan dan jagung bisa dikirim.`
+      `Pesanan ${orderCode} dibuat. Transfer lalu unggah buktinya agar admin bisa memverifikasi dan dana ditahan.`
     );
     setOrderingLot(null);
     setOrderQtyKg('');
@@ -434,60 +468,69 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
     onNavigate(`/peternak/pesanan/${createdOrder.id}`);
   };
 
-  const handleRecordTransfer = async (order: PesananRow) => {
-    
+  const handleKirimBukti = async (order: PesananRow) => {
+    if (!mitra) return;
     if (order.status !== 'DIBUAT') {
-      showToast('gagal', 'Transfer hanya dapat dicatat untuk pesanan yang baru dibuat.');
+      showToast('gagal', 'Bukti transfer hanya dapat dicatat untuk pesanan yang baru dibuat.');
       return;
     }
-
+    const masalah = validasiBuktiTransfer({
+      jumlahTransfer: Number(buktiJumlah),
+      jumlahSeharusnya: Number(order.harga_total),
+      bankAsal: buktiBank,
+      namaPengirim: buktiPengirim,
+      tanggalTransfer: buktiTanggal,
+      buktiNama,
+      buktiUrl,
+    });
+    if (masalah) {
+      showToast('gagal', masalah);
+      return;
+    }
+    setBuktiSaving(true);
+    const sekarang = new Date().toISOString();
+    const payload = {
+      pesanan_id: order.id,
+      jumlah: Number(order.harga_total),
+      status: 'MENUNGGU_VERIFIKASI',
+      bukti_nama: buktiNama.trim() || null,
+      bukti_url: buktiUrl.trim() || null,
+      bank_asal: buktiBank.trim(),
+      nama_pengirim: buktiPengirim.trim(),
+      tanggal_transfer: buktiTanggal,
+      bukti_dicatat_pada: sekarang,
+      bukti_dicatat_oleh: mitra.id,
+      diverifikasi_oleh: null,
+      diverifikasi_pada: null,
+      catatan_verifikasi: null,
+    };
     const danaResult = order.dana
       ? await supabase
           .from('dana')
-          .update({ status: 'DITAHAN' })
+          .update(payload)
           .eq('id', order.dana.id)
-          .in('status', ['DITERIMA', 'DITAHAN'])
+          .eq('status', 'BUKTI_DITOLAK')
           .select('id')
           .maybeSingle()
-      : await supabase
-          .from('dana')
-          .insert({
-            pesanan_id: order.id,
-            jumlah: order.harga_total,
-            status: 'DITAHAN',
-          })
-          .select('id')
-          .single();
-
-    if (danaResult.error) {
-      showToast('gagal', danaResult.error.message);
+      : await supabase.from('dana').insert(payload).select('id').single();
+    if (danaResult.error || !danaResult.data) {
+      setBuktiSaving(false);
+      showToast('gagal', danaResult.error?.message || 'Bukti tidak dapat dicatat. Muat ulang sebelum mencoba lagi.');
       return;
     }
-    if (!danaResult.data) {
-      showToast('gagal', 'Dana tidak dapat ditahan. Muat ulang sebelum mencoba lagi.');
-      return;
-    }
-
-    const { data: updatedOrder, error: oErr } = await supabase
-      .from('pesanan')
-      .update({ status: 'DITAHAN' })
-      .eq('id', order.id)
-      .eq('status', 'DIBUAT')
-      .select('id')
-      .maybeSingle();
-    if (oErr) {
-      showToast('gagal', oErr.message);
-      return;
-    }
-    if (!updatedOrder) {
-      showToast('gagal', 'Status pesanan berubah. Muat ulang sebelum mencoba lagi.');
-      return;
-    }
-
+    await supabase.from('pembayaran_audit').insert({
+      pesanan_id: order.id,
+      dana_id: (danaResult.data as { id: string }).id,
+      aksi: 'BUKTI_DICATAT',
+      oleh_id: mitra.id,
+      oleh_nama: mitra.nama,
+      catatan: `Bukti transfer ${formatRupiah(order.harga_total)} dari ${buktiBank.trim()} atas nama ${buktiPengirim.trim()} dicatat, menunggu verifikasi admin.`,
+    });
+    setBuktiSaving(false);
     setConfirm(null);
     showToast(
       'berhasil',
-      `Transfer ${order.kode} tercatat, dana ${formatRupiah(order.harga_total)} ditahan. Kelompok tani bisa mengirim jagungnya.`
+      `Bukti transfer ${order.kode} tercatat. Admin memverifikasinya di monitor dana; dana ditahan begitu bukti terverifikasi.`
     );
     await loadData();
   };
@@ -1338,64 +1381,173 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                       </span>
                     </div>
 
-                    {detailOrder.status === 'DIBUAT' && (
-                      <div style={{ marginTop: '16px' }}>
-                        <button
-                          type="button"
-                          className="btn-primary"
-                          onClick={() =>
-                            setConfirm({
-                              judul: `Catat transfer ${detailOrder.kode}?`,
-                              isi: (
-                                <>
-                                  <p>
-                                    Pastikan transfer{' '}
-                                    <strong>
-                                      {formatRupiah(detailOrder.harga_total)}
-                                    </strong>{' '}
-                                    sudah benar-benar terkirim. Dana dicatat
-                                    ditahan, bukan langsung ke petani.
-                                  </p>
-                                  <div className="dash-dialog-summary">
-                                    <div>
-                                      <span>Harga petani</span>
-                                      <strong>
-                                        {formatRupiah(detailOrder.harga_petani)}
-                                      </strong>
-                                    </div>
-                                    <div>
-                                      <span>Margin (maks 5%)</span>
-                                      <strong>
-                                        {formatRupiah(detailOrder.margin)}
-                                      </strong>
-                                    </div>
-                                    <div>
-                                      <span>Total ditahan</span>
-                                      <strong>
-                                        {formatRupiah(detailOrder.harga_total)}
-                                      </strong>
-                                    </div>
-                                  </div>
-                                  <p>
-                                    Dana baru rilis ke petani setelah Anda
-                                    konfirmasi terima, atau otomatis 3 hari
-                                    setelah serah terima tercatat.
-                                  </p>
-                                </>
-                              ),
-                              labelKonfirmasi: 'Ya, dana sudah ditransfer',
-                              onKonfirmasi: async () => {
-                                setDialogBusy(true);
-                                await handleRecordTransfer(detailOrder);
-                                setDialogBusy(false);
-                              },
-                            })
-                          }
-                        >
-                          Catat Transfer Manual (Tahan Dana)
-                        </button>
+                    <div style={{ marginTop: '24px', borderTop: '1px solid var(--border, #e3e8dd)', paddingTop: '20px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <h2 style={{ fontSize: '1.15rem', margin: 0 }}>Pembayaran transfer manual</h2>
+                        <StatusBadge status={statusPembayaran(detailOrder.status, detailOrder.dana?.status)} />
                       </div>
-                    )}
+
+                      {detailOrder.status === 'DIBUAT' && detailOrder.dana?.status !== 'MENUNGGU_VERIFIKASI' && (
+                        <>
+                          {detailOrder.dana?.status === 'BUKTI_DITOLAK' && (
+                            <div className="rule-banner" style={{ margin: '16px 0' }}>
+                              <AlertTriangle size={18} color="#FFA000" aria-hidden="true" style={{ flexShrink: 0 }} />
+                              <p>
+                                Bukti sebelumnya ditolak admin
+                                {detailOrder.dana.catatan_verifikasi ? `: ${detailOrder.dana.catatan_verifikasi}` : '.'}{' '}
+                                Unggah bukti yang benar di bawah ini.
+                              </p>
+                            </div>
+                          )}
+                          <ol style={{ margin: '16px 0', paddingLeft: '20px', lineHeight: 1.7, color: 'var(--text-muted)' }}>
+                            <li>
+                              Minta nomor rekening tujuan ke admin lewat{' '}
+                              <a href={`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(`Halo admin Saudagro, saya mau transfer untuk pesanan ${detailOrder.kode} sebesar ${formatRupiah(detailOrder.harga_total)}. Mohon nomor rekening tujuannya.`)}`} target="_blank" rel="noreferrer">
+                                WhatsApp admin
+                              </a>
+                              . Rekening tidak ditampilkan di web agar tidak disalahgunakan.
+                            </li>
+                            <li>
+                              Transfer <strong style={{ color: 'var(--text)' }}>{formatRupiah(detailOrder.harga_total)}</strong> persis,
+                              dengan berita transfer <strong style={{ color: 'var(--text)' }}>{beritaTransfer(detailOrder.kode)}</strong>.
+                              Jumlah itu terdiri dari harga petani {formatRupiah(detailOrder.harga_petani)} dan margin Saudagro {formatRupiah(detailOrder.margin)}.
+                            </li>
+                            <li>Unggah bukti transfernya di formulir ini. Admin memverifikasi nominal dan pengirimnya.</li>
+                            <li>Begitu terverifikasi, dana berstatus ditahan dan kelompok tani bisa mengirim jagungnya. Dana rilis ke petani 3 hari setelah serah terima tercatat, dan sengketa yang berjalan menahan rilis itu.</li>
+                          </ol>
+
+                          <form
+                            className="form-grid"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const masalah = validasiBuktiTransfer({
+                                jumlahTransfer: Number(buktiJumlah),
+                                jumlahSeharusnya: Number(detailOrder.harga_total),
+                                bankAsal: buktiBank,
+                                namaPengirim: buktiPengirim,
+                                tanggalTransfer: buktiTanggal,
+                                buktiNama,
+                                buktiUrl,
+                              });
+                              if (masalah) {
+                                showToast('gagal', masalah);
+                                return;
+                              }
+                              setConfirm({
+                                judul: `Kirim bukti transfer ${detailOrder.kode}?`,
+                                isi: (
+                                  <>
+                                    <p>Bukti ini masuk antrean verifikasi admin. Dana belum ditahan sebelum admin memverifikasinya.</p>
+                                    <div className="dash-dialog-summary">
+                                      <div><span>Harga petani</span><strong>{formatRupiah(detailOrder.harga_petani)}</strong></div>
+                                      <div><span>Margin (maks 5%)</span><strong>{formatRupiah(detailOrder.margin)}</strong></div>
+                                      <div><span>Jumlah transfer</span><strong>{formatRupiah(detailOrder.harga_total)}</strong></div>
+                                      <div><span>Pengirim</span><strong>{buktiPengirim} ({buktiBank})</strong></div>
+                                    </div>
+                                  </>
+                                ),
+                                labelKonfirmasi: 'Ya, kirim bukti',
+                                onKonfirmasi: async () => {
+                                  setDialogBusy(true);
+                                  await handleKirimBukti(detailOrder);
+                                  setDialogBusy(false);
+                                },
+                              });
+                            }}
+                          >
+                            <div className="form-row-2">
+                              <div className="field-group">
+                                <label htmlFor="bukti-jumlah" className="field-label">Jumlah transfer (Rp) *</label>
+                                <input id="bukti-jumlah" type="number" min="1" className="field-input" placeholder={String(detailOrder.harga_total)} value={buktiJumlah} onChange={(e) => setBuktiJumlah(e.target.value)} />
+                                <p className="field-hint">Harus persis {formatRupiah(detailOrder.harga_total)}.</p>
+                              </div>
+                              <div className="field-group">
+                                <label htmlFor="bukti-tanggal" className="field-label">Tanggal transfer *</label>
+                                <input id="bukti-tanggal" type="date" className="field-input" value={buktiTanggal} onChange={(e) => setBuktiTanggal(e.target.value)} />
+                              </div>
+                            </div>
+                            <div className="form-row-2">
+                              <div className="field-group">
+                                <label htmlFor="bukti-bank" className="field-label">Bank / e-wallet asal *</label>
+                                <input id="bukti-bank" type="text" className="field-input" placeholder="Contoh: BRI" value={buktiBank} onChange={(e) => setBuktiBank(e.target.value)} />
+                              </div>
+                              <div className="field-group">
+                                <label htmlFor="bukti-pengirim" className="field-label">Nama pengirim *</label>
+                                <input id="bukti-pengirim" type="text" className="field-input" placeholder="Nama di rekening pengirim" value={buktiPengirim} onChange={(e) => setBuktiPengirim(e.target.value)} />
+                              </div>
+                            </div>
+                            <div className="form-row-2">
+                              <div className="field-group">
+                                <label htmlFor="bukti-berkas" className="field-label">Berkas bukti transfer</label>
+                                <input
+                                  id="bukti-berkas"
+                                  type="file"
+                                  accept="image/*,.pdf"
+                                  className="field-input"
+                                  onChange={(e) => {
+                                    const berkas = e.target.files?.[0];
+                                    if (!berkas) return;
+                                    setBuktiNama(berkas.name);
+                                    if (berkas.type.startsWith('image/') && berkas.size <= 1200000) {
+                                      const pembaca = new FileReader();
+                                      pembaca.onload = () => setBuktiUrl(String(pembaca.result ?? ''));
+                                      pembaca.readAsDataURL(berkas);
+                                    }
+                                  }}
+                                />
+                                <p className="field-hint">{buktiNama ? `Berkas: ${buktiNama}` : 'Foto atau tangkapan layar bukti transfer.'}</p>
+                              </div>
+                              <div className="field-group">
+                                <label htmlFor="bukti-tautan" className="field-label">Atau tautan / nomor referensi</label>
+                                <input id="bukti-tautan" type="text" className="field-input" placeholder="https://... atau nomor referensi bank" value={buktiUrl.startsWith('data:') ? '' : buktiUrl} onChange={(e) => setBuktiUrl(e.target.value)} />
+                              </div>
+                            </div>
+                            <div>
+                              <button type="submit" className="btn-primary" disabled={buktiSaving}>
+                                {buktiSaving ? 'Mengirim bukti…' : 'Kirim Bukti untuk Diverifikasi'}
+                              </button>
+                            </div>
+                          </form>
+                        </>
+                      )}
+
+                      {detailOrder.dana?.status === 'MENUNGGU_VERIFIKASI' && (
+                        <p className="section-desc" style={{ marginTop: '12px' }}>
+                          Bukti transfer {formatRupiah(detailOrder.harga_total)} dari {detailOrder.dana.nama_pengirim ?? '-'} ({detailOrder.dana.bank_asal ?? '-'})
+                          {detailOrder.dana.bukti_dicatat_pada ? ` dicatat ${formatDate(detailOrder.dana.bukti_dicatat_pada)}` : ''} dan
+                          sedang menunggu verifikasi admin. Dana ditahan begitu bukti terverifikasi, lalu kelompok tani bisa mengirim jagungnya.
+                        </p>
+                      )}
+
+                      {detailOrder.dana?.status === 'DITAHAN' && detailOrder.status !== 'SENGKETA' && (
+                        <p className="section-desc" style={{ marginTop: '12px' }}>
+                          Bukti terverifikasi, dana {formatRupiah(detailOrder.harga_total)} ditahan.
+                          Dana rilis ke petani 3 hari setelah serah terima tercatat.
+                        </p>
+                      )}
+
+                      {detailOrder.status === 'SENGKETA' && (
+                        <p className="section-desc" style={{ marginTop: '12px' }}>
+                          Dana {formatRupiah(detailOrder.harga_total)} ditahan selama sengketa berjalan,
+                          melewati jadwal rilis hari ke-3 sekalipun, sampai Ketua memutuskan maks 7 hari sejak sengketa diajukan.
+                        </p>
+                      )}
+
+                      {audit.filter((a) => a.pesanan_id === detailOrder.id).length > 0 && (
+                        <div style={{ marginTop: '20px' }}>
+                          <h3 style={{ fontSize: '1rem', marginBottom: '8px' }}>Riwayat pembayaran</h3>
+                          <ul style={{ margin: 0, paddingLeft: '18px', lineHeight: 1.7, color: 'var(--text-muted)' }}>
+                            {audit
+                              .filter((a) => a.pesanan_id === detailOrder.id)
+                              .map((a) => (
+                                <li key={a.id}>
+                                  {formatDate(a.dibuat_pada)} — {a.oleh_nama}: {a.catatan ?? a.aksi}
+                                </li>
+                              ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   </section>
 
                   {/* Konfirmasi Terima form */}

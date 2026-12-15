@@ -5372,8 +5372,22 @@ body:has(.ref-dash) { background: #fff; }
   min-width: 22px; height: 22px; display: grid; place-items: center; padding: 0 6px;
 }
 .ref-nav-link.active em { background: #004b2b; color: #fff; }
-.ref-side-foot { margin-top: auto; display: grid; gap: 10px; padding-right: 22px; }
-.ref-foot-link { margin-left: -12px; }
+.ref-side-foot {
+  margin-top: auto; display: grid; gap: 12px; padding-right: 22px;
+  border-top: 1px solid rgba(255,255,255,.18); padding-top: 18px;
+}
+/* Ke beranda bukan menu dashboard: tombol berbingkai penuh, latar terang
+   lembut, terpisah jelas dari daftar menu supaya tidak sengaja terklik. */
+.ref-home-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid rgba(255,255,255,.55);
+  background: rgba(255,255,255,.14); color: #fff;
+  font: inherit; font-size: 14.5px; font-weight: 800;
+  transition: background .18s ease, border-color .18s ease;
+}
+.ref-home-btn:hover { background: rgba(255,255,255,.24); border-color: #fff; }
+.ref-home-btn:focus-visible { outline: 3px solid #ffa000; outline-offset: 2px; }
 .ref-user { display: flex; align-items: center; gap: 11px; min-width: 0; padding-top: 8px; }
 .ref-avatar {
   flex: none; width: 38px; height: 38px; border-radius: 50%;

@@ -134,15 +134,16 @@ const AppRoutes: React.FC = () => {
 
   const runReveal = useCallback(() => {
     setPhase('reveal');
-    later(finishTransition, 120);
+    later(finishTransition, 320);
   }, [finishTransition, later]);
 
-  // Muat pertama saja: rantai tampil sangat singkat, tidak menahan konten.
-  // Standar web modern: halaman siap langsung tampil, tanpa animasi
-  // layar penuh di reload berikutnya maupun navigasi biasa.
+  // Muat pertama saja: animasi rantai tampil sekitar 1,1 detik
+  // (780ms rantai tersambung + 320ms membuka) supaya terbaca.
+  // Navigasi biasa tetap tanpa loading layar penuh, dan
+  // prefers-reduced-motion tetap seketika tanpa animasi.
   useEffect(() => {
     if (reducedMotion) return;
-    const t = window.setTimeout(runReveal, 120);
+    const t = window.setTimeout(runReveal, 780);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

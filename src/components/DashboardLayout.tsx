@@ -8,6 +8,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { cariIsiDashboard, type SearchData } from '../lib/search';
+import { ConfirmDialog } from './DashKit';
 
 export interface DashboardNavItem {
   path: string;
@@ -198,7 +199,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
   );
   const firstResult = groups[0]?.items[0];
   const go = (to: string) => { setQuery(''); setSearchOpen(false); setBellOpen(false); onNavigate(to); };
-  const handleSignOut = async () => { await signOut(); onNavigate('/masuk'); };
+  // Keluar tidak langsung: dialog konfirmasi dulu supaya tidak sengaja terklik.
+  const [confirmKeluar, setConfirmKeluar] = useState(false);
+  const [keluarBusy, setKeluarBusy] = useState(false);
+  const handleSignOut = async () => {
+    setKeluarBusy(true);
+    try { await signOut(); setConfirmKeluar(false); onNavigate('/masuk'); }
+    finally { setKeluarBusy(false); }
+  };
 
   return (
     <div className="dash-app ref-dash">
@@ -237,7 +245,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
           })}
         </nav>
         <div className="ref-side-foot">
-          <button type="button" className="ref-nav-link ref-foot-link" onClick={() => go('/')}>
+          <button type="button" className="ref-home-btn" onClick={() => go('/')}
+            aria-label="Ke beranda, keluar dari dashboard ke halaman utama">
             <Home size={19} aria-hidden="true" /><span>Ke beranda</span>
           </button>
           {mitra && (
@@ -249,7 +258,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
               </span>
             </div>
           )}
-          <button type="button" className="ref-signout ref-signout-desktop" onClick={handleSignOut}>
+          <button type="button" className="ref-signout ref-signout-desktop" onClick={() => setConfirmKeluar(true)}>
             <LogOut size={18} aria-hidden="true" /> Keluar
           </button>
         </div>
@@ -316,7 +325,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
                 {initials(mitra.nama)}
               </span>
             )}
-            <button type="button" className="ref-signout ref-signout-mobile" onClick={handleSignOut} aria-label="Keluar">
+            <button type="button" className="ref-signout ref-signout-mobile" onClick={() => setConfirmKeluar(true)} aria-label="Keluar">
               <LogOut size={18} aria-hidden="true" />
             </button>
           </div>
@@ -358,6 +367,18 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
           );
         })}
       </nav>
+
+      <ConfirmDialog
+        state={confirmKeluar ? {
+          judul: 'Keluar dari akun?',
+          isi: <p>Anda akan keluar dari dashboard Saudagro dan perlu masuk lagi dengan kode OTP email untuk kembali.</p>,
+          labelKonfirmasi: 'Ya, keluar',
+          nada: 'bahaya',
+          onKonfirmasi: handleSignOut,
+        } : null}
+        busy={keluarBusy}
+        onTutup={() => setConfirmKeluar(false)}
+      />
     </div>
   );
 };
