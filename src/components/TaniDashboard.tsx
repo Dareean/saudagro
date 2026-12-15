@@ -210,6 +210,9 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
   const releasedFunds = orders
     .filter((o) => o.status === 'DILEPAS')
     .reduce((acc, o) => acc + Number(o.harga_petani), 0);
+  // Sumbu grafik dana dalam satuan jt dengan tick bulat: 0, 10 jt, 20 jt, 30 jt, dst.
+  const danaMaxJt = Math.max(10, Math.ceil(Math.max(waitingFunds, releasedFunds) / 10000000) * 10);
+  const danaTicks = Array.from({ length: danaMaxJt / 10 + 1 }, (_, i) => i * 10000000);
 
   const openAddLot = () => {
     setEditingLotId(null);
@@ -500,7 +503,9 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                   judul="Dana menunggu vs sudah dilepas"
                   satuan="rupiah"
                   formatNilai={(n) => formatRupiah(n)}
-                  formatSumbu={(n) => (n >= 1000000 ? `${(n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt` : formatRupiah(n))}
+                  formatSumbu={(n) => (n === 0 ? '0' : `${(n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 0 })} jt`)}
+                  ticksSumbu={danaTicks}
+                  domainSumbu={[0, danaMaxJt * 1000000]}
                   data={[
                     { label: 'Menunggu rilis', nilai: waitingFunds },
                     { label: 'Sudah dilepas', nilai: releasedFunds },

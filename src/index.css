@@ -4702,6 +4702,11 @@ body:has(.dash-app) { background: #eef3ea; }
   background: #fff; color: #17301f; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .dash-topbar-signout:hover { background: #f2f6ee; }
+/* Satu tombol Keluar saja: desktop di bawah sidebar, mobile di topbar
+   karena sidebar tersembunyi di layar kecil. */
+@media (min-width: 821px) {
+  .dash-topbar-signout { display: none; }
+}
 .dash-bottomnav { display: none; }
 
 .dash-app .dash-main { padding: 22px 26px 44px; }

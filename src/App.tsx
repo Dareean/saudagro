@@ -16,7 +16,6 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
 import { TentangPage } from './components/TentangPage';
 import { LegalPage } from './components/LegalPage';
-import { DemoBanner } from './components/DemoBanner';
 import { DashboardSkeleton } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
 
@@ -328,7 +327,6 @@ const AppRoutes: React.FC = () => {
 export function App() {
   return (
     <AuthProvider>
-      <DemoBanner />
       <AppRoutes />
     </AuthProvider>
   );

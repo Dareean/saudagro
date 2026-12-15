@@ -101,7 +101,9 @@ export const CompareBars: React.FC<{
   data: BarPoint[];
   formatNilai: (n: number) => string;
   formatSumbu?: (n: number) => string;
-}> = ({ judul, satuan, data, formatNilai, formatSumbu }) => (
+  ticksSumbu?: number[];
+  domainSumbu?: [number, number];
+}> = ({ judul, satuan, data, formatNilai, formatSumbu, ticksSumbu, domainSumbu }) => (
   <section className="dash-card dash-chart-card" aria-label={judul}>
     <div className="dash-chart-head">
       <h2>{judul}</h2>
@@ -120,7 +122,9 @@ export const CompareBars: React.FC<{
           tick={{ fontSize: 12, fill: '#43594a' }}
           axisLine={false}
           tickLine={false}
-          width={52}
+          width={64}
+          ticks={ticksSumbu}
+          domain={domainSumbu}
           tickFormatter={(v: number) => (formatSumbu ?? formatNilai)(v)}
         />
         <Tooltip
