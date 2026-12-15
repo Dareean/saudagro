@@ -5489,15 +5489,27 @@ body:has(.ref-dash) { background: #fff; }
 
 /* Tabel: baris kartu terpisah berjarak, kepala polos, terpilih hijau */
 .ref-dash .dash-table-wrap { border: 0; background: none; overflow-x: auto; padding: 2px; }
-.ref-dash .dash-table { border-collapse: separate; border-spacing: 0 18px; font-size: 14px; }
+.ref-dash .dash-table { border-collapse: separate; border-spacing: 0 12px; font-size: 14px; }
 .ref-dash .dash-table th {
   background: none; border: 0; padding: 4px 16px; font-size: 13px;
   font-weight: 700; color: #43594a; text-transform: none; letter-spacing: 0;
 }
 .ref-dash .dash-table td {
   background: #fbfdf9; border-top: 1px solid #e6eee0; border-bottom: 1px solid #e6eee0;
-  padding: 20px 18px; vertical-align: middle;
+  padding: 14px 16px; vertical-align: middle; white-space: normal;
 }
+/* Tombol di dalam baris tabel ringkas dan berdampingan, bukan tombol CTA besar */
+.ref-dash .dash-table td .btn-primary,
+.ref-dash .dash-table td .dash-outline-btn {
+  min-height: 40px; padding: 8px 16px; font-size: 13.5px; white-space: nowrap;
+}
+.ref-dash .dash-row-actions { display: flex; gap: 8px; flex-wrap: nowrap; align-items: center; }
+.ref-dash .dash-table-mitra { table-layout: fixed; }
+.ref-dash .dash-table-mitra td { overflow-wrap: break-word; padding-inline: 12px; }
+.ref-dash .dash-table-mitra th { padding-inline: 12px; }
+.ref-dash .dash-table-mitra .dash-status-badge { white-space: normal; }
+.ref-toolbar { flex-wrap: wrap; gap: 12px; }
+.ref-toolbar .dash-toolbar-search { flex: 0 1 220px; }
 .ref-dash .dash-table td:first-child { border-left: 1px solid #e6eee0; border-radius: 12px 0 0 12px; font-weight: 700; }
 .ref-dash .dash-table td:last-child { border-right: 1px solid #e6eee0; border-radius: 0 12px 12px 0; }
 .ref-dash .dash-table tbody tr:hover td { background: #f2f7ec; }
@@ -5582,6 +5594,9 @@ body:has(.ref-dash) { background: #fff; }
   .ref-dash .dash-table tbody tr { background: #fbfdf9; border: 1px solid #e6eee0; border-radius: 16px; padding: 8px 18px 14px; }
   .ref-dash .dash-table td { border: 0; background: none; padding: 10px 0; border-bottom: 1px solid #eef4e6; border-radius: 0 !important; }
   .ref-dash .dash-table td:last-child { border-bottom: 0; }
+  .ref-dash .dash-row-actions { flex-wrap: wrap; }
+  .ref-dash .dash-table td .btn-primary,
+  .ref-dash .dash-table td .dash-outline-btn { min-height: 44px; }
   .ref-dash .dash-table tbody tr:focus-within { background: #004b2b; }
   .ref-dash .dash-table tbody tr:focus-within td { background: none; box-shadow: none; }
 }
@@ -5710,3 +5725,9 @@ body:has(.ref-dash) { background: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .kl-faq summary svg { transition:none; }
 }
+
+/* Panel hijau gelap: angka dan label harus terbaca di atasnya.
+   Aturan .dash-app .dash-kpi-value yang lebih akhir sempat menimpa
+   warna putih panel ini sehingga harga tampak gelap di atas gelap. */
+.ref-dash .dash-card-primary .dash-kpi-value { color: #fff; }
+.ref-dash .dash-card-primary .section-eyebrow { color: #b9e58d; }

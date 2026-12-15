@@ -721,7 +721,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <EmptyState judul="Tidak ada mitra yang cocok" isi="Ubah kata pencarian atau saringan status untuk melihat mitra lain." />
                 )}
                 <div className="dash-table-wrap">
-                  <Table className="dash-table">
+                  <Table className="dash-table dash-table-mitra">
+                    <colgroup>
+                      <col style={{ width: '24%' }} />
+                      <col style={{ width: '20%' }} />
+                      <col style={{ width: '19%' }} />
+                      <col style={{ width: '16%' }} />
+                      <col style={{ width: '21%' }} />
+                    </colgroup>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Nama & Peran</TableHead>
@@ -762,8 +769,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               )}
                             </TableCell>
                             <TableCell data-label="Aksi">
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                              {m.status_verifikasi !== 'menunggu' ? (
+                                <span className="field-hint">—</span>
+                              ) : (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                <div className="dash-row-actions">
                                   <button
                                     type="button"
                                     className="btn-primary"
@@ -884,6 +894,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </form>
                                 )}
                               </div>
+                              )}
                             </TableCell>
                           </TableRow>
                         ))}

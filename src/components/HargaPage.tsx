@@ -147,7 +147,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       navItems={navItems}
       roleLabel={
         isAdmin
-          ? 'Admin'
+          ? 'Admin Saudagro'
           : mitra?.jenis === 'peternak'
           ? 'Peternak'
           : 'Kelompok Tani'

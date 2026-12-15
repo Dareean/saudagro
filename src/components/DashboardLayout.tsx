@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3, Bell, Boxes, CalendarCheck, ClipboardList, Home, LayoutDashboard,
   LogOut, Package, Scale, Search, ShoppingBasket, Tag, Truck, UserCheck,
@@ -77,6 +77,46 @@ function initials(name: string): string {
  */
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, navItems, roleLabel, onNavigate, children }) => {
   const { mitra, signOut } = useAuth();
+  // Satu kerangka untuk semua halaman: label peran dan lencana antrean
+  // dihitung di sini, bukan diserahkan ke tiap halaman, supaya angka
+  // tidak muncul-hilang saat berpindah menu (mis. Harga Referensi).
+  const labelPeran = mitra?.jenis === 'admin' ? 'Admin Saudagro'
+    : mitra?.jenis === 'peternak' ? 'Peternak'
+    : mitra?.jenis === 'kelompok_tani' ? 'Kelompok Tani'
+    : roleLabel;
+  const [lencana, setLencana] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    if (!mitra) return;
+    let hidup = true;
+    (async () => {
+      const hasil: Record<string, number> = {};
+      if (mitra.jenis === 'admin') {
+        const [mRes, sRes] = await Promise.all([
+          supabase.from('mitra').select('id').eq('status_verifikasi', 'menunggu'),
+          supabase.from('sengketa').select('id, status'),
+        ]);
+        hasil['/admin/verifikasi'] = mRes.data?.length ?? 0;
+        hasil['/sengketa'] = ((sRes.data as { status: string }[]) ?? [])
+          .filter((d) => d.status !== 'DIPUTUS').length;
+      } else if (mitra.jenis === 'kelompok_tani') {
+        const pRes = await supabase.from('pesanan').select('id, status')
+          .eq('kelompok_tani_id', mitra.id);
+        hasil['/tani/pesanan'] = ((pRes.data as { status: string }[]) ?? [])
+          .filter((o) => o.status === 'DIBUAT' || o.status === 'DITAHAN').length;
+      } else if (mitra.jenis === 'peternak') {
+        const pRes = await supabase.from('pesanan').select('id, status')
+          .eq('peternak_id', mitra.id);
+        hasil['/peternak'] = ((pRes.data as { status: string }[]) ?? [])
+          .filter((o) => !['DILEPAS', 'BATAL'].includes(o.status)).length;
+      }
+      if (hidup) setLencana(hasil);
+    })();
+    return () => { hidup = false; };
+  }, [mitra, currentPath]);
+  const navTampil = useMemo(() => navItems.map((i) => ({
+    ...i,
+    badge: lencana && i.path in lencana ? lencana[i.path] : i.badge,
+  })), [navItems, lencana]);
   const reduceMotion = useReducedMotion();
   const pillTransition = reduceMotion
     ? { duration: 0 }
@@ -85,7 +125,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-  const totalAntrean = navItems.reduce((a, i) => a + (i.badge ?? 0), 0);
+  const totalAntrean = navTampil.reduce((a, i) => a + (i.badge ?? 0), 0);
   const today = useMemo(() => new Intl.DateTimeFormat('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar',
   }).format(new Date()), []);
@@ -125,14 +165,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
       pesanan: Array.isArray(s.pesanan) ? s.pesanan[0] ?? null : s.pesanan ?? null,
     }));
     setSearchData({
-      menu: navItems,
+      menu: navTampil,
       pesanan,
       mitra: (mRes.data as Record<string, unknown>[]) ?? [],
       lot: (lRes.data as Record<string, unknown>[]) ?? [],
       sengketa,
     });
     setSearchLoading(false);
-  }, [searchData, searchLoading, mitra, navItems]);
+  }, [searchData, searchLoading, mitra, navTampil]);
   const groups = useMemo(
     () => (searchData && mitra ? cariIsiDashboard(query, mitra.jenis, searchData) : []),
     [query, searchData, mitra],
@@ -147,9 +187,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
         <button type="button" className="ref-brand" onClick={() => go('/')} aria-label="Saudagro, ke beranda">
           <img src="/logo/02-secondary-horizontal.png" alt="Saudagro" />
         </button>
-        <p className="ref-role">{roleLabel}</p>
+        <p className="ref-role">{labelPeran}</p>
         <nav className="ref-nav">
-          {navItems.map((item) => {
+          {navTampil.map((item) => {
             const Icon = iconFor(item.path);
             const isActive = currentPath === item.path;
             return (
@@ -186,7 +226,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
               <span className="ref-avatar" aria-hidden="true">{initials(mitra.nama)}</span>
               <span className="ref-user-text">
                 <strong>{mitra.nama}</strong>
-                <small>{roleLabel}</small>
+                <small>{labelPeran}</small>
               </span>
             </div>
           )}
@@ -209,9 +249,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
               {bellOpen && (
                 <div className="ref-pop" role="menu" aria-label="Antrean menunggu">
                   <strong>Antrean menunggu</strong>
-                  {navItems.filter((i) => (i.badge ?? 0) > 0).length === 0 ? (
+                  {navTampil.filter((i) => (i.badge ?? 0) > 0).length === 0 ? (
                     <p>Tidak ada antrean. Semua beres.</p>
-                  ) : navItems.filter((i) => (i.badge ?? 0) > 0).map((i) => (
+                  ) : navTampil.filter((i) => (i.badge ?? 0) > 0).map((i) => (
                     <button key={i.path} type="button" onClick={() => go(i.path)}>
                       <span>{i.label}</span><em>{i.badge}</em>
                     </button>
@@ -276,7 +316,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
       </div>
 
       <nav className="ref-bottomnav" aria-label="Navigasi dashboard">
-        {navItems.map((item) => {
+        {navTampil.map((item) => {
           const Icon = iconFor(item.path);
           const isActive = currentPath === item.path;
           return (

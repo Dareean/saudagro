@@ -341,7 +341,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
     <DashboardLayout
       currentPath="/sengketa"
       navItems={navItems}
-      roleLabel={isAdmin ? 'Admin' : mitra?.jenis === 'peternak' ? 'Peternak' : 'Kelompok Tani'}
+      roleLabel={isAdmin ? 'Admin Saudagro' : mitra?.jenis === 'peternak' ? 'Peternak' : 'Kelompok Tani'}
       onNavigate={onNavigate}
     >
       {errorMsg && (
