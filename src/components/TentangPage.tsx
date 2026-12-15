@@ -15,7 +15,7 @@ interface TentangPageProps {
   onNavigate: (to: string) => void;
 }
 
-// Foto stok Pexels yang sama dengan landing, berlabel ilustrasi di caption.
+// Foto stok Pexels yang sama dengan landing.
 // Akan diganti foto petani dan kandang mitra asli.
 const PHOTO = {
   field:
@@ -96,7 +96,6 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
         <Wave className="tt-wave tt-wave-bottom" />
       </section>
       <p className="tt-caption tt-caption-band">
-        Foto ilustrasi ladang jagung, akan diganti foto lahan mitra.
       </p>
 
       {/* Misi dan nilai: pilar berikon garis */}
@@ -131,9 +130,8 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
           <p>
             Kami membatasi margin maksimal 5 persen dan menampilkannya
             terpisah di setiap pesanan, supaya kedua pihak bisa memeriksa
-            sendiri keadilan harganya. Saat ini Saudagro berjalan sebagai
-            uji coba terbatas Tahap 1 yang dimulai di Sigi dan Palu.
-            Sigi dan Palu adalah wilayah awal, bukan batas kemitraan:
+            sendiri keadilan harganya. Saudagro dimulai di Sigi dan Palu.
+            Sigi dan Palu adalah tempat kami bermula, bukan batas kemitraan:
             petani dan peternak dari wilayah lain dapat mendaftar, dan
             pengaktifannya mengikuti verifikasi serta kesiapan rute.
           </p>
@@ -146,7 +144,6 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
             alt="Tongkol jagung"
             loading="lazy"
           />
-          <figcaption>Foto ilustrasi, akan diganti foto panen mitra.</figcaption>
         </figure>
       </section>
 
@@ -160,7 +157,6 @@ export const TentangPage: React.FC<TentangPageProps> = ({ onNavigate }) => (
             alt="Ayam petelur"
             loading="lazy"
           />
-          <figcaption>Foto ilustrasi, akan diganti foto kandang mitra.</figcaption>
         </figure>
         <div className="tt-split-text">
           <p className="tt-eyebrow tt-eyebrow-left">Kemitraan</p>

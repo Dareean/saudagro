@@ -24,7 +24,7 @@ export const PhotoCarousel: React.FC<{ photos: CarouselPhoto[] }> = ({ photos })
         <SwiperSlide key={p.src}>
           <figure className="ag-carousel-slide">
             <img src={p.src} alt={p.alt} loading="eager" />
-            <figcaption>{p.caption} <em>Foto ilustrasi</em></figcaption>
+            <figcaption>{p.caption}</figcaption>
           </figure>
         </SwiperSlide>
       ))}

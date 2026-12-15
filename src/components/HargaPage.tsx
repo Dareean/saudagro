@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { IS_DEMO } from '../lib/supabase';
 const HargaChart = lazy(() => import('./HargaChart'));
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, navForRole } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -13,7 +14,7 @@ import {
   EmptyState,
   useDashToast,
 } from './DashKit';
-import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
+import { BusyLabel, DashboardSkeleton } from './Loading';
 
 interface HargaHistoryRow {
   id: string;
@@ -138,17 +139,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
   const marginPerKg = Math.round(farmerPerKg * 0.05);
   const totalPerKg = farmerPerKg + marginPerKg;
 
-  const backDashPath = mitra ? getDashboardPathForRole(mitra.jenis) : '/';
-  const navItems: DashboardNavItem[] = isAdmin
-    ? [
-        { path: '/admin', label: 'Ringkasan' },
-        { path: '/admin/harga', label: 'Tetapkan Harga' },
-        { path: '/harga', label: 'Riwayat Harga' },
-      ]
-    : [
-        { path: backDashPath, label: 'Dasbor Utama' },
-        { path: '/harga', label: 'Harga Referensi' },
-      ];
+  const navItems = navForRole(mitra?.jenis);
 
   return (
     <DashboardLayout
@@ -156,7 +147,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       navItems={navItems}
       roleLabel={
         isAdmin
-          ? 'Admin'
+          ? 'Admin Saudagro'
           : mitra?.jenis === 'peternak'
           ? 'Peternak'
           : 'Kelompok Tani'
@@ -178,9 +169,9 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       />
 
       {loading ? (
-        <><SkeletonCards label="Memuat data harga referensi" /><SkeletonTable label="Memuat data harga referensi…" /></>
+        <DashboardSkeleton label="Menyiapkan harga acuan minggu ini…" />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
           <div className="dash-header-row" style={{ marginBottom: 0 }}>
             <div>
               <h1 className="dash-title">
@@ -189,7 +180,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                   : 'Harga Referensi Jagung'}
               </h1>
               <p className="section-desc">
-                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
+                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Awalnya acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
               </p>
             </div>
             {isAdmin && !isAdminRoute && (
@@ -391,20 +382,20 @@ export const HargaPage: React.FC<HargaPageProps> = ({
               />
             ) : (
               <div className="dash-table-wrap">
-                <table className="dash-table">
-                  <thead>
-                    <tr>
-                      <th>Berlaku Dari</th>
-                      <th>Harga Petani</th>
-                      <th>Ditetapkan Oleh</th>
-                      <th>Disetujui Oleh</th>
-                      <th>Waktu Catat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="dash-table">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Berlaku Dari</TableHead>
+                      <TableHead>Harga Petani</TableHead>
+                      <TableHead>Ditetapkan Oleh</TableHead>
+                      <TableHead>Disetujui Oleh</TableHead>
+                      <TableHead>Waktu Catat</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {history.map((row, idx) => (
-                      <tr key={row.id}>
-                        <td data-label="Berlaku Dari">
+                      <TableRow key={row.id}>
+                        <TableCell data-label="Berlaku Dari">
                           <strong>{formatDate(row.berlaku_dari)}</strong>
                           {idx === 0 && (
                             <span
@@ -414,17 +405,17 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                               Berlaku
                             </span>
                           )}
-                        </td>
-                        <td data-label="Harga Petani">
+                        </TableCell>
+                        <TableCell data-label="Harga Petani">
                           <strong>{formatRupiah(row.harga_per_kg)} / kg</strong>
-                        </td>
-                        <td data-label="Ditetapkan Oleh">{row.ditetapkan_nama}</td>
-                        <td data-label="Disetujui Oleh">{row.disetujui_nama}</td>
-                        <td data-label="Waktu Catat">{formatDate(row.dibuat_pada)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell data-label="Ditetapkan Oleh">{row.ditetapkan_nama}</TableCell>
+                        <TableCell data-label="Disetujui Oleh">{row.disetujui_nama}</TableCell>
+                        <TableCell data-label="Waktu Catat">{formatDate(row.dibuat_pada)}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
           </section>

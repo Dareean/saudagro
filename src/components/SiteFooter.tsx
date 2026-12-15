@@ -1,6 +1,31 @@
 import React from 'react';
-import { ArrowRight, Egg, GraduationCap, HandCoins, MapPin, MessageCircle, ReceiptText, Sprout } from 'lucide-react';
+import { ArrowRight, Egg, GraduationCap, HandCoins, MapPin, MessageCircle, ReceiptText } from 'lucide-react';
 import { ADMIN_WA_NUMBER } from '../lib/core';
+
+/**
+ * Tautan media sosial resmi Saudagro.
+ * Instagram: isi username-nya di sini begitu diketahui, misalnya
+ * 'saudagro.id', lalu tautannya otomatis tampil di footer.
+ * Jangan mengarang URL sebelum username-nya pasti.
+ */
+const INSTAGRAM_USERNAME: string | null = null;
+const LINKEDIN_URL = 'https://www.linkedin.com/company/saudagro-palu';
+
+const InstagramIcon: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="20" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" />
+  </svg>
+);
+
+const LinkedinIcon: React.FC = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v2a6 6 0 0 1 2-2z" />
+    <rect x="2" y="9" width="4" height="12" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
 
 interface SiteFooterProps {
   onNavigate: (to: string) => void;
@@ -63,7 +88,20 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
               <span>+62 853-4072-5481</span>
             </a>
             <p><MapPin size={16} aria-hidden="true" /> Dimulai di Sigi dan Palu, Sulawesi Tengah. Mitra dapat berasal dari wilayah lain.</p>
-            <p><Sprout size={16} aria-hidden="true" /> Uji coba terbatas Tahap 1, dimulai di Sigi dan Palu untuk petani jagung dan peternak ayam petelur.</p>
+            {INSTAGRAM_USERNAME && (
+              <a
+                href={`https://www.instagram.com/${INSTAGRAM_USERNAME}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <InstagramIcon /> Instagram
+                <span>@{INSTAGRAM_USERNAME}</span>
+              </a>
+            )}
+            <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+              <LinkedinIcon /> LinkedIn
+              <span>Saudagro Palu</span>
+            </a>
           </div>
         </div>
 
@@ -75,7 +113,6 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onNavigate }) => {
             <a href="/privasi" onClick={go('/privasi')}>Kebijakan Privasi</a>
           </span>
           <span>Harga petani, margin, dan harga peternak tampil terbuka.</span>
-          <span>Foto ilustrasi, akan diganti foto mitra.</span>
         </div>
       </div>
     </footer>

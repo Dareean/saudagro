@@ -11,7 +11,7 @@
     <title>Saudagro — Kemitraan Petani Jagung dan Peternak Ayam Petelur</title>
     <meta
       name="description"
-      content="Saudagro adalah kemitraan petani jagung dan peternak ayam petelur dengan harga tiga angka terbuka. Uji coba Tahap 1 dimulai di Sigi dan Palu, mitra dapat berasal dari wilayah lain."
+      content="Saudagro adalah kemitraan petani jagung dan peternak ayam petelur dengan harga tiga angka terbuka. Dimulai di Sigi dan Palu, mitra dapat berasal dari wilayah mana saja."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://images.pexels.com" />
@@ -23,13 +23,15 @@
       rel="stylesheet"
     />
     <style>
-      /* Frame pertama reload: latar hijau malam polos saja. TIDAK ada
-         fallback statis di #root, karena fallback itu sendiri yang
-         berkedip sebagai "tampilan lama" sebelum React mount
-         (navbar pill melayang, font cadangan, tanpa banner demo).
+      /* Frame pertama reload: latar terang bersih rata yang sama
+         dengan landing dan loading rantai (#f6f8f1), tanpa gradasi
+         dan tanpa kilasan. TIDAK ada fallback statis di #root,
+         karena fallback itu sendiri yang berkedip sebagai
+         "tampilan lama" sebelum React mount (navbar pill melayang,
+         font cadangan, tanpa banner demo).
          Konten tanpa JavaScript ada di <noscript> di body. */
-      html { background: #002515; }
-      body { margin: 0; background: #002515; }
+      html { background: #f6f8f1; }
+      body { margin: 0; background: #f6f8f1; }
     </style>
   </head>
   <body>
@@ -37,7 +39,7 @@
     <noscript>
       <main style="font-family: Arial, sans-serif; color: #17301f; background: #f4f8ef; padding: 48px 24px; text-align: center;">
         <h1>Jagung dari ladang petani, sampai ke kandang peternak.</h1>
-        <p>Saudagro mempertemukan petani jagung dan peternak ayam petelur dari berbagai wilayah dalam satu kemitraan. Uji coba Tahap 1 dimulai di Sigi dan Palu. Harga tiga angka, terbuka, dan margin kami maksimal 5 persen tampil terpisah di setiap pesanan.</p>
+        <p>Saudagro mempertemukan petani jagung dan peternak ayam petelur dari berbagai wilayah dalam satu kemitraan. Dimulai di Sigi dan Palu, mitra dapat berasal dari wilayah mana saja. Harga tiga angka, terbuka, dan margin kami maksimal 5 persen tampil terpisah di setiap pesanan.</p>
         <p>Halaman ini membutuhkan JavaScript. Aktifkan JavaScript untuk mendaftar sebagai mitra.</p>
       </main>
     </noscript>

@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 
 const HargaChart = lazy(() => import('./HargaChart'));
 const PhotoCarousel = lazy(() => import('./PhotoCarousel'));
+const PartnerHonor = lazy(() => import('./PartnerHonor'));
 gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowRight, BadgeCheck, Check, Egg, GraduationCap, HandCoins,
@@ -18,6 +19,7 @@ import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { SkeletonPrice } from './Loading';
 import { BackToTop } from './PageTransition';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 
 interface LandingPageProps { onNavigate: (to: string) => void; }
 
@@ -29,8 +31,8 @@ const STEPS = [
 ];
 
 const FAQ = [
-  ['Siapa saja yang bisa jadi mitra?', 'Petani atau kelompok tani jagung dan peternak ayam petelur dari wilayah mana saja. Uji coba Tahap 1 dimulai di Sigi dan Palu, dan pengaktifan mitra dari wilayah lain mengikuti verifikasi serta kesiapan rute pengiriman.'],
-  ['Bagaimana harga jagung ditentukan?', 'Dari harga referensi mingguan: harga petani mitra dan harga pasar di wilayah kemitraan. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.'],
+  ['Siapa saja yang bisa jadi mitra?', 'Petani atau kelompok tani jagung dan peternak ayam petelur dari wilayah mana saja. Saudagro dimulai di Sigi dan Palu, dan pengaktifan mitra dari wilayah lain mengikuti verifikasi serta kesiapan rute pengiriman.'],
+  ['Bagaimana harga jagung ditentukan?', 'Dari harga referensi mingguan: harga petani mitra dan harga pasar di wilayah kemitraan. Awalnya acuannya harga petani Sigi dan pasar Palu. Setiap pesanan menampilkan tiga angka terpisah, harga petani, margin Saudagro maksimal 5 persen, dan harga yang dibayar peternak.'],
   ['Kapan petani menerima dana?', 'Dana ditahan sampai jagung diterima dan serah terima tercatat. Bila peternak belum konfirmasi dalam 3 hari setelah serah terima, dana rilis otomatis. Ada pengingat di hari ke-2.'],
   ['Kalau jagung tidak sesuai mutu, bagaimana?', 'Peternak mengajukan sengketa dari halaman pesanan. Dana tetap ditahan selama sengketa berjalan. Ketua Saudagro memutus maksimal 7 hari sejak sengketa diajukan, dan dana mengikuti putusan.'],
   ['Apakah kelas bulanannya berbayar?', 'Tidak. Kelas teknis dan konsultasi untuk mitra gratis tiap bulan. Jadwal diumumkan admin lewat WhatsApp.'],
@@ -78,7 +80,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    const ids = ['layanan', 'apa-itu', 'cara-kerja', 'harga', 'faq'];
+    const ids = ['layanan', 'apa-itu', 'cara-kerja', 'harga', 'mitra', 'faq'];
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) setActiveSection(e.target.id); }),
       { rootMargin: '-30% 0px -60% 0px' },
@@ -146,6 +148,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     return () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
   }, []);
 
+  const { mitra } = useAuth();
+  const ctaTujuan = mitra ? getDashboardPathForRole(mitra.jenis) : '/daftar';
+  const ctaLabel = mitra ? 'Buka Dashboard' : 'Daftar sebagai Mitra';
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
   const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro, saya mau bertanya soal kemitraan.')}`;
   const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(to); };
@@ -160,6 +165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           { id: 'apa-itu', label: 'Apa itu Saudagro' },
           { id: 'cara-kerja', label: 'Cara kerja' },
           { id: 'harga', label: 'Harga transparan' },
+          { id: 'mitra', label: 'Mitra kehormatan' },
           { id: 'faq', label: 'Tanya jawab' },
         ]}
       />
@@ -172,14 +178,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <h1>Jagung dari ladang petani,<span>sampai ke kandang peternak.</span></h1>
               <p className="ag-lede">
                 Saudagro mempertemukan petani jagung dan peternak ayam petelur
-                dari berbagai wilayah dalam satu kemitraan. Uji coba Tahap 1
-                dimulai di Sigi dan Palu. Harga tiga angka, terbuka, dan margin
+                dari berbagai wilayah dalam satu kemitraan. Dimulai di Sigi dan
+                Palu, mitra dapat berasal dari wilayah mana saja. Harga tiga angka, terbuka, dan margin
                 kami <strong>maksimal 5 persen</strong> tampil terpisah di
                 setiap pesanan.
               </p>
               <div className="ag-actions">
-                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate('/daftar')}>
-                  Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
+                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate(ctaTujuan)}>
+                  {ctaLabel} <ArrowRight size={17} aria-hidden="true" />
                 </motion.button>
                 <a href="/#cara-kerja" className="ag-btn ag-btn-ghost" onClick={go('/#cara-kerja')}>
                   Lihat cara kerja
@@ -311,7 +317,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <div className="ag-panel">
                 <p className="ag-panel-title">Ringkasan kemitraan petani dan peternak</p>
                 <img src={PHOTO.hen} alt="Ayam petelur cokelat berkumpul di area kandang" loading="lazy" />
-                <span className="ag-panel-label">Foto ilustrasi</span>
                 <dl>
                   <div><dt><Wheat size={15} aria-hidden="true" /> Petani jagung</dt><dd>Lot jagung siap panen</dd></div>
                   <div><dt><Egg size={15} aria-hidden="true" /> Peternak ayam petelur</dt><dd>Kebutuhan pakan tercatat</dd></div>
@@ -329,7 +334,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <div>
                 <p className="ag-eyebrow">Cara kerja</p>
                 <h2 className="ag-h2">Dari daftar sampai jagung di kandang</h2>
-                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak di wilayah mana saja, mengikuti perjalanan jagungnya. Rute awal Tahap 1 berjalan dari Sigi ke Palu.</p>
+                <p className="ag-sub">Empat langkah yang sama untuk petani dan peternak di wilayah mana saja, mengikuti perjalanan jagungnya. Rute pertamanya berjalan dari Sigi ke Palu.</p>
               </div>
               <p className="ag-journey-legend" aria-hidden="true">
                 <span className="ag-legend-start"><i />Petani jagung</span>
@@ -354,7 +359,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                     {i === 0 && (
                       <figure className="ag-stop-photo ag-stop-arch">
                         <img src={PHOTO.field} alt="Ladang jagung hijau di lahan petani" loading="lazy" />
-                        <figcaption>Foto ilustrasi</figcaption>
                       </figure>
                     )}
                     <h3>{title}</h3>
@@ -367,7 +371,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                     {i === 3 && (
                       <figure className="ag-stop-photo ag-stop-blob">
                         <img src={PHOTO.hen} alt="Ayam petelur cokelat di area kandang peternak" loading="lazy" />
-                        <figcaption>Foto ilustrasi</figcaption>
                       </figure>
                     )}
                   </li>
@@ -385,8 +388,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <h2 className="ag-h2">Tiga angka yang sama<span>dilihat dua pihak.</span></h2>
               <p className="ag-body">
                 Harga referensi ditetapkan tiap minggu dari harga petani mitra
-                dan harga pasar di wilayah kemitraan. Pada awal Tahap 1,
-                acuannya harga petani Sigi dan pasar Palu. Margin Saudagro
+                dan harga pasar di wilayah kemitraan. Awalnya acuannya harga
+                petani Sigi dan pasar Palu. Margin Saudagro
                 dibatasi maksimal
                 5 persen dan tidak pernah disembunyikan di dalam harga.
               </p>
@@ -406,7 +409,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
             </div>
             <div className="ag-feed">
               <img src={PHOTO.cob} alt="Tongkol jagung matang berwarna oranye dengan kelobot terbuka" loading="lazy" />
-              <span className="ag-panel-label">Foto ilustrasi</span>
               <h3>Pakan dibeli kolektif, acuannya terbuka</h3>
               <p>Komposisi acuan pakan anggota tetap, supaya semua menghitung dari dasar yang sama. Ketuk satu bagian untuk menyorotnya.</p>
               <div className="ratio-bar ag-ratio" role="img" aria-label="Komposisi acuan pakan: 15 dedak, 35 konsentrat, 50 jagung">
@@ -432,6 +434,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           </div>
         </section>
 
+        {/* GALLERY OF HONOR MITRA */}
+        <section id="mitra" className="ag-section ag-honor-section">
+          <div className="container">
+            <p className="ag-eyebrow ag-center"><BadgeCheck size={15} aria-hidden="true" /> Gallery of honor</p>
+            <h2 className="ag-h2 ag-center">Mitra yang menjaga<span>rantai ini tetap hidup.</span></h2>
+            <p className="ag-sub ag-center">Petani dan peternak dari berbagai wilayah yang berjalan bersama Saudagro, dengan harga terbuka dan dana tercatat.</p>
+            <Suspense fallback={null}>
+              <PartnerHonor />
+            </Suspense>
+          </div>
+        </section>
+
         {/* FAQ */}
         <section id="faq" className="ag-section">
           <div className="container ag-faq-grid">
@@ -444,7 +458,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               </a>
               <figure className="ag-egg">
                 <img src={PHOTO.egg} alt="Telur ayam cokelat tersusun rapi dalam tray" loading="lazy" />
-                <figcaption>Telur peternak mitra <em>Foto ilustrasi</em></figcaption>
+                <figcaption>Telur peternak mitra</figcaption>
               </figure>
             </div>
             <div className="ag-faq">
@@ -470,8 +484,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <div className="ag-closing-values" aria-hidden="true">
                 <span>Harga terbuka</span><span>Dana tercatat</span><span>Kelas gratis</span>
               </div>
-              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate('/daftar')}>
-                Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
+              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate(ctaTujuan)}>
+                {ctaLabel} <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -479,7 +493,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       </main>
 
       <div className={`mobile-cta-bar${showStickyCta ? ' is-shown' : ''}`} aria-hidden={!showStickyCta}>
-        <button type="button" className="btn-primary" onClick={() => onNavigate('/daftar')}>Daftar sebagai Mitra</button>
+        <button type="button" className="btn-primary" onClick={() => onNavigate(ctaTujuan)}>{ctaLabel}</button>
         <a className="mobile-cta-wa" href={waLink} target="_blank" rel="noreferrer" aria-label="Chat admin Saudagro di WhatsApp">
           <MessageCircle size={20} aria-hidden="true" /> WhatsApp
         </a>

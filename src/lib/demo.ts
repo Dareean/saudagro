@@ -62,6 +62,7 @@ function seedDb(): Record<string, Row[]> {
       { id: 'demo-pesanan-2', kode: 'PSN-CONTOH-002', komitmen_id: 'demo-komitmen-1', lot_id: 'demo-lot-1', peternak_id: TERNAK1, kelompok_tani_id: TANI1, harga_referensi_id: 'demo-harga-3', kuantitas_kg: 3000, harga_petani: 16500000, margin: 825000, harga_total: 17325000, status: 'DIKIRIM', dibuat_pada: daysAgo(4) },
       { id: 'demo-pesanan-3', kode: 'PSN-CONTOH-003', komitmen_id: 'demo-komitmen-1', lot_id: 'demo-lot-1', peternak_id: TERNAK1, kelompok_tani_id: TANI1, harga_referensi_id: 'demo-harga-3', kuantitas_kg: 2000, harga_petani: 11000000, margin: 550000, harga_total: 11550000, status: 'SENGKETA', dibuat_pada: daysAgo(9) },
       { id: 'demo-pesanan-4', kode: 'PSN-CONTOH-004', komitmen_id: 'demo-komitmen-2', lot_id: 'demo-lot-2', peternak_id: TERNAK2, kelompok_tani_id: TANI2, harga_referensi_id: 'demo-harga-3', kuantitas_kg: 1500, harga_petani: 8250000, margin: 412500, harga_total: 8662500, status: 'DIBUAT', dibuat_pada: daysAgo(1) },
+      { id: 'demo-pesanan-5', kode: 'PSN-CONTOH-005', komitmen_id: 'demo-komitmen-1', lot_id: 'demo-lot-2', peternak_id: TERNAK1, kelompok_tani_id: TANI2, harga_referensi_id: 'demo-harga-3', kuantitas_kg: 1000, harga_petani: 5500000, margin: 275000, harga_total: 5775000, status: 'DIBUAT', dibuat_pada: daysAgo(0) },
     ],
     pengiriman: [
       { id: 'demo-kirim-1', pesanan_id: 'demo-pesanan-1', tanggal_kirim: dateOnly(daysAgo(15)), pengangkut: 'Truk kelompok tani (contoh)', foto_url: null, status: 'TERKIRIM', dibuat_pada: daysAgo(15) },
@@ -75,7 +76,13 @@ function seedDb(): Record<string, Row[]> {
     dana: [
       { id: 'demo-dana-1', pesanan_id: 'demo-pesanan-1', jumlah: 21840000, status: 'DILEPAS', tanggal: daysAgo(11) },
       { id: 'demo-dana-2', pesanan_id: 'demo-pesanan-2', jumlah: 17325000, status: 'DITAHAN', tanggal: daysAgo(3) },
-      { id: 'demo-dana-3', pesanan_id: 'demo-pesanan-3', jumlah: 11550000, status: 'DITAHAN', tanggal: daysAgo(7) },
+      { id: 'demo-dana-3', pesanan_id: 'demo-pesanan-3', jumlah: 11550000, status: 'DITAHAN', tanggal: daysAgo(7), bukti_nama: 'bukti-transfer-psn-contoh-003.jpg', bukti_url: null, bank_asal: 'BRI', nama_pengirim: 'Kandang Contoh Mamboro', tanggal_transfer: dateOnly(daysAgo(7)), bukti_dicatat_pada: daysAgo(7), bukti_dicatat_oleh: TERNAK1, diverifikasi_oleh: ADMIN, diverifikasi_pada: daysAgo(7), catatan_verifikasi: null },
+      { id: 'demo-dana-4', pesanan_id: 'demo-pesanan-4', jumlah: 8662500, status: 'MENUNGGU_VERIFIKASI', tanggal: daysAgo(0), bukti_nama: 'bukti-transfer-psn-contoh-004.jpg', bukti_url: null, bank_asal: 'BSI', nama_pengirim: 'Kandang Contoh Tondo', tanggal_transfer: dateOnly(daysAgo(0)), bukti_dicatat_pada: daysAgo(0), bukti_dicatat_oleh: TERNAK2, diverifikasi_oleh: null, diverifikasi_pada: null, catatan_verifikasi: null },
+    ],
+    pembayaran_audit: [
+      { id: 'demo-audit-1', pesanan_id: 'demo-pesanan-3', dana_id: 'demo-dana-3', aksi: 'BUKTI_DICATAT', oleh_id: TERNAK1, oleh_nama: 'Kandang Contoh Mamboro', catatan: 'Bukti transfer dicatat peternak.', dibuat_pada: daysAgo(7) },
+      { id: 'demo-audit-2', pesanan_id: 'demo-pesanan-3', dana_id: 'demo-dana-3', aksi: 'BUKTI_TERVERIFIKASI', oleh_id: ADMIN, oleh_nama: 'Admin Contoh Saudagro', catatan: 'Nominal dan pengirim cocok, dana ditahan.', dibuat_pada: daysAgo(7) },
+      { id: 'demo-audit-3', pesanan_id: 'demo-pesanan-4', dana_id: 'demo-dana-4', aksi: 'BUKTI_DICATAT', oleh_id: TERNAK2, oleh_nama: 'Kandang Contoh Tondo', catatan: 'Bukti transfer dicatat peternak.', dibuat_pada: daysAgo(0) },
     ],
     sengketa: [
       { id: 'demo-sengketa-1', pesanan_id: 'demo-pesanan-3', diajukan_oleh: TERNAK1, jenis: 'mutu', keterangan: 'Contoh sengketa: kadar air hasil periksa di atas spesifikasi komitmen.', bukti_foto_url: null, status: 'DIPROSES', putusan: null, diputus_oleh: null, tanggal_putusan: null, dibuat_pada: daysAgo(5) },

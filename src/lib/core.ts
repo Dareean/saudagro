@@ -1,4 +1,4 @@
-// Logika inti Saudagro Tahap 1 — fungsi murni, diuji di tests/core.test.mjs.
+// Logika inti Saudagro — fungsi murni, diuji di tests/core.test.mjs.
 // Keputusan terkunci pengurus 9 Des 2026:
 // - Margin Saudagro maks 5%, tampil tiga angka (harga petani + margin + harga jual).
 // - Auto-rilis dana 3 hari setelah serah terima tercatat, pengingat hari ke-2.

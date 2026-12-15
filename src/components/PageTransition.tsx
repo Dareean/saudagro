@@ -1,42 +1,77 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { pesanLoading, LoadingRole } from '../lib/loading-copy';
 
 /**
- * Transisi antar halaman ala HMTI UNTAD, versi Saudagro.
+ * Loading "Rantai yang tersambung".
  *
- * Klik nav memunculkan layar penuh hijau malam (#002515) berisi blok-blok
- * piksel hijau daun (#2C9200) dan oranye panen (#FFA000) plus garis
- * progress tipis di tengah. Overlay lalu pecah: blok hilang bertahap
- * (staggered diagonal) dan halaman baru terlihat dari celahnya.
- * Bukan fade/slide halaman, bukan splash rute.
+ * Titik-titik muncul satu per satu lalu terhubung garis melengkung
+ * membentuk lingkaran utuh: rantai pasok petani, Saudagro, dan peternak
+ * yang tersambung, tanpa mengunci komoditas atau wilayah tertentu.
+ * Lingkaran lalu membesar membuka halaman tujuan.
+ *
+ * Isinya personal: pengunjung baru dikenalkan aturan main, mitra yang
+ * sudah masuk disapa sesuai waktu WITA dan perannya. Teks berganti
+ * mengikuti titik yang tersambung, bukan persen karangan.
  */
 
 export type TransitionPhase = 'idle' | 'cover' | 'hold' | 'reveal' | 'fade';
 
-const COLS = 28;
-const ROWS = 18;
+const NODES = 12;
+const RADIUS = 84;
+const CENTER = 100;
 
-/** Warna blok deterministik: mayoritas hijau malam, taburan daun + panen. */
-function blockColor(index: number): string {
-  const hash = (Math.imul(index + 1, 2654435761) >>> 0) % 100;
-  if (hash < 6) return '#FFA000';
-  if (hash < 24) return '#2C9200';
-  if (hash < 42) return '#004B2B';
-  return '#002515';
+/**
+ * Warna titik di latar terang: hijau daun dan hijau tua bergantian
+ * supaya kontrasnya terbaca, satu oranye sebagai Saudagro di rantai.
+ */
+function nodeColor(index: number): string {
+  if (index === 0) return '#FFA000';
+  return index % 3 === 0 ? '#004B2B' : '#2C9200';
 }
 
-export const PageTransition: React.FC<{ phase: TransitionPhase }> = ({
+export interface PageTransitionProps {
+  phase: TransitionPhase;
+  nama?: string | null;
+  jenis?: LoadingRole | null;
+  pathname?: string;
+}
+
+export const PageTransition: React.FC<PageTransitionProps> = ({
   phase,
+  nama,
+  jenis,
+  pathname,
 }) => {
-  const blocks = useMemo(
+  const messages = useMemo(
+    () => pesanLoading({ nama, jenis, pathname }),
+    [nama, jenis, pathname]
+  );
+  const [messageIndex, setMessageIndex] = useState(0);
+
+  // Teks berganti mengikuti rantai yang tersambung, sekitar tiap 400ms.
+  useEffect(() => {
+    if (phase === 'idle') {
+      setMessageIndex(0);
+      return;
+    }
+    const t = window.setInterval(
+      () => setMessageIndex((i) => Math.min(i + 1, messages.length - 1)),
+      400
+    );
+    return () => window.clearInterval(t);
+  }, [phase, messages.length]);
+
+  const nodes = useMemo(
     () =>
-      Array.from({ length: COLS * ROWS }, (_, i) => {
-        const col = i % COLS;
-        const row = Math.floor(i / COLS);
-        const jitter = ((Math.imul(i + 7, 40503) >>> 0) % 50) / 1000;
+      Array.from({ length: NODES }, (_, i) => {
+        const angle = (i / NODES) * Math.PI * 2 - Math.PI / 2;
         return {
           key: i,
-          color: blockColor(i),
-          delay: (col + row) * 0.0045 + jitter,
+          cx: CENTER + RADIUS * Math.cos(angle),
+          cy: CENTER + RADIUS * Math.sin(angle),
+          color: nodeColor(i),
+          delay: i * 0.045,
         };
       }),
     []
@@ -44,41 +79,63 @@ export const PageTransition: React.FC<{ phase: TransitionPhase }> = ({
 
   if (phase === 'idle') return null;
 
+  const circumference = 2 * Math.PI * RADIUS;
+
   return (
     <div
       className={`page-transition is-${phase}`}
       role="status"
-      aria-label="Memuat halaman…"
+      aria-label="Memuat halaman Saudagro"
     >
-      <div className="page-transition-grid" aria-hidden="true">
-        {blocks.map((block) => (
-          <span
-            key={block.key}
-            className="page-transition-block"
-            style={
-              {
-                backgroundColor: block.color,
-                '--block-delay': `${block.delay}s`,
-              } as React.CSSProperties
-            }
+      <div className="chain-loading" aria-hidden="true">
+        <div className="chain-visual">
+        <svg className="chain-ring" viewBox="0 0 200 200">
+          <circle
+            className="chain-line"
+            cx={CENTER}
+            cy={CENTER}
+            r={RADIUS}
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference}
           />
-        ))}
+          {nodes.map((node) => (
+            <circle
+              key={node.key}
+              className="chain-node"
+              cx={node.cx}
+              cy={node.cy}
+              r={node.key === 0 ? 7 : 5.5}
+              fill={node.color}
+              style={{ '--node-delay': `${node.delay}s` } as React.CSSProperties}
+            />
+          ))}
+        </svg>
+        <div className="chain-center">
+          <img src="/logo/04-submark-ikon.png" alt="" />
+          <span className="chain-name">Saudagro</span>
+        </div>
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.p
+            className="chain-message"
+            key={messageIndex}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            {messages[messageIndex]}
+          </motion.p>
+        </AnimatePresence>
       </div>
-      <div className="page-transition-center" aria-hidden="true">
-        <img src="/logo/04-submark-ikon.png" alt="" />
-        <span className="page-transition-name">Saudagro</span>
-        <span className="page-transition-progress">
-          <span className="page-transition-progress-bar" />
-        </span>
-      </div>
-      <span className="sr-only">Memuat halaman…</span>
+      <span className="sr-only">Memuat halaman Saudagro…</span>
     </div>
   );
 };
 
 /**
  * Tombol kembali ke atas dengan cincin progress scroll (SVG
- * stroke-dashoffset mengikuti posisi scroll 1:1), ala HMTI.
+ * stroke-dashoffset mengikuti posisi scroll 1:1).
  */
 export const BackToTop: React.FC = () => {
   const [progress, setProgress] = React.useState(0);

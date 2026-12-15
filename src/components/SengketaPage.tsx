@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertTriangle, ArrowLeft, Clock, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, navForRole } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -332,11 +333,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
     ? disputes.find((d) => d.id === detailId) ?? null
     : null;
 
-  const backDashPath = mitra ? getDashboardPathForRole(mitra.jenis) : '/';
-  const navItems: DashboardNavItem[] = [
-    { path: backDashPath, label: 'Dasbor Utama' },
-    { path: '/sengketa', label: 'Sengketa' },
-  ];
+  const navItems = navForRole(mitra?.jenis);
 
   const isAdmin = mitra?.jenis === 'admin';
 
@@ -344,7 +341,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
     <DashboardLayout
       currentPath="/sengketa"
       navItems={navItems}
-      roleLabel={isAdmin ? 'Admin' : mitra?.jenis === 'peternak' ? 'Peternak' : 'Kelompok Tani'}
+      roleLabel={isAdmin ? 'Admin Saudagro' : mitra?.jenis === 'peternak' ? 'Peternak' : 'Kelompok Tani'}
       onNavigate={onNavigate}
     >
       {errorMsg && (
@@ -385,7 +382,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
               onAksi={() => onNavigate('/sengketa')}
             />
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
               <section className="dash-card">
                 <div className="dash-header-row" style={{ marginBottom: '12px' }}>
                   <div>
@@ -750,29 +747,29 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
           ) : (
             <div className="dash-card">
               <div className="dash-table-wrap">
-                <table className="dash-table">
-                  <thead>
-                    <tr>
-                      <th>Pesanan</th>
-                      <th>Jenis</th>
-                      <th>Tenggat 7 Hari</th>
-                      <th>Status</th>
-                      <th>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="dash-table">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Pesanan</TableHead>
+                      <TableHead>Jenis</TableHead>
+                      <TableHead>Tenggat 7 Hari</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Aksi</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {disputes.map((d) => {
                       const deadline = getDeadlineInfo(d.dibuat_pada);
                       return (
-                        <tr key={d.id}>
-                          <td data-label="Pesanan">
+                        <TableRow key={d.id}>
+                          <TableCell data-label="Pesanan">
                             <strong>{d.pesanan?.kode ?? '-'}</strong>
                             <div className="field-hint">
                               {formatDate(d.dibuat_pada)}
                             </div>
-                          </td>
-                          <td data-label="Jenis">{labelStatus(d.jenis)}</td>
-                          <td data-label="Tenggat 7 Hari">
+                          </TableCell>
+                          <TableCell data-label="Jenis">{labelStatus(d.jenis)}</TableCell>
+                          <TableCell data-label="Tenggat 7 Hari">
                             {d.status === 'DIPUTUS'
                               ? 'Selesai diputus'
                               : `${deadline.label}${(() => {
@@ -781,11 +778,11 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                                     ? ` (batas ${tanggalDanJarak(batas)})`
                                     : '';
                                 })()}`}
-                          </td>
-                          <td data-label="Status">
+                          </TableCell>
+                          <TableCell data-label="Status">
                             <StatusBadge status={d.status} />
-                          </td>
-                          <td data-label="Aksi">
+                          </TableCell>
+                          <TableCell data-label="Aksi">
                             <button
                               type="button"
                               className="dash-outline-btn"
@@ -793,12 +790,12 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
                             >
                               Detail
                             </button>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </div>
           )}

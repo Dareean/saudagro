@@ -11,14 +11,16 @@ import { AuthPage } from './components/AuthPage';
 import { TaniDashboard } from './components/TaniDashboard';
 import { PeternakDashboard } from './components/PeternakDashboard';
 import { SengketaPage } from './components/SengketaPage';
+import { ProfilPage } from './components/ProfilPage';
 import { HargaPage } from './components/HargaPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
 import { TentangPage } from './components/TentangPage';
 import { LegalPage } from './components/LegalPage';
-import { DemoBanner } from './components/DemoBanner';
-import { LoadingState } from './components/Loading';
+import { DashboardSkeleton } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
+import { LayoutGroup } from 'motion/react';
+import { judulTab } from './lib/title';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -31,6 +33,7 @@ function normalizePath(path: string): string {
     clean === '/tentang' ||
     clean === '/syarat-ketentuan' ||
     clean === '/privasi' ||
+    clean === '/profil' ||
     clean === '/sengketa' ||
     clean.startsWith('/sengketa/') ||
     clean === '/tani' ||
@@ -76,7 +79,7 @@ const RoleGuard: React.FC<RoleGuardProps> = ({
   if (loading) {
     return (
       <main className="container" style={{ paddingTop: 48 }}>
-        <LoadingState text="Memuat halaman Saudagro…" />
+        <DashboardSkeleton label="Menyiapkan halaman Anda…" />
       </main>
     );
   }
@@ -93,11 +96,15 @@ const AppRoutes: React.FC = () => {
     normalizePath(window.location.pathname)
   );
   const [pendingEmail, setPendingEmail] = useState('');
+  const [targetPath, setTargetPath] = useState<string>(() =>
+    normalizePath(window.location.pathname)
+  );
+  const { mitra } = useAuth();
   const reducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Transisi piksel ala HMTI: layar hijau malam menutup, halaman berganti
-  // di baliknya, blok dissolve staggered membuka halaman baru.
+  // Loading rantai tersambung: titik terhubung jadi lingkaran, halaman
+  // berganti di baliknya, lingkaran membesar membuka halaman baru.
   const [phase, setPhase] = useState<TransitionPhase>(() =>
     reducedMotion ? 'idle' : 'hold'
   );
@@ -127,13 +134,16 @@ const AppRoutes: React.FC = () => {
 
   const runReveal = useCallback(() => {
     setPhase('reveal');
-    later(finishTransition, 560);
+    later(finishTransition, 320);
   }, [finishTransition, later]);
 
-  // Masuk pertama: blok piksel membuka halaman, sekali saja.
+  // Muat pertama saja: animasi rantai tampil sekitar 1,1 detik
+  // (780ms rantai tersambung + 320ms membuka) supaya terbaca.
+  // Navigasi biasa tetap tanpa loading layar penuh, dan
+  // prefers-reduced-motion tetap seketika tanpa animasi.
   useEffect(() => {
     if (reducedMotion) return;
-    const t = window.setTimeout(runReveal, 420);
+    const t = window.setTimeout(runReveal, 780);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -171,26 +181,10 @@ const AppRoutes: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      if (busyRef.current) {
-        queuedRef.current = to;
-        return;
-      }
-      if (reducedMotion) {
-        setPhase('fade');
-        later(() => {
-          applyNavigation(to);
-          later(finishTransition, 160);
-        }, 160);
-        busyRef.current = true;
-        return;
-      }
-      busyRef.current = true;
-      setPhase('cover');
-      later(() => {
-        applyNavigation(to);
-        setPhase('hold');
-      }, 430);
-      later(runReveal, 760);
+      // Navigasi biasa langsung tampil. Kerangka halaman hanya muncul
+      // bila data halaman tujuan benar-benar sedang dimuat.
+      setTargetPath(targetPath);
+      applyNavigation(to);
     },
     [applyNavigation, finishTransition, later, reducedMotion, runReveal]
   );
@@ -200,13 +194,13 @@ const AppRoutes: React.FC = () => {
   }, [navigate]);
 
   useEffect(() => {
+    document.title = judulTab(pathname);
+  }, [pathname]);
+
+  useEffect(() => {
     const handlePopState = () => {
       setPathname(normalizePath(window.location.pathname));
-      if (reducedMotion || busyRef.current) return;
-      busyRef.current = true;
-      setPhase('cover');
-      later(() => setPhase('hold'), 430);
-      later(runReveal, 760);
+      setTargetPath(normalizePath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -271,6 +265,14 @@ const AppRoutes: React.FC = () => {
     );
   }
 
+  if (pathname === '/profil') {
+    return (
+      <RoleGuard onNavigate={navigate}>
+        <ProfilPage onNavigate={navigate} />
+      </RoleGuard>
+    );
+  }
+
   if (pathname === '/sengketa' || pathname.startsWith('/sengketa/')) {
     return (
       <RoleGuard onNavigate={navigate}>
@@ -307,17 +309,21 @@ const AppRoutes: React.FC = () => {
   })();
 
   return (
-    <>
+    <LayoutGroup id="saudagro-dashboard-navigation">
       {page}
-      <PageTransition phase={phase} />
-    </>
+      <PageTransition
+        phase={phase}
+        nama={mitra?.nama}
+        jenis={mitra?.jenis}
+        pathname={targetPath}
+      />
+    </LayoutGroup>
   );
 };
 
 export function App() {
   return (
     <AuthProvider>
-      <DemoBanner />
       <AppRoutes />
     </AuthProvider>
   );
