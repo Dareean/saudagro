@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   BarChart3, Bell, Boxes, CalendarCheck, ClipboardList, Home, LayoutDashboard,
   LogOut, Package, Scale, Search, ShoppingBasket, Tag, Truck, UserCheck,
-  Wallet, type LucideIcon,
+  UserRound, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
@@ -23,6 +23,7 @@ export const ADMIN_NAV: DashboardNavItem[] = [
   { path: '/admin/harga', label: 'Harga Referensi' },
   { path: '/admin/indikator', label: 'Indikator' },
   { path: '/sengketa', label: 'Sengketa' },
+  { path: '/profil', label: 'Profil' },
 ];
 export const TANI_NAV: DashboardNavItem[] = [
   { path: '/tani', label: 'Ringkasan' },
@@ -30,12 +31,14 @@ export const TANI_NAV: DashboardNavItem[] = [
   { path: '/tani/pesanan', label: 'Pesanan Masuk' },
   { path: '/tani/dana', label: 'Dana & Margin' },
   { path: '/sengketa', label: 'Sengketa' },
+  { path: '/profil', label: 'Profil' },
 ];
 export const PETERNAK_NAV: DashboardNavItem[] = [
   { path: '/peternak', label: 'Ringkasan' },
   { path: '/peternak/komitmen', label: 'Komitmen' },
   { path: '/peternak/katalog', label: 'Katalog Lot' },
   { path: '/sengketa', label: 'Sengketa' },
+  { path: '/profil', label: 'Profil' },
 ];
 export function navForRole(jenis: string | undefined): DashboardNavItem[] {
   if (jenis === 'admin') return ADMIN_NAV;
@@ -58,12 +61,28 @@ function iconFor(path: string): LucideIcon {
   if (path.includes('harga')) return Tag;
   if (path.includes('indikator')) return BarChart3;
   if (path.includes('sengketa')) return Scale;
+  if (path.includes('profil')) return UserRound;
   if (path.includes('lot')) return Package;
   if (path.includes('pesanan')) return Truck;
   if (path.includes('komitmen')) return CalendarCheck;
   if (path.includes('katalog')) return ShoppingBasket;
   if (path.includes('kelas')) return ClipboardList;
   return LayoutDashboard;
+}
+
+/** Label bottomnav mobile dipendekkan supaya menu muat tanpa geser. */
+function labelBottomNav(label: string): string {
+  const pendek: Record<string, string> = {
+    'Papan Konsolidasi': 'Konsolidasi',
+    'Verifikasi Mitra': 'Verifikasi',
+    'Monitor Dana': 'Dana',
+    'Harga Referensi': 'Harga',
+    'Kelola Lot': 'Lot',
+    'Pesanan Masuk': 'Pesanan',
+    'Dana & Margin': 'Dana',
+    'Katalog Lot': 'Katalog',
+  };
+  return pendek[label] ?? label;
 }
 
 function initials(name: string): string {
@@ -333,7 +352,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
                 />
               )}
               <Icon size={20} aria-hidden="true" />
-              <span>{item.label.replace('Papan ', '').replace('Harga ', '')}</span>
+              <span>{labelBottomNav(item.label)}</span>
               {!!item.badge && item.badge > 0 && <em>{item.badge}</em>}
             </button>
           );

@@ -262,3 +262,71 @@ test('judul tab per halaman', () => {
   assert.equal(judulTab('/peternak/pesanan/p1'), 'Detail Pesanan | Saudagro');
   assert.match(judulTab('/'), /^Saudagro — /);
 });
+
+import {
+  daftarPerubahanProfil, payloadProfil, profilBerubah, profilDariMitra,
+  validasiProfil,
+} from '../src/lib/profil.ts';
+
+const PROFIL_AWAL = profilDariMitra({
+  nama: 'Poktan Contoh Lembah Sigi', hp: '081100000101',
+  kabupaten: 'Kabupaten Sigi', kecamatan: 'Sigi Biromaru', desa: 'Lolu',
+  kapasitas: '12 ha / 30000 kg per musim',
+});
+
+test('profil: data mitra jadi isi awal formulir, null jadi kosong', () => {
+  assert.equal(PROFIL_AWAL.nama, 'Poktan Contoh Lembah Sigi');
+  const admin = profilDariMitra({
+    nama: 'Admin Contoh', hp: '081100000901', kabupaten: 'Kota Palu',
+    kecamatan: 'Palu Selatan', desa: null, kapasitas: null,
+  });
+  assert.equal(admin.desa, '');
+  assert.equal(admin.kapasitas, '');
+});
+
+test('profil: validasi nama, HP, dan wilayah wajib', () => {
+  assert.deepEqual(validasiProfil(PROFIL_AWAL), {});
+  const kosong = validasiProfil({ ...PROFIL_AWAL, nama: '  ', kabupaten: '', kecamatan: '' });
+  assert.match(kosong.nama, /wajib/);
+  assert.match(kosong.kabupaten, /wajib/);
+  assert.match(kosong.kecamatan, /wajib/);
+  assert.match(validasiProfil({ ...PROFIL_AWAL, hp: '' }).hp, /wajib/);
+  assert.match(validasiProfil({ ...PROFIL_AWAL, hp: '0215551234' }).hp, /08 atau \+628/);
+  assert.deepEqual(validasiProfil({ ...PROFIL_AWAL, hp: '+62 812-3456-7890' }), {});
+  // Desa dan kapasitas boleh kosong.
+  assert.deepEqual(validasiProfil({ ...PROFIL_AWAL, desa: '', kapasitas: '' }), {});
+});
+
+test('profil: payload hanya enam field milik mitra, tanpa email/peran/status', () => {
+  const payload = payloadProfil({
+    ...PROFIL_AWAL, nama: '  Poktan Baru  ', desa: ' ', kapasitas: '',
+    // Field terkunci yang diselundupkan ke objek formulir tidak boleh lolos.
+    email: 'penyerang@contoh.id', jenis: 'admin', status_verifikasi: 'terverifikasi',
+  });
+  assert.deepEqual(Object.keys(payload).sort(),
+    ['desa', 'hp', 'kabupaten', 'kapasitas', 'kecamatan', 'nama']);
+  assert.equal(payload.nama, 'Poktan Baru');
+  assert.equal(payload.desa, null);
+  assert.equal(payload.kapasitas, null);
+  assert.equal('email' in payload, false);
+  assert.equal('jenis' in payload, false);
+  assert.equal('status_verifikasi' in payload, false);
+});
+
+test('profil: keadaan berubah mengabaikan spasi tepi', () => {
+  assert.equal(profilBerubah(PROFIL_AWAL, PROFIL_AWAL), false);
+  assert.equal(profilBerubah({ ...PROFIL_AWAL, nama: ` ${PROFIL_AWAL.nama} ` }, PROFIL_AWAL), false);
+  assert.equal(profilBerubah({ ...PROFIL_AWAL, hp: '081200000101' }, PROFIL_AWAL), true);
+});
+
+test('profil: daftar perubahan untuk konfirmasi simpan', () => {
+  const perubahan = daftarPerubahanProfil(
+    { ...PROFIL_AWAL, nama: 'Poktan Lembah Sigi Baru', desa: '' },
+    PROFIL_AWAL
+  );
+  assert.deepEqual(perubahan.map((p) => p.field), ['nama', 'desa']);
+  assert.equal(perubahan[0].sebelum, 'Poktan Contoh Lembah Sigi');
+  assert.equal(perubahan[0].sesudah, 'Poktan Lembah Sigi Baru');
+  assert.equal(perubahan[1].sesudah, '(kosong)');
+  assert.equal(judulTab('/profil'), 'Profil | Saudagro');
+});

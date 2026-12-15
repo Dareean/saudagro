@@ -11,6 +11,7 @@ const JUDUL: Record<string, string> = {
   '/privasi': 'Kebijakan Privasi | Saudagro',
   '/harga': 'Harga Referensi | Saudagro',
   '/sengketa': 'Sengketa | Saudagro',
+  '/profil': 'Profil | Saudagro',
   '/admin': 'Ringkasan Admin | Saudagro',
   '/admin/konsolidasi': 'Papan Konsolidasi | Saudagro',
   '/admin/verifikasi': 'Verifikasi Mitra | Saudagro',

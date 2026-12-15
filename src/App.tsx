@@ -11,6 +11,7 @@ import { AuthPage } from './components/AuthPage';
 import { TaniDashboard } from './components/TaniDashboard';
 import { PeternakDashboard } from './components/PeternakDashboard';
 import { SengketaPage } from './components/SengketaPage';
+import { ProfilPage } from './components/ProfilPage';
 import { HargaPage } from './components/HargaPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { KelasPage } from './components/KelasPage';
@@ -32,6 +33,7 @@ function normalizePath(path: string): string {
     clean === '/tentang' ||
     clean === '/syarat-ketentuan' ||
     clean === '/privasi' ||
+    clean === '/profil' ||
     clean === '/sengketa' ||
     clean.startsWith('/sengketa/') ||
     clean === '/tani' ||
@@ -258,6 +260,14 @@ const AppRoutes: React.FC = () => {
     return (
       <RoleGuard allowedRole="admin" onNavigate={navigate}>
         <HargaPage currentPath="/admin/harga" onNavigate={navigate} />
+      </RoleGuard>
+    );
+  }
+
+  if (pathname === '/profil') {
+    return (
+      <RoleGuard onNavigate={navigate}>
+        <ProfilPage onNavigate={navigate} />
       </RoleGuard>
     );
   }
