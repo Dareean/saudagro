@@ -19,6 +19,7 @@ import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { SkeletonPrice } from './Loading';
 import { BackToTop } from './PageTransition';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 
 interface LandingPageProps { onNavigate: (to: string) => void; }
 
@@ -147,6 +148,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
     return () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); };
   }, []);
 
+  const { mitra } = useAuth();
+  const ctaTujuan = mitra ? getDashboardPathForRole(mitra.jenis) : '/daftar';
+  const ctaLabel = mitra ? 'Buka Dashboard' : 'Daftar sebagai Mitra';
   const harga = hargaRef ? hitungHarga(hargaRef.harga_per_kg) : null;
   const waLink = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent('Halo Admin Saudagro, saya mau bertanya soal kemitraan.')}`;
   const go = (to: string) => (e: React.MouseEvent) => { e.preventDefault(); onNavigate(to); };
@@ -180,8 +184,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 setiap pesanan.
               </p>
               <div className="ag-actions">
-                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate('/daftar')}>
-                  Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
+                <motion.button type="button" className="ag-btn ag-btn-solid" whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} onClick={() => onNavigate(ctaTujuan)}>
+                  {ctaLabel} <ArrowRight size={17} aria-hidden="true" />
                 </motion.button>
                 <a href="/#cara-kerja" className="ag-btn ag-btn-ghost" onClick={go('/#cara-kerja')}>
                   Lihat cara kerja
@@ -480,8 +484,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
               <div className="ag-closing-values" aria-hidden="true">
                 <span>Harga terbuka</span><span>Dana tercatat</span><span>Kelas gratis</span>
               </div>
-              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate('/daftar')}>
-                Daftar sebagai Mitra <ArrowRight size={17} aria-hidden="true" />
+              <button type="button" className="ag-btn ag-btn-solid" onClick={() => onNavigate(ctaTujuan)}>
+                {ctaLabel} <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -489,7 +493,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       </main>
 
       <div className={`mobile-cta-bar${showStickyCta ? ' is-shown' : ''}`} aria-hidden={!showStickyCta}>
-        <button type="button" className="btn-primary" onClick={() => onNavigate('/daftar')}>Daftar sebagai Mitra</button>
+        <button type="button" className="btn-primary" onClick={() => onNavigate(ctaTujuan)}>{ctaLabel}</button>
         <a className="mobile-cta-wa" href={waLink} target="_blank" rel="noreferrer" aria-label="Chat admin Saudagro di WhatsApp">
           <MessageCircle size={20} aria-hidden="true" /> WhatsApp
         </a>

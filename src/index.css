@@ -5432,8 +5432,13 @@ body:has(.ref-dash) { background: #fff; }
 }
 .ref-pop button:hover { background: #eef4e6; }
 .ref-pop button em { font-style: normal; font-weight: 800; color: #b26a00; }
-.ref-search-pop { width: 260px; }
-.ref-search-pop button { justify-content: flex-start; }
+.ref-search-pop { width: min(360px, calc(100vw - 32px)); max-height: min(70dvh, 560px); overflow-y: auto; }
+.ref-search-pop button { justify-content: flex-start; width: 100%; }
+.ref-search-group { display: grid; gap: 2px; padding: 6px 0; }
+.ref-search-group + .ref-search-group { border-top: 1px solid #e7efe0; }
+.ref-search-group > strong { font-size: 12.5px; font-weight: 800; color: #5d6f61; padding: 4px 8px 2px; }
+.ref-search-item { display: grid; gap: 1px; min-width: 0; }
+.ref-search-item small { font-size: 12.5px; font-weight: 550; color: #5d6f61; }
 .ref-main { padding: 10px 0 0; }
 .ref-dash .dash-container { gap: 40px; max-width: none; }
 .ref-dash .dash-container > div { display: grid; gap: 40px; align-content: start; min-width: 0; }
@@ -5583,3 +5588,125 @@ body:has(.ref-dash) { background: #fff; }
 .ref-nav-link em { margin-right: 18px; }
 .ref-nav-label { white-space: nowrap; }
 .ref-dash section[aria-label="Angka hari ini"] { align-items: start; }
+
+/* ===== Halaman Kelas Gratis (/kelas): bahasa lengkung landing ===== */
+.kl-page { --kl-bg:#f6f8f1; --kl-ink:#17301f; --kl-green:#004b2b; --kl-leaf:#2c9200; --kl-orange:#ffa000; --kl-muted:#5d6f61; --kl-line:#e2ead9; background:var(--kl-bg); color:var(--kl-ink); }
+.kl-wrap { max-width:1180px; margin:0 auto; padding-inline:clamp(20px,5vw,48px); }
+.kl-section { padding-block:clamp(44px,6vw,72px); }
+.kl-h2 { font-family:var(--font-display); font-weight:700; font-size:clamp(1.7rem,3.4vw,2.4rem); line-height:1.18; color:var(--kl-green); margin:0 0 12px; }
+.kl-sub { color:var(--kl-muted); font-size:16px; line-height:1.68; max-width:58ch; margin:0; }
+.kl-btn { display:inline-flex; align-items:center; gap:9px; min-height:52px; padding:14px 28px; border-radius:999px; font-weight:800; font-size:15.5px; text-decoration:none; border:1px solid transparent; cursor:pointer; font-family:inherit; }
+.kl-btn-orange { background:var(--kl-orange); color:#17301f; }
+.kl-btn-orange:hover { background:#ffb62e; }
+.kl-btn-ghost { background:#fff; color:var(--kl-green); border-color:var(--kl-line); }
+.kl-btn-ghost:hover { border-color:var(--kl-leaf); }
+.kl-btn-light { background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.4); }
+.kl-btn-light:hover { background:rgba(255,255,255,.22); }
+.kl-actions { display:flex; flex-wrap:wrap; gap:14px; margin-top:28px; }
+
+/* Pembuka */
+.kl-hero { position:relative; overflow:hidden; padding:64px 0 120px; }
+.kl-hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(32px,6vw,72px); align-items:center; }
+.kl-hero h1 { font-family:var(--font-display); font-weight:700; font-size:clamp(2.2rem,4.6vw,3.4rem); line-height:1.12; color:var(--kl-ink); margin:0 0 18px; }
+.kl-hero h1 span { display:block; color:var(--kl-green); }
+.kl-lede { color:var(--kl-muted); font-size:17px; line-height:1.7; max-width:52ch; margin:0; }
+.kl-collage { display:flex; align-items:flex-end; gap:18px; }
+.kl-collage img { object-fit:cover; border:5px solid #fff; box-shadow:0 18px 40px rgba(23,48,31,.16); }
+.kl-arch-tall { width:min(300px,58%); height:340px; border-radius:160px 160px 36px 36px; }
+.kl-arch-round { width:min(190px,38%); height:190px; border-radius:50%; margin-bottom:34px; }
+.kl-wave { position:absolute; left:0; right:0; bottom:-1px; width:100%; height:64px; pointer-events:none; }
+.kl-wave path { fill:#fff; }
+
+/* Kelas terdekat: panel hijau besar lengkung */
+.kl-next { display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(28px,5vw,56px); align-items:center; background:var(--kl-green); color:#eaf3e4; border-radius:56px; padding:clamp(34px,5vw,56px); }
+.kl-next-tag { display:inline-flex; align-items:center; gap:8px; margin:0 0 16px; padding:9px 16px; border-radius:999px; background:rgba(255,255,255,.12); color:#cfe8bd; font-weight:700; font-size:14px; }
+.kl-next h2 { font-family:var(--font-display); font-weight:700; font-size:clamp(1.9rem,3.6vw,2.7rem); line-height:1.16; color:#fff; margin:0 0 14px; }
+.kl-next-copy > p { line-height:1.7; color:rgba(234,243,228,.9); margin:0; max-width:54ch; }
+.kl-checks { list-style:none; display:grid; gap:12px; margin:22px 0 0; padding:0; }
+.kl-checks li { display:flex; gap:11px; align-items:flex-start; line-height:1.55; font-weight:600; }
+.kl-checks span { display:inline-flex; align-items:center; justify-content:center; width:23px; height:23px; border-radius:50%; background:var(--kl-leaf); color:#fff; flex:none; margin-top:1px; }
+.kl-next .kl-next-note { margin-top:20px; font-size:14.5px; color:#cfe8bd; }
+.kl-next-photo { margin:0; }
+.kl-next-photo img { width:100%; height:clamp(280px,32vw,420px); object-fit:cover; display:block; border:5px solid rgba(255,255,255,.85); border-radius:170px 170px 40px 40px; box-shadow:0 24px 50px rgba(0,20,10,.35); }
+
+/* Materi bulan ini: baris daftar berfoto arch kecil */
+.kl-materi { list-style:none; margin:36px 0 0; padding:0; display:grid; gap:18px; }
+.kl-materi-row { display:grid; grid-template-columns:56px 132px 1fr auto; gap:24px; align-items:center; background:#fff; border:1px solid var(--kl-line); border-radius:36px 36px 36px 14px; padding:24px 30px; }
+.kl-materi-row.is-next { background:#edf3e4; border-color:#cfe0bd; padding-block:32px; }
+.kl-materi-no { font-family:var(--font-display); font-size:34px; font-weight:700; color:var(--kl-leaf); text-align:center; }
+.kl-materi-row img { width:132px; height:104px; object-fit:cover; border-radius:66px 66px 18px 18px; border:4px solid #fff; box-shadow:0 10px 24px rgba(23,48,31,.14); }
+.kl-materi-row h3 { font-family:var(--font-display); font-size:1.25rem; color:var(--kl-green); margin:0 0 7px; }
+.kl-materi-row p { margin:0; color:var(--kl-muted); line-height:1.62; font-size:15px; max-width:62ch; }
+.kl-materi-for { padding:9px 16px; border-radius:999px; background:#e8f3dc; color:var(--kl-green); font-weight:800; font-size:13.5px; white-space:nowrap; }
+.kl-materi-row.is-next .kl-materi-for { background:var(--kl-green); color:#fff; }
+
+/* Kalkulator pakan: band putih lengkung, kartu hasil menonjol */
+.kl-calc-band { background:#fff; border-radius:64px; margin:0 14px; padding:clamp(48px,6vw,76px) 0; }
+.kl-calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(32px,6vw,72px); align-items:center; }
+.kl-calc-input { margin-top:30px; max-width:380px; }
+.kl-calc-input label { display:block; font-weight:800; color:var(--kl-green); margin-bottom:10px; }
+.kl-calc-input input { width:100%; min-height:58px; padding:14px 20px; border-radius:999px; border:2px solid var(--kl-line); background:var(--kl-bg); font:inherit; font-size:19px; font-weight:800; color:var(--kl-ink); font-variant-numeric:tabular-nums; box-sizing:border-box; }
+.kl-calc-input input:focus { outline:none; border-color:var(--kl-leaf); background:#fff; }
+.kl-chips { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.kl-chip { min-height:44px; padding:10px 18px; border-radius:999px; border:1.5px solid var(--kl-line); background:#fff; font:inherit; font-weight:700; color:var(--kl-muted); cursor:pointer; }
+.kl-chip.is-on { background:var(--kl-green); border-color:var(--kl-green); color:#fff; }
+.kl-calc-card { background:var(--kl-bg); border:1px solid var(--kl-line); border-radius:48px; padding:clamp(26px,4vw,40px); }
+.kl-ratio { display:flex; height:26px; border-radius:999px; overflow:hidden; margin-bottom:26px; }
+.kl-ratio-dedak { width:15%; background:#c9d8b8; }
+.kl-ratio-konsentrat { width:35%; background:var(--kl-leaf); }
+.kl-ratio-jagung { width:50%; background:var(--kl-orange); }
+.kl-calc-rows { margin:0; display:grid; }
+.kl-calc-rows > div { display:flex; justify-content:space-between; align-items:baseline; gap:18px; padding:16px 0; border-bottom:1px dashed #cfdec2; }
+.kl-calc-rows dt { font-weight:800; color:var(--kl-ink); }
+.kl-calc-rows dt small { display:block; font-weight:600; color:var(--kl-muted); font-size:13px; margin-top:3px; }
+.kl-calc-rows dd { margin:0; font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--kl-green); font-variant-numeric:tabular-nums lining-nums; white-space:nowrap; }
+.kl-calc-rows .kl-calc-main { border-bottom:none; padding-top:22px; }
+.kl-calc-rows .kl-calc-main dd { font-size:40px; color:#b87700; }
+.kl-calc-note { margin:8px 0 0; color:var(--kl-muted); font-size:14.5px; line-height:1.6; }
+
+/* Cara ikut: jalur langkah bernomor */
+.kl-steps { list-style:none; margin:40px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:28px; position:relative; }
+.kl-steps::before { content:''; position:absolute; top:25px; left:6%; right:6%; border-top:3px dotted #b9d29c; }
+.kl-steps li { position:relative; padding-top:0; }
+.kl-step-no { display:inline-flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50% 50% 50% 14px; background:var(--kl-green); color:#fff; font-family:var(--font-display); font-size:20px; font-weight:700; position:relative; z-index:1; }
+.kl-steps li:last-child .kl-step-no { background:var(--kl-orange); color:#17301f; }
+.kl-steps h3 { font-family:var(--font-display); font-size:1.12rem; color:var(--kl-green); margin:16px 0 8px; }
+.kl-steps p { margin:0; color:var(--kl-muted); line-height:1.62; font-size:15px; }
+
+/* FAQ dan penutup */
+.kl-faq-grid { display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(32px,6vw,64px); align-items:start; }
+.kl-faq-grid .kl-btn { margin-top:24px; }
+.kl-faq details { background:#fff; border:1px solid var(--kl-line); border-radius:30px; padding:20px 24px; margin-bottom:14px; }
+.kl-faq summary { display:flex; justify-content:space-between; align-items:center; gap:16px; cursor:pointer; font-weight:700; font-size:16px; list-style:none; }
+.kl-faq summary::-webkit-details-marker { display:none; }
+.kl-faq summary svg { color:var(--kl-leaf); flex:none; transition:transform .18s; }
+.kl-faq details[open] summary svg { transform:rotate(45deg); }
+.kl-faq details p { margin:12px 0 0; color:var(--kl-muted); line-height:1.65; font-size:15px; }
+.kl-closing { padding-bottom:8px; }
+.kl-closing-strip { display:flex; align-items:center; justify-content:space-between; gap:34px; flex-wrap:wrap; background:var(--kl-green); color:#eaf3e4; border-radius:56px; padding:clamp(32px,5vw,48px); }
+.kl-closing-strip h2 { font-family:var(--font-display); font-size:clamp(1.6rem,3vw,2.2rem); color:#fff; margin:0 0 10px; }
+.kl-closing-strip p { margin:0; line-height:1.65; color:rgba(234,243,228,.9); max-width:52ch; }
+.kl-closing-strip .kl-actions { margin-top:0; }
+
+@media (max-width:900px) {
+  .kl-hero-grid,.kl-next,.kl-calc-grid,.kl-faq-grid { grid-template-columns:1fr; }
+  .kl-collage { justify-content:center; }
+  .kl-steps { grid-template-columns:1fr 1fr; }
+  .kl-steps::before { display:none; }
+  .kl-materi-row { grid-template-columns:44px 1fr; }
+  .kl-materi-row img { display:none; }
+  .kl-materi-for { grid-column:2; justify-self:start; }
+}
+@media (max-width:560px) {
+  .kl-hero { padding-top:44px; }
+  .kl-actions .kl-btn { width:100%; justify-content:center; }
+  .kl-arch-tall { height:260px; }
+  .kl-arch-round { height:140px; }
+  .kl-next,.kl-closing-strip { border-radius:40px; }
+  .kl-calc-band { border-radius:44px; margin-inline:8px; }
+  .kl-steps { grid-template-columns:1fr; gap:24px; }
+  .kl-materi-row { padding:22px; border-radius:30px 30px 30px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kl-faq summary svg { transition:none; }
+}

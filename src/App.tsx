@@ -19,6 +19,7 @@ import { LegalPage } from './components/LegalPage';
 import { DashboardSkeleton } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
 import { LayoutGroup } from 'motion/react';
+import { judulTab } from './lib/title';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -188,6 +189,10 @@ const AppRoutes: React.FC = () => {
   useEffect(() => {
     navigateRef.current = navigate;
   }, [navigate]);
+
+  useEffect(() => {
+    document.title = judulTab(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const handlePopState = () => {

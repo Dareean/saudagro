@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
+import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 
 export interface TocItem {
   id: string;
@@ -25,6 +26,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
   tocActiveId,
   tocVisible = false,
 }) => {
+  const { mitra, loading: authLoading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
   const tocRef = useRef<HTMLDivElement>(null);
@@ -144,14 +146,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Tentang
           </a>
-          <a
-            href="/daftar"
-            className={`nav-link${currentPath === '/daftar' ? ' active' : ''}`}
-            aria-current={currentPath === '/daftar' ? 'page' : undefined}
-            onClick={(e) => handleNavClick(e, '/daftar')}
-          >
-            Daftar
-          </a>
+          {!mitra && (
+            <a
+              href="/daftar"
+              className={`nav-link${currentPath === '/daftar' ? ' active' : ''}`}
+              aria-current={currentPath === '/daftar' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, '/daftar')}
+            >
+              Daftar
+            </a>
+          )}
           {tocItems && (
             <div
               className={`toc-dropdown${tocVisible ? ' toc-ready' : ''}`}
@@ -206,25 +210,40 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         </nav>
 
         <div className="header-actions">
-          {showLogin && (
-            <a
-              href="/masuk"
-              className="btn-header-login"
-              onClick={(e) => handleNavClick(e, '/masuk')}
+          {authLoading ? null : mitra ? (
+            <button
+              type="button"
+              className="btn-primary btn-header"
+              onClick={() => {
+                setMenuOpen(false);
+                onNavigate(getDashboardPathForRole(mitra.jenis));
+              }}
             >
-              Masuk
-            </a>
+              Buka Dashboard
+            </button>
+          ) : (
+            <>
+              {showLogin && (
+                <a
+                  href="/masuk"
+                  className="btn-header-login"
+                  onClick={(e) => handleNavClick(e, '/masuk')}
+                >
+                  Masuk
+                </a>
+              )}
+              <button
+                type="button"
+                className="btn-primary btn-header"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigate('/daftar');
+                }}
+              >
+                Daftar sebagai Mitra
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            className="btn-primary btn-header"
-            onClick={() => {
-              setMenuOpen(false);
-              onNavigate('/daftar');
-            }}
-          >
-            Daftar sebagai Mitra
-          </button>
 
           <button
             type="button"
@@ -268,21 +287,33 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           >
             Tentang
           </a>
-          <a
-            href="/daftar"
-            className="nav-link"
-            onClick={(e) => handleNavClick(e, '/daftar')}
-          >
-            Daftar
-          </a>
-          {showLogin && (
+          {mitra ? (
             <a
-              href="/masuk"
+              href={getDashboardPathForRole(mitra.jenis)}
               className="nav-link"
-              onClick={(e) => handleNavClick(e, '/masuk')}
+              onClick={(e) => handleNavClick(e, getDashboardPathForRole(mitra.jenis))}
             >
-              Masuk
+              Buka Dashboard
             </a>
+          ) : (
+            <>
+              <a
+                href="/daftar"
+                className="nav-link"
+                onClick={(e) => handleNavClick(e, '/daftar')}
+              >
+                Daftar
+              </a>
+              {showLogin && (
+                <a
+                  href="/masuk"
+                  className="nav-link"
+                  onClick={(e) => handleNavClick(e, '/masuk')}
+                >
+                  Masuk
+                </a>
+              )}
+            </>
           )}
           {tocItems && (
             <>

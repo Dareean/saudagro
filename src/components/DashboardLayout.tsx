@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   BarChart3, Bell, Boxes, CalendarCheck, ClipboardList, Home, LayoutDashboard,
   LogOut, Package, Scale, Search, ShoppingBasket, Tag, Truck, UserCheck,
@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
+import { cariIsiDashboard, type SearchData } from '../lib/search';
 
 export interface DashboardNavItem {
   path: string;
@@ -87,10 +89,55 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
   const today = useMemo(() => new Intl.DateTimeFormat('id-ID', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar',
   }).format(new Date()), []);
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? navItems.filter((i) => i.label.toLowerCase().includes(q)) : navItems;
-  }, [query, navItems]);
+  const [searchData, setSearchData] = useState<SearchData | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const loadSearchData = useCallback(async () => {
+    if (searchData || searchLoading || !mitra) return;
+    setSearchLoading(true);
+    const peran = mitra.jenis;
+    const pesananQuery = supabase.from('pesanan')
+      .select('id, kode, status, kuantitas_kg')
+      .order('dibuat_pada', { ascending: false }).limit(50);
+    const lotQuery = supabase.from('lot')
+      .select('id, kode, asal, lokasi_gudang, sisa_kg, status')
+      .order('dibuat_pada', { ascending: false }).limit(50);
+    const [pRes, lRes, mRes] = await Promise.all([
+      peran === 'kelompok_tani' ? pesananQuery.eq('kelompok_tani_id', mitra.id)
+        : peran === 'peternak' ? pesananQuery.eq('peternak_id', mitra.id)
+        : pesananQuery,
+      peran === 'kelompok_tani' ? lotQuery.eq('mitra_id', mitra.id)
+        : peran === 'peternak' ? lotQuery.eq('status', 'aktif').gt('sisa_kg', 0)
+        : lotQuery,
+      peran === 'admin'
+        ? supabase.from('mitra').select('id, nama, jenis, kabupaten, kecamatan, desa, status_verifikasi')
+            .order('dibuat_pada', { ascending: false }).limit(50)
+        : Promise.resolve({ data: [] as unknown[] }),
+    ]);
+    const pesanan = (pRes.data as Record<string, unknown>[]) ?? [];
+    const sRes = pesanan.length
+      ? await supabase.from('sengketa')
+          .select('id, jenis, status, keterangan, pesanan:pesanan_id(kode)')
+          .in('pesanan_id', pesanan.map((p) => String(p.id)))
+          .order('dibuat_pada', { ascending: false }).limit(50)
+      : { data: [] as unknown[] };
+    const sengketa = ((sRes.data as Record<string, unknown>[]) ?? []).map((s) => ({
+      ...s,
+      pesanan: Array.isArray(s.pesanan) ? s.pesanan[0] ?? null : s.pesanan ?? null,
+    }));
+    setSearchData({
+      menu: navItems,
+      pesanan,
+      mitra: (mRes.data as Record<string, unknown>[]) ?? [],
+      lot: (lRes.data as Record<string, unknown>[]) ?? [],
+      sengketa,
+    });
+    setSearchLoading(false);
+  }, [searchData, searchLoading, mitra, navItems]);
+  const groups = useMemo(
+    () => (searchData && mitra ? cariIsiDashboard(query, mitra.jenis, searchData) : []),
+    [query, searchData, mitra],
+  );
+  const firstResult = groups[0]?.items[0];
   const go = (to: string) => { setQuery(''); setSearchOpen(false); setBellOpen(false); onNavigate(to); };
   const handleSignOut = async () => { await signOut(); onNavigate('/masuk'); };
 
@@ -174,27 +221,34 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
             </div>
             <div className="ref-search">
               <Search size={17} aria-hidden="true" />
-              <input ref={searchRef} type="search" value={query} placeholder="Cari menu"
-                aria-label="Cari menu dashboard"
-                onFocus={() => setSearchOpen(true)}
+              <input ref={searchRef} type="search" value={query} placeholder="Cari pesanan, mitra, lot"
+                aria-label="Cari isi dashboard"
+                onFocus={() => { setSearchOpen(true); void loadSearchData(); }}
                 onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
-                onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
+                onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); void loadSearchData(); }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && results[0]) go(results[0].path);
+                  if (e.key === 'Enter' && firstResult) go(firstResult.tujuan);
                   if (e.key === 'Escape') { setQuery(''); setSearchOpen(false); searchRef.current?.blur(); }
                 }} />
-              {searchOpen && (
-                <div className="ref-pop ref-search-pop" role="listbox" aria-label="Hasil pencarian menu">
-                  {results.length === 0 ? (
-                    <p>Tidak ada menu yang cocok. Coba kata lain.</p>
-                  ) : results.map((item) => {
-                    const Icon = iconFor(item.path);
-                    return (
-                      <button key={item.path} type="button" onClick={() => go(item.path)}>
-                        <Icon size={16} aria-hidden="true" /><span>{item.label}</span>
-                      </button>
-                    );
-                  })}
+              {searchOpen && query.trim() && (
+                <div className="ref-pop ref-search-pop" role="listbox" aria-label="Hasil pencarian isi dashboard">
+                  {searchLoading && !searchData ? (
+                    <p>Menyiapkan data pencarian.</p>
+                  ) : groups.length === 0 ? (
+                    <p>Tidak ada yang cocok untuk "{query.trim()}". Coba kode pesanan, nama mitra, wilayah, atau kata pesanan, lot, sengketa.</p>
+                  ) : groups.map((group) => (
+                    <div key={group.label} className="ref-search-group">
+                      <strong>{group.label}</strong>
+                      {group.items.map((item) => (
+                        <button key={item.id} type="button" onClick={() => go(item.tujuan)}>
+                          <span className="ref-search-item">
+                            <span>{item.judul}</span>
+                            <small>{item.keterangan}</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

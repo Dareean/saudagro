@@ -224,3 +224,41 @@ test('loading pengunjung berisi aturan main, bukan angka karangan', () => {
   assert.equal(pesan.length, 3);
   assert.ok(pesan.every((p) => !/Rp\s?\d/.test(p)));
 });
+
+import { cariIsiDashboard } from '../src/lib/search.ts';
+import { judulTab } from '../src/lib/title.ts';
+
+const DATA_CARI = {
+  menu: [{ path: '/admin', label: 'Ringkasan' }, { path: '/admin/verifikasi', label: 'Verifikasi Mitra' }],
+  pesanan: [{ id: 'p1', kode: 'PSN-CONTOH-003', status: 'SENGKETA', kuantitas_kg: 2000 }],
+  mitra: [{ id: 'm1', nama: 'Kandang Contoh Tondo', jenis: 'peternak', kecamatan: 'Mantikulore', kabupaten: 'Kota Palu', status_verifikasi: 'menunggu' }],
+  lot: [{ id: 'l1', kode: 'LOT-CONTOH-001', asal: 'Lolu, Sigi Biromaru', sisa_kg: 5000, status: 'aktif' }],
+  sengketa: [{ id: 's1', jenis: 'mutu', status: 'DIPROSES', pesanan: { kode: 'PSN-CONTOH-003' } }],
+};
+
+test('pencarian kata pesanan menampilkan kelompok pesanan di admin', () => {
+  const hasil = cariIsiDashboard('pesanan', 'admin', DATA_CARI);
+  const grup = hasil.find((g) => g.label === 'Pesanan');
+  assert.ok(grup);
+  assert.equal(grup.items[0].judul, 'PSN-CONTOH-003');
+  assert.match(grup.items[0].keterangan, /Sengketa berjalan/);
+  assert.equal(grup.items[0].tujuan, '/admin/dana');
+});
+
+test('pencarian nama mitra dan wilayah', () => {
+  assert.ok(cariIsiDashboard('tondo', 'admin', DATA_CARI).some((g) => g.label === 'Mitra'));
+  assert.ok(cariIsiDashboard('palu', 'admin', DATA_CARI).some((g) => g.label === 'Mitra'));
+  assert.equal(cariIsiDashboard('tidakada', 'admin', DATA_CARI).length, 0);
+});
+
+test('tujuan pesanan peternak ke detail', () => {
+  const hasil = cariIsiDashboard('PSN', 'peternak', DATA_CARI);
+  assert.equal(hasil.find((g) => g.label === 'Pesanan').items[0].tujuan, '/peternak/pesanan/p1');
+});
+
+test('judul tab per halaman', () => {
+  assert.equal(judulTab('/admin'), 'Ringkasan Admin | Saudagro');
+  assert.equal(judulTab('/admin/verifikasi'), 'Verifikasi Mitra | Saudagro');
+  assert.equal(judulTab('/peternak/pesanan/p1'), 'Detail Pesanan | Saudagro');
+  assert.match(judulTab('/'), /^Saudagro — /);
+});
