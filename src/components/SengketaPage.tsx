@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowLeft, Clock, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, navForRole } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -332,11 +332,7 @@ export const SengketaPage: React.FC<SengketaPageProps> = ({
     ? disputes.find((d) => d.id === detailId) ?? null
     : null;
 
-  const backDashPath = mitra ? getDashboardPathForRole(mitra.jenis) : '/';
-  const navItems: DashboardNavItem[] = [
-    { path: backDashPath, label: 'Dasbor Utama' },
-    { path: '/sengketa', label: 'Sengketa' },
-  ];
+  const navItems = navForRole(mitra?.jenis);
 
   const isAdmin = mitra?.jenis === 'admin';
 

@@ -3,7 +3,7 @@ import { Droplets, Edit3, Plus, Truck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, TANI_NAV } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -11,7 +11,7 @@ import {
   DataToolbar,
   downloadCsv,
   EmptyState,
-  KpiCard,
+  PapanAngka,
   NextStepPanel,
   StatusBadge,
   useDashToast,
@@ -24,7 +24,7 @@ import {
   sapaanTanggal,
 } from '../lib/dashflow';
 import { BusyLabel, DashboardSkeleton } from './Loading';
-import { CompareBars, StatusDonut, countByStatus } from './DashCharts';
+import { NeracaAngka, PapanStatus, countByStatus } from './DashCharts';
 
 interface LotRow {
   id: string;
@@ -82,13 +82,6 @@ interface TaniDashboardProps {
   currentPath: string;
   onNavigate: (to: string) => void;
 }
-
-const TANI_NAV: DashboardNavItem[] = [
-  { path: '/tani', label: 'Ringkasan' },
-  { path: '/tani/lot', label: 'Kelola Lot' },
-  { path: '/tani/pesanan', label: 'Pesanan Masuk' },
-  { path: '/tani/dana', label: 'Dana & Margin' },
-];
 
 interface LotFormState {
   kode: string;
@@ -211,8 +204,6 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
     .filter((o) => o.status === 'DILEPAS')
     .reduce((acc, o) => acc + Number(o.harga_petani), 0);
   // Sumbu grafik dana dalam satuan jt dengan tick bulat: 0, 10 jt, 20 jt, 30 jt, dst.
-  const danaMaxJt = Math.max(10, Math.ceil(Math.max(waitingFunds, releasedFunds) / 10000000) * 10);
-  const danaTicks = Array.from({ length: danaMaxJt / 10 + 1 }, (_, i) => i * 10000000);
 
   const openAddLot = () => {
     setEditingLotId(null);
@@ -459,59 +450,54 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="dash-kpi-row">
-                <KpiCard
-                  label="Stok siap dipesan"
-                  nilai={`${formatNumber(totalStockKg)} kg`}
-                  konteks={activeLots.length > 0 ? `Di ${activeLots.length} lot aktif, tampil di katalog peternak` : 'Belum ada lot aktif'}
-                  nada={activeLots.length > 0 ? 'baik' : 'perhatian'}
-                  labelAksi="Tambah lot panen"
-                  onAksi={() => { onNavigate('/tani/lot'); openAddLot(); }}
-                />
-                <KpiCard
-                  label="Pesanan menunggu Anda"
-                  nilai={`${pendingOrders.length}`}
-                  konteks="Perlu konfirmasi ketersediaan atau pengiriman"
-                  nada={pendingOrders.length > 0 ? 'perhatian' : 'baik'}
-                  labelAksi="Buka pesanan masuk"
-                  onAksi={() => onNavigate('/tani/pesanan')}
-                />
-                <KpiCard
-                  label="Dana menunggu rilis"
-                  nilai={formatRupiah(waitingFunds)}
-                  konteks="Rilis 3 hari setelah serah terima tercatat"
-                  labelAksi="Rincian dana"
-                  onAksi={() => onNavigate('/tani/dana')}
-                />
-                <KpiCard
-                  label="Dana sudah dilepas"
-                  nilai={formatRupiah(releasedFunds)}
-                  konteks={`Dari ${orders.length} pesanan tercatat`}
-                  nada="baik"
-                  labelAksi="Dana dan margin"
-                  onAksi={() => onNavigate('/tani/dana')}
-                />
-              </div>
+              <PapanAngka
+                utama={{
+                  label: 'Dana kelompok yang menunggu rilis',
+                  nilai: formatRupiah(waitingFunds),
+                  konteks: 'Dana rilis 3 hari setelah serah terima tercatat. Sengketa yang berjalan menahan rilis sampai Ketua memutuskan.',
+                  labelAksi: 'Rincian dana',
+                  onAksi: () => onNavigate('/tani/dana'),
+                }}
+                pendukung={[
+                  {
+                    label: 'Stok siap dipesan',
+                    nilai: `${formatNumber(totalStockKg)} kg`,
+                    konteks: activeLots.length > 0 ? `Di ${activeLots.length} lot aktif, tampil di katalog peternak` : 'Belum ada lot aktif',
+                    labelAksi: 'Tambah lot panen',
+                    onAksi: () => { onNavigate('/tani/lot'); openAddLot(); },
+                  },
+                  {
+                    label: 'Pesanan menunggu Anda',
+                    nilai: `${pendingOrders.length}`,
+                    konteks: 'Perlu konfirmasi ketersediaan atau pengiriman',
+                    labelAksi: 'Buka pesanan masuk',
+                    onAksi: () => onNavigate('/tani/pesanan'),
+                  },
+                  {
+                    label: 'Dana sudah dilepas',
+                    nilai: formatRupiah(releasedFunds),
+                    konteks: `Dari ${orders.length} pesanan tercatat`,
+                    labelAksi: 'Dana dan margin',
+                    onAksi: () => onNavigate('/tani/dana'),
+                  },
+                ]}
+              />
 
               <div className="dash-summary-grid">
                 <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
-                <StatusDonut data={countByStatus(orders)} judul="Pesanan per status" />
+                <PapanStatus data={countByStatus(orders)} judul="Pesanan menurut keadaannya" />
               </div>
 
-              <div className="dash-summary-grid dash-summary-grid-single">
-                <CompareBars
-                  judul="Dana menunggu vs sudah dilepas"
-                  satuan="rupiah"
-                  formatNilai={(n) => formatRupiah(n)}
-                  formatSumbu={(n) => (n === 0 ? '0' : `${(n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 0 })} jt`)}
-                  ticksSumbu={danaTicks}
-                  domainSumbu={[0, danaMaxJt * 1000000]}
-                  data={[
-                    { label: 'Menunggu rilis', nilai: waitingFunds },
-                    { label: 'Sudah dilepas', nilai: releasedFunds },
-                  ]}
-                />
-              </div>
+              <NeracaAngka
+                judul="Dana menunggu melawan dana yang sudah dilepas"
+                satuan="rupiah"
+                formatNilai={(n) => formatRupiah(n)}
+                catatan="Bagian kelompok Anda saja. Margin Saudagro tampil terpisah di rincian dana."
+                data={[
+                  { label: 'Menunggu rilis', nilai: waitingFunds },
+                  { label: 'Sudah dilepas', nilai: releasedFunds },
+                ]}
+              />
 
               <section>
                 <div className="dash-header-row" style={{ marginBottom: '14px' }}>

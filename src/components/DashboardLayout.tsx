@@ -4,7 +4,6 @@ import {
   Boxes,
   CalendarCheck,
   ClipboardList,
-  Coins,
   Home,
   Bell,
   LayoutDashboard,
@@ -27,6 +26,35 @@ export interface DashboardNavItem {
   label: string;
   /** Jumlah antrean menunggu di menu ini, tampil sebagai lencana. */
   badge?: number;
+}
+
+/** Satu daftar menu per peran, dipakai semua halaman dashboard. */
+export const ADMIN_NAV: DashboardNavItem[] = [
+  { path: '/admin', label: 'Ringkasan' },
+  { path: '/admin/konsolidasi', label: 'Papan Konsolidasi' },
+  { path: '/admin/verifikasi', label: 'Verifikasi Mitra' },
+  { path: '/admin/dana', label: 'Monitor Dana' },
+  { path: '/admin/harga', label: 'Harga Referensi' },
+  { path: '/admin/indikator', label: 'Indikator' },
+  { path: '/sengketa', label: 'Sengketa' },
+];
+export const TANI_NAV: DashboardNavItem[] = [
+  { path: '/tani', label: 'Ringkasan' },
+  { path: '/tani/lot', label: 'Kelola Lot' },
+  { path: '/tani/pesanan', label: 'Pesanan Masuk' },
+  { path: '/tani/dana', label: 'Dana & Margin' },
+  { path: '/sengketa', label: 'Sengketa' },
+];
+export const PETERNAK_NAV: DashboardNavItem[] = [
+  { path: '/peternak', label: 'Ringkasan' },
+  { path: '/peternak/komitmen', label: 'Komitmen' },
+  { path: '/peternak/katalog', label: 'Katalog Lot' },
+  { path: '/sengketa', label: 'Sengketa' },
+];
+export function navForRole(jenis: string | undefined): DashboardNavItem[] {
+  if (jenis === 'admin') return ADMIN_NAV;
+  if (jenis === 'peternak') return PETERNAK_NAV;
+  return TANI_NAV;
 }
 
 interface DashboardLayoutProps {
@@ -266,7 +294,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 {initials(mitra.nama)}
               </span>
             )}
-            <button type="button" className="dash-topbar-signout" onClick={handleSignOut}>
+            <button type="button" className="dash-topbar-signout" aria-label="Keluar" onClick={handleSignOut}>
               <LogOut size={16} aria-hidden="true" />
               <span>Keluar</span>
             </button>

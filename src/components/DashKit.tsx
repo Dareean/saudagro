@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertTriangle, ArrowRight, CheckCircle2, Download, Leaf, Search, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Download, Search, X } from 'lucide-react';
 import { kelasStatus, labelStatus, LangkahBerikutnya } from '../lib/dashflow';
 import { BusyLabel } from './Loading';
 
@@ -13,38 +13,25 @@ export const StatusBadge: React.FC<{ status: string | null | undefined }> = ({
   </span>
 );
 
-/** Panel satu fokus: langkah berikutnya yang dihitung dari data nyata. */
+/**
+ * Pekerjaan pertama hari ini, dihitung dari data nyata.
+ * Judul langsung tanpa label kapital, tombol bernama tindakannya.
+ */
 export const NextStepPanel: React.FC<{
   langkah: LangkahBerikutnya;
   onNavigate: (to: string) => void;
 }> = ({ langkah, onNavigate }) => (
-  <section
-    className={`dash-next dash-next-${langkah.nada}`}
-    aria-label="Langkah berikutnya"
-  >
+  <section className={`dash-next dash-next-${langkah.nada}`} aria-label="Pekerjaan pertama">
     <div className="dash-next-main">
-      <p className="dash-next-eyebrow">
-        {langkah.nada === 'mendesak' ? (
-          <AlertTriangle size={15} aria-hidden="true" />
-        ) : (
-          <Leaf size={15} aria-hidden="true" />
-        )}
-        Langkah berikutnya
-      </p>
       <h2 className="dash-next-title">{langkah.judul}</h2>
       <p className="dash-next-body">{langkah.isi}</p>
-      <button
-        type="button"
-        className="dash-next-action"
-        onClick={() => onNavigate(langkah.tujuan)}
-      >
+      <button type="button" className="dash-next-action" onClick={() => onNavigate(langkah.tujuan)}>
         {langkah.labelAksi}
-        <ArrowRight size={17} aria-hidden="true" />
       </button>
     </div>
     {langkah.juga.length > 0 && (
       <div className="dash-next-also">
-        <p className="dash-next-also-title">Juga perlu diketahui</p>
+        <h3>Catatan lain hari ini</h3>
         <ul>
           {langkah.juga.map((j) => (
             <li key={j}>{j}</li>
@@ -55,25 +42,49 @@ export const NextStepPanel: React.FC<{
   </section>
 );
 
-/** Kartu KPI ringkas: label, angka tabular, konteks satu baris, aksi opsional. */
-export const KpiCard: React.FC<{
+export interface AngkaPendukung {
   label: string;
   nilai: string;
   konteks: string;
-  nada?: 'biasa' | 'perhatian' | 'baik';
   labelAksi?: string;
   onAksi?: () => void;
-}> = ({ label, nilai, konteks, nada = 'biasa', labelAksi, onAksi }) => (
-  <section className={`dash-kpi dash-kpi-${nada}`}>
-    <p className="dash-kpi-label">{label}</p>
-    <p className="dash-kpi-nilai">{nilai}</p>
-    <p className="dash-kpi-konteks">{konteks}</p>
-    {labelAksi && onAksi && (
-      <button type="button" className="dash-kpi-aksi" onClick={onAksi}>
-        {labelAksi}
-        <ArrowRight size={15} aria-hidden="true" />
-      </button>
-    )}
+}
+
+/**
+ * Papan angka buku kerja. Satu angka utama mendapat ruang terbesar.
+ * Angka pendukung jadi baris buku kas yang tidak sama rata, bukan kartu identik.
+ */
+export const PapanAngka: React.FC<{
+  utama: AngkaPendukung;
+  pendukung: AngkaPendukung[];
+}> = ({ utama, pendukung }) => (
+  <section className="dash-figures" aria-label="Angka hari ini">
+    <div className="dash-figure-main">
+      <p className="dash-figure-label">{utama.label}</p>
+      <p className="dash-figure-value">{utama.nilai}</p>
+      <p className="dash-figure-context">{utama.konteks}</p>
+      {utama.labelAksi && utama.onAksi && (
+        <button type="button" className="dash-figure-action" onClick={utama.onAksi}>
+          {utama.labelAksi}
+        </button>
+      )}
+    </div>
+    <dl className="dash-ledger">
+      {pendukung.map((a) => (
+        <div className="dash-ledger-row" key={a.label}>
+          <div className="dash-ledger-text">
+            <dt>{a.label}</dt>
+            <dd className="dash-ledger-context">{a.konteks}</dd>
+          </div>
+          <dd className="dash-ledger-value">{a.nilai}</dd>
+          {a.labelAksi && a.onAksi && (
+            <button type="button" className="dash-ledger-action" onClick={a.onAksi}>
+              {a.labelAksi}
+            </button>
+          )}
+        </div>
+      ))}
+    </dl>
   </section>
 );
 

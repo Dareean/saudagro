@@ -78,44 +78,44 @@ export const SkeletonPrice: React.FC = () => (
 );
 
 /**
- * Kerangka halaman (skeleton screen) berbentuk susunan halaman tujuan,
- * bukan kotak abu generik: sapaan, panel langkah berikutnya, dua kartu
- * angka, dan daftar baris seperti dashboard aslinya.
+ * Kerangka dashboard berbentuk susunan buku kerjanya: satu angka utama
+ * besar, baris buku kas di sampingnya, lalu daftar pekerjaan.
  */
 export const DashboardSkeleton: React.FC<{ label: string }> = ({ label }) => (
   <div className="page-skeleton" role="status" aria-label={label}>
     <span className="skeleton-line w30" aria-hidden="true" />
     <span className="skeleton-line w45 tall" aria-hidden="true" />
-    <div className="page-skeleton-kpis" aria-hidden="true">
-      {[0, 1, 2, 3].map((i) => (
-        <div className="dash-card skeleton-card" key={i}>
-          <span className="skeleton-line w40" />
-          <span className="skeleton-line w70 tall" />
-          <span className="skeleton-line w55" />
-        </div>
-      ))}
-    </div>
-    <div className="page-skeleton-grid" aria-hidden="true">
-      <div className="dash-card skeleton-card">
-        <span className="skeleton-line w30" />
+    <div className="page-skeleton-figures" aria-hidden="true">
+      <div className="skeleton-figure-main">
+        <span className="skeleton-line w55" />
         <span className="skeleton-line w70 tall" />
         <span className="skeleton-line w55" />
         <span className="page-skeleton-btn" />
       </div>
-      <div className="dash-card skeleton-card skeleton-chart">
-        <span className="skeleton-line w40" />
-        <span className="skeleton-donut" />
-        <span className="skeleton-line w55" />
+      <div className="skeleton-ledger">
+        {[0, 1, 2].map((i) => (
+          <div className="skeleton-row" key={i}>
+            <span className="skeleton-line w45" />
+            <span className="skeleton-line w20" />
+          </div>
+        ))}
       </div>
     </div>
-    <div className="dash-card skeleton-table" aria-hidden="true">
-      {[0, 1, 2].map((i) => (
-        <div className="skeleton-row" key={i}>
-          <span className="skeleton-line w30" />
-          <span className="skeleton-line w45" />
-          <span className="skeleton-line w20" />
-        </div>
-      ))}
+    <div className="page-skeleton-grid" aria-hidden="true">
+      <div className="skeleton-board">
+        <span className="skeleton-line w70 tall" />
+        <span className="skeleton-line w55" />
+        <span className="page-skeleton-btn" />
+      </div>
+      <div className="skeleton-board">
+        {[0, 1, 2].map((i) => (
+          <div className="skeleton-row" key={i}>
+            <span className="skeleton-line w30" />
+            <span className="skeleton-line w45" />
+            <span className="skeleton-line w20" />
+          </div>
+        ))}
+      </div>
     </div>
     <p className="page-skeleton-note">
       <CornSeeds size="sm" /> {label}

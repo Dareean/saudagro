@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getDashboardPathForRole, useAuth } from '../context/AuthContext';
 import { formatDate, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, navForRole } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -138,17 +138,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
   const marginPerKg = Math.round(farmerPerKg * 0.05);
   const totalPerKg = farmerPerKg + marginPerKg;
 
-  const backDashPath = mitra ? getDashboardPathForRole(mitra.jenis) : '/';
-  const navItems: DashboardNavItem[] = isAdmin
-    ? [
-        { path: '/admin', label: 'Ringkasan' },
-        { path: '/admin/harga', label: 'Tetapkan Harga' },
-        { path: '/harga', label: 'Riwayat Harga' },
-      ]
-    : [
-        { path: backDashPath, label: 'Dasbor Utama' },
-        { path: '/harga', label: 'Harga Referensi' },
-      ];
+  const navItems = navForRole(mitra?.jenis);
 
   return (
     <DashboardLayout

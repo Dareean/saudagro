@@ -3,7 +3,7 @@ import { Check, Truck, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { ADMIN_NAV, DashboardLayout } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
@@ -11,7 +11,7 @@ import {
   DataToolbar,
   downloadCsv,
   EmptyState,
-  KpiCard,
+  PapanAngka,
   NextStepPanel,
   StatusBadge,
   useDashToast,
@@ -26,7 +26,7 @@ import {
   sapaanTanggal,
 } from '../lib/dashflow';
 import { BusyLabel, DashboardSkeleton } from './Loading';
-import { CompareBars, StatusDonut, countByStatus } from './DashCharts';
+import { NeracaAngka, PapanStatus, countByStatus } from './DashCharts';
 
 interface MitraRow {
   id: string;
@@ -124,16 +124,6 @@ interface AdminDashboardProps {
   currentPath: string;
   onNavigate: (to: string) => void;
 }
-
-const ADMIN_NAV: DashboardNavItem[] = [
-  { path: '/admin', label: 'Ringkasan' },
-  { path: '/admin/konsolidasi', label: 'Papan Konsolidasi' },
-  { path: '/admin/verifikasi', label: 'Verifikasi Mitra' },
-  { path: '/admin/dana', label: 'Monitor Dana' },
-  { path: '/admin/harga', label: 'Harga Referensi' },
-  { path: '/admin/indikator', label: 'Indikator' },
-  { path: '/sengketa', label: 'Sengketa' },
-];
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   currentPath,
@@ -611,56 +601,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="dash-kpi-row">
-                <KpiCard
-                  label="Antrean keputusan"
-                  nilai={`${pendingMitras.length + openDisputes.length}`}
-                  konteks={`${pendingMitras.length} verifikasi mitra, ${openDisputes.length} sengketa terbuka`}
-                  nada={pendingMitras.length + openDisputes.length > 0 ? 'perhatian' : 'baik'}
-                  labelAksi="Buka verifikasi"
-                  onAksi={() => onNavigate('/admin/verifikasi')}
-                />
-                <KpiCard
-                  label="Stok lot aktif"
-                  nilai={`${formatNumber(totalStockKg)} kg`}
-                  konteks={`Dari ${activeLots.length} lot aktif kelompok tani`}
-                  labelAksi="Papan konsolidasi"
-                  onAksi={() => onNavigate('/admin/konsolidasi')}
-                />
-                <KpiCard
-                  label="Kebutuhan peternak"
-                  nilai={`${formatNumber(totalNeedKg)} kg`}
-                  konteks={`Dari ${activeCommitments.length} komitmen aktif`}
-                  nada={totalStockKg >= totalNeedKg ? 'baik' : 'perhatian'}
-                  labelAksi="Lihat konsolidasi"
-                  onAksi={() => onNavigate('/admin/konsolidasi')}
-                />
-                <KpiCard
-                  label="Harga acuan petani"
-                  nilai={latestPrice ? `${formatRupiah(latestPrice.harga_per_kg)}/kg` : 'Belum ditetapkan'}
-                  konteks={latestPrice ? `Berlaku sejak ${formatDate(latestPrice.berlaku_dari)}` : 'Tetapkan harga referensi minggu ini'}
-                  labelAksi="Harga referensi"
-                  onAksi={() => onNavigate('/admin/harga')}
-                />
-              </div>
+              <PapanAngka
+                utama={{
+                  label: 'Keputusan yang menunggu Anda',
+                  nilai: `${pendingMitras.length + openDisputes.length}`,
+                  konteks: `${pendingMitras.length} verifikasi mitra dan ${openDisputes.length} sengketa terbuka. Kerjakan yang paling lama menunggu lebih dulu.`,
+                  labelAksi: 'Buka verifikasi mitra',
+                  onAksi: () => onNavigate('/admin/verifikasi'),
+                }}
+                pendukung={[
+                  {
+                    label: 'Stok lot aktif',
+                    nilai: `${formatNumber(totalStockKg)} kg`,
+                    konteks: `Dari ${activeLots.length} lot aktif kelompok tani`,
+                    labelAksi: 'Papan konsolidasi',
+                    onAksi: () => onNavigate('/admin/konsolidasi'),
+                  },
+                  {
+                    label: 'Kebutuhan peternak',
+                    nilai: `${formatNumber(totalNeedKg)} kg`,
+                    konteks: `Dari ${activeCommitments.length} komitmen aktif`,
+                    labelAksi: 'Lihat konsolidasi',
+                    onAksi: () => onNavigate('/admin/konsolidasi'),
+                  },
+                  {
+                    label: 'Harga acuan petani',
+                    nilai: latestPrice ? `${formatRupiah(latestPrice.harga_per_kg)}/kg` : 'Belum ditetapkan',
+                    konteks: latestPrice ? `Berlaku sejak ${formatDate(latestPrice.berlaku_dari)}` : 'Tetapkan harga referensi minggu ini',
+                    labelAksi: 'Harga referensi',
+                    onAksi: () => onNavigate('/admin/harga'),
+                  },
+                ]}
+              />
 
               <div className="dash-summary-grid">
                 <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
-                <StatusDonut data={countByStatus(orders)} judul="Pesanan per status" />
+                <PapanStatus data={countByStatus(orders)} judul="Pesanan menurut keadaannya" />
               </div>
 
               <div className="dash-summary-grid">
-                <CompareBars
-                  judul="Kebutuhan vs stok aktif"
+                <NeracaAngka
+                  judul="Kebutuhan melawan stok aktif"
                   satuan="kg"
                   formatNilai={(n) => formatNumber(n)}
+                  catatan={totalStockKg >= totalNeedKg ? `Stok aktif menutup kebutuhan. Sisa ${formatNumber(totalStockKg - totalNeedKg)} kg belum terikat komitmen.` : `Stok aktif kurang ${formatNumber(totalNeedKg - totalStockKg)} kg dari kebutuhan komitmen.`}
                   data={[
                     { label: 'Kebutuhan', nilai: totalNeedKg },
                     { label: 'Stok aktif', nilai: totalStockKg },
                   ]}
                 />
-                <section className="dash-card dash-queue-card" aria-label="Antrean tindakan">
-                  <div className="dash-chart-head">
+                <section className="dash-board" aria-label="Antrean tindakan">
+                  <div className="dash-board-head">
                     <h2>Antrean tindakan</h2>
                     <span>{orders.length} pesanan tercatat</span>
                   </div>
@@ -918,9 +909,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <section className="dash-card-primary">
                 <div className="dash-grid-asymmetric" style={{ marginBottom: 0, alignItems: 'center' }}>
                   <div>
-                    <p className="section-eyebrow">
-                      Neraca Kebutuhan vs Stok Aktif
-                    </p>
+                    <h2 className="dash-consolidation-title">Neraca kebutuhan melawan stok aktif</h2>
                     <div className="dash-kpi-value" style={{ marginBottom: '6px' }}>
                       Kebutuhan {formatNumber(totalNeedKg)} kg • Stok {formatNumber(totalStockKg)} kg
                     </div>

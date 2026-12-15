@@ -11,21 +11,21 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, formatNumber, formatRupiah } from '../lib/format';
-import { DashboardLayout, DashboardNavItem } from './DashboardLayout';
+import { DashboardLayout, PETERNAK_NAV } from './DashboardLayout';
 import {
   ConfirmDialog,
   ConfirmState,
   DashAlert,
   downloadCsv,
   EmptyState,
-  KpiCard,
+  PapanAngka,
   NextStepPanel,
   StatusBadge,
   useDashToast,
 } from './DashKit';
 import { labelStatus, langkahPeternak, sapaanTanggal } from '../lib/dashflow';
 import { BusyLabel, DashboardSkeleton } from './Loading';
-import { StatusDonut, countByStatus } from './DashCharts';
+import { PapanStatus, countByStatus } from './DashCharts';
 
 interface KomitmenRow {
   id: string;
@@ -103,12 +103,6 @@ interface PeternakDashboardProps {
   currentPath: string;
   onNavigate: (to: string) => void;
 }
-
-const PETERNAK_NAV: DashboardNavItem[] = [
-  { path: '/peternak', label: 'Ringkasan' },
-  { path: '/peternak/komitmen', label: 'Komitmen' },
-  { path: '/peternak/katalog', label: 'Katalog Lot' },
-];
 
 const TIMELINE_STEPS = ['DIBUAT', 'DITAHAN', 'DIKIRIM', 'DITERIMA', 'DILEPAS'];
 
@@ -648,42 +642,42 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                 </p>
               </div>
 
-              <div className="dash-kpi-row">
-                <KpiCard
-                  label="Komitmen aktif"
-                  nilai={`${formatNumber(activeCommitmentKg)} kg`}
-                  konteks={activeCommitments.length > 0 ? `Dalam ${activeCommitments.length} komitmen, pasokan disiapkan mengikuti jadwal` : 'Belum ada komitmen aktif'}
-                  nada={activeCommitments.length > 0 ? 'baik' : 'perhatian'}
-                  labelAksi="Kelola komitmen"
-                  onAksi={() => onNavigate('/peternak/komitmen')}
-                />
-                <KpiCard
-                  label="Pesanan berjalan"
-                  nilai={`${runningOrders.length}`}
-                  konteks={`Dari ${orders.length} total pesanan kandang Anda`}
-                  nada={runningOrders.length > 0 ? 'perhatian' : 'baik'}
-                  labelAksi="Lihat pesanan"
-                  onAksi={() => onNavigate('/peternak')}
-                />
-                <KpiCard
-                  label="Harga efektif bulan ini"
-                  nilai={effectivePricePerKg !== null ? `${formatRupiah(effectivePricePerKg)}/kg` : 'Belum ada transaksi'}
-                  konteks={`Dari ${formatNumber(monthTotalKg)} kg pesanan bulan ini`}
-                  labelAksi="Katalog lot"
-                  onAksi={() => onNavigate('/peternak/katalog')}
-                />
-                <KpiCard
-                  label="Harga acuan total"
-                  nilai={refTotalPerKg > 0 ? `${formatRupiah(refTotalPerKg)}/kg` : 'Belum ditetapkan'}
-                  konteks={refTotalPerKg > 0 ? `Petani ${formatRupiah(refFarmerPerKg)} + margin ${formatRupiah(refMarginPerKg)}` : 'Menunggu ketetapan admin'}
-                  labelAksi="Lihat katalog"
-                  onAksi={() => onNavigate('/peternak/katalog')}
-                />
-              </div>
+              <PapanAngka
+                utama={{
+                  label: 'Kebutuhan jagung yang sudah Anda ikat',
+                  nilai: `${formatNumber(activeCommitmentKg)} kg`,
+                  konteks: activeCommitments.length > 0 ? `Dalam ${activeCommitments.length} komitmen aktif. Pasokan disiapkan mengikuti jadwal komitmen itu.` : 'Belum ada komitmen aktif. Buat komitmen supaya pasokan disiapkan untuk kandang Anda.',
+                  labelAksi: 'Kelola komitmen',
+                  onAksi: () => onNavigate('/peternak/komitmen'),
+                }}
+                pendukung={[
+                  {
+                    label: 'Pesanan berjalan',
+                    nilai: `${runningOrders.length}`,
+                    konteks: `Dari ${orders.length} total pesanan kandang Anda`,
+                    labelAksi: 'Lihat pesanan',
+                    onAksi: () => onNavigate('/peternak'),
+                  },
+                  {
+                    label: 'Harga efektif bulan ini',
+                    nilai: effectivePricePerKg !== null ? `${formatRupiah(effectivePricePerKg)}/kg` : 'Belum ada transaksi',
+                    konteks: `Dari ${formatNumber(monthTotalKg)} kg pesanan bulan ini`,
+                    labelAksi: 'Katalog lot',
+                    onAksi: () => onNavigate('/peternak/katalog'),
+                  },
+                  {
+                    label: 'Harga acuan total',
+                    nilai: refTotalPerKg > 0 ? `${formatRupiah(refTotalPerKg)}/kg` : 'Belum ditetapkan',
+                    konteks: refTotalPerKg > 0 ? `Petani ${formatRupiah(refFarmerPerKg)} ditambah margin ${formatRupiah(refMarginPerKg)}` : 'Menunggu ketetapan admin',
+                    labelAksi: 'Lihat katalog',
+                    onAksi: () => onNavigate('/peternak/katalog'),
+                  },
+                ]}
+              />
 
               <div className="dash-summary-grid">
                 <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
-                <StatusDonut data={countByStatus(orders)} judul="Pesanan per status" />
+                <PapanStatus data={countByStatus(orders)} judul="Pesanan menurut keadaannya" />
               </div>
 
               <section>
