@@ -2473,8 +2473,8 @@ select.field-input {
   inset: 0;
   z-index: 1400;
   pointer-events: auto;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #0a4a2c 0%, var(--brand-dark) 62%);
+  /* Terang bersih rata sekeluarga landing (#f6f8f1), tanpa gradasi. */
+  background: #f6f8f1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2531,7 +2531,7 @@ select.field-input {
 
 .chain-line {
   fill: none;
-  stroke: rgba(126, 217, 87, 0.85);
+  stroke: rgba(44, 146, 0, 0.55);
   stroke-width: 2.5;
   stroke-linecap: round;
   transform: rotate(-90deg);
@@ -2574,12 +2574,13 @@ select.field-input {
   object-fit: contain;
   padding: 8px;
   border-radius: 16px;
-  background: var(--brand-cream);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  background: #ffffff;
+  border: 1px solid #e2ead9;
+  box-shadow: 0 14px 34px -18px rgba(0, 75, 43, 0.45);
 }
 
 .chain-name {
-  color: var(--brand-cream);
+  color: #004b2b;
   font-family: var(--font-display);
   font-size: 1.15rem;
   font-weight: 800;
@@ -2590,7 +2591,7 @@ select.field-input {
   margin: 0;
   max-width: 34ch;
   min-height: 3em;
-  color: rgba(247, 244, 236, 0.92);
+  color: #43594a;
   font-size: 1rem;
   line-height: 1.5;
   animation: chain-message-in 320ms ease both;

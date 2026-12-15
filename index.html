@@ -23,13 +23,15 @@
       rel="stylesheet"
     />
     <style>
-      /* Frame pertama reload: latar hijau malam polos saja. TIDAK ada
-         fallback statis di #root, karena fallback itu sendiri yang
-         berkedip sebagai "tampilan lama" sebelum React mount
-         (navbar pill melayang, font cadangan, tanpa banner demo).
+      /* Frame pertama reload: latar terang bersih rata yang sama
+         dengan landing dan loading rantai (#f6f8f1), tanpa gradasi
+         dan tanpa kilasan. TIDAK ada fallback statis di #root,
+         karena fallback itu sendiri yang berkedip sebagai
+         "tampilan lama" sebelum React mount (navbar pill melayang,
+         font cadangan, tanpa banner demo).
          Konten tanpa JavaScript ada di <noscript> di body. */
-      html { background: #002515; }
-      body { margin: 0; background: #002515; }
+      html { background: #f6f8f1; }
+      body { margin: 0; background: #f6f8f1; }
     </style>
   </head>
   <body>

@@ -21,10 +21,13 @@ const NODES = 12;
 const RADIUS = 84;
 const CENTER = 100;
 
-/** Warna titik: hijau daun mayoritas, satu oranye sebagai Saudagro di rantai. */
+/**
+ * Warna titik di latar terang: hijau daun dan hijau tua bergantian
+ * supaya kontrasnya terbaca, satu oranye sebagai Saudagro di rantai.
+ */
 function nodeColor(index: number): string {
   if (index === 0) return '#FFA000';
-  return index % 3 === 0 ? '#7ed957' : '#2C9200';
+  return index % 3 === 0 ? '#004B2B' : '#2C9200';
 }
 
 export interface PageTransitionProps {
