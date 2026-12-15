@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertTriangle, ArrowRight, CheckCircle2, Leaf, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Download, Leaf, Search, X } from 'lucide-react';
 import { kelasStatus, labelStatus, LangkahBerikutnya } from '../lib/dashflow';
 import { BusyLabel } from './Loading';
 
@@ -51,6 +51,28 @@ export const NextStepPanel: React.FC<{
           ))}
         </ul>
       </div>
+    )}
+  </section>
+);
+
+/** Kartu KPI ringkas: label, angka tabular, konteks satu baris, aksi opsional. */
+export const KpiCard: React.FC<{
+  label: string;
+  nilai: string;
+  konteks: string;
+  nada?: 'biasa' | 'perhatian' | 'baik';
+  labelAksi?: string;
+  onAksi?: () => void;
+}> = ({ label, nilai, konteks, nada = 'biasa', labelAksi, onAksi }) => (
+  <section className={`dash-kpi dash-kpi-${nada}`}>
+    <p className="dash-kpi-label">{label}</p>
+    <p className="dash-kpi-nilai">{nilai}</p>
+    <p className="dash-kpi-konteks">{konteks}</p>
+    {labelAksi && onAksi && (
+      <button type="button" className="dash-kpi-aksi" onClick={onAksi}>
+        {labelAksi}
+        <ArrowRight size={15} aria-hidden="true" />
+      </button>
     )}
   </section>
 );
@@ -247,3 +269,48 @@ export function useDashToast() {
 
   return { showToast, toastNode };
 }
+
+/** Unduh CSV dari baris data nyata yang sedang tampil. */
+export function downloadCsv(filename: string, headers: string[], rows: (string | number | null | undefined)[][]) {
+  const esc = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [headers.map(esc).join(';'), ...rows.map((r) => r.map(esc).join(';'))].join('\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+export interface ToolbarOption { value: string; label: string }
+
+/** Bilah alat tabel: cari, saring status, urutkan, ekspor CSV. */
+export const DataToolbar: React.FC<{
+  query: string; onQuery: (v: string) => void; placeholder: string;
+  status: string; onStatus: (v: string) => void; statusOptions: ToolbarOption[];
+  sort: string; onSort: (v: string) => void; sortOptions: ToolbarOption[];
+  jumlahTampil: number; jumlahTotal: number;
+  onExport: () => void;
+}> = (t) => (
+  <div className="dash-toolbar">
+    <label className="dash-toolbar-search">
+      <Search size={16} aria-hidden="true" />
+      <input type="search" value={t.query} placeholder={t.placeholder}
+        aria-label={t.placeholder} onChange={(e) => t.onQuery(e.target.value)} />
+    </label>
+    <label className="dash-toolbar-field">
+      <span>Status</span>
+      <select value={t.status} onChange={(e) => t.onStatus(e.target.value)} aria-label="Saring status">
+        {t.statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
+    <label className="dash-toolbar-field">
+      <span>Urutkan</span>
+      <select value={t.sort} onChange={(e) => t.onSort(e.target.value)} aria-label="Urutkan data">
+        {t.sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
+    <span className="dash-toolbar-count">{t.jumlahTampil} dari {t.jumlahTotal} tampil</span>
+    <button type="button" className="dash-outline-btn" onClick={t.onExport}>
+      <Download size={15} aria-hidden="true" /> Ekspor CSV
+    </button>
+  </div>
+);

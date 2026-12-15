@@ -16,13 +16,16 @@ import {
   ConfirmDialog,
   ConfirmState,
   DashAlert,
+  downloadCsv,
   EmptyState,
+  KpiCard,
   NextStepPanel,
   StatusBadge,
   useDashToast,
 } from './DashKit';
 import { labelStatus, langkahPeternak, sapaanTanggal } from '../lib/dashflow';
 import { BusyLabel, DashboardSkeleton } from './Loading';
+import { StatusDonut, countByStatus } from './DashCharts';
 
 interface KomitmenRow {
   id: string;
@@ -176,6 +179,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
 
   // Catalog filter state
   const [filterLokasi, setFilterLokasi] = useState('');
+  const [katalogSort, setKatalogSort] = useState('sisa');
   const [filterMaxHarga, setFilterMaxHarga] = useState('');
   const [filterKadarAir, setFilterKadarAir] = useState<'all' | 'standar' | 'atas14'>('all');
   const [filterJadwal, setFilterJadwal] = useState('');
@@ -315,8 +319,14 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
         !qJadwal || lot.jadwal_tersedia.toLowerCase().includes(qJadwal);
 
       return matchLoc && matchPrice && matchKa && matchJadwal;
-    });
-  }, [lots, filterLokasi, filterMaxHarga, filterKadarAir, filterJadwal, refTotalPerKg]);
+    }).sort((a, b) =>
+      katalogSort === 'ka'
+        ? Number(a.kadar_air) - Number(b.kadar_air)
+        : katalogSort === 'kode'
+        ? a.kode.localeCompare(b.kode)
+        : Number(b.sisa_kg) - Number(a.sisa_kg)
+    );
+  }, [lots, filterLokasi, filterMaxHarga, filterKadarAir, filterJadwal, refTotalPerKg, katalogSort]);
 
   const handleSaveKomitmen = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -603,7 +613,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
   return (
     <DashboardLayout
       currentPath={detailOrderId ? '/peternak' : currentPath}
-      navItems={PETERNAK_NAV}
+      navItems={PETERNAK_NAV.map((i) => (i.path === '/peternak' ? { ...i, badge: runningOrders.length } : i))}
       roleLabel="Peternak"
       onNavigate={onNavigate}
     >
@@ -638,61 +648,42 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                 </p>
               </div>
 
-              <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+              <div className="dash-kpi-row">
+                <KpiCard
+                  label="Komitmen aktif"
+                  nilai={`${formatNumber(activeCommitmentKg)} kg`}
+                  konteks={activeCommitments.length > 0 ? `Dalam ${activeCommitments.length} komitmen, pasokan disiapkan mengikuti jadwal` : 'Belum ada komitmen aktif'}
+                  nada={activeCommitments.length > 0 ? 'baik' : 'perhatian'}
+                  labelAksi="Kelola komitmen"
+                  onAksi={() => onNavigate('/peternak/komitmen')}
+                />
+                <KpiCard
+                  label="Pesanan berjalan"
+                  nilai={`${runningOrders.length}`}
+                  konteks={`Dari ${orders.length} total pesanan kandang Anda`}
+                  nada={runningOrders.length > 0 ? 'perhatian' : 'baik'}
+                  labelAksi="Lihat pesanan"
+                  onAksi={() => onNavigate('/peternak')}
+                />
+                <KpiCard
+                  label="Harga efektif bulan ini"
+                  nilai={effectivePricePerKg !== null ? `${formatRupiah(effectivePricePerKg)}/kg` : 'Belum ada transaksi'}
+                  konteks={`Dari ${formatNumber(monthTotalKg)} kg pesanan bulan ini`}
+                  labelAksi="Katalog lot"
+                  onAksi={() => onNavigate('/peternak/katalog')}
+                />
+                <KpiCard
+                  label="Harga acuan total"
+                  nilai={refTotalPerKg > 0 ? `${formatRupiah(refTotalPerKg)}/kg` : 'Belum ditetapkan'}
+                  konteks={refTotalPerKg > 0 ? `Petani ${formatRupiah(refFarmerPerKg)} + margin ${formatRupiah(refMarginPerKg)}` : 'Menunggu ketetapan admin'}
+                  labelAksi="Lihat katalog"
+                  onAksi={() => onNavigate('/peternak/katalog')}
+                />
+              </div>
 
-              <div className="dash-facts">
-                <section className="dash-card-primary">
-                  <p className="dash-fact-label">Komitmen aktif</p>
-                  <div className="dash-fact-value">
-                    {formatNumber(activeCommitmentKg)} kg
-                  </div>
-                  <p className="dash-fact-context">
-                    {activeCommitments.length > 0
-                      ? `Tercatat dalam ${activeCommitments.length} komitmen. Admin dan kelompok tani menyiapkan pasokan mengikuti jadwal Anda.`
-                      : 'Belum ada komitmen aktif. Buat komitmen agar kebutuhan kandang Anda terlihat admin dan kelompok tani.'}
-                  </p>
-                  <div className="dash-fact-action">
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      onClick={() => onNavigate('/peternak/komitmen')}
-                    >
-                      Kelola komitmen
-                    </button>
-                  </div>
-                </section>
-
-                <section className="dash-card">
-                  <p className="dash-fact-label">Harga jagung bulan ini</p>
-                  <div className="dash-fact-value">
-                    {effectivePricePerKg !== null
-                      ? `${formatRupiah(effectivePricePerKg)} / kg`
-                      : 'Belum ada transaksi'}
-                  </div>
-                  <p className="dash-fact-context">
-                    {effectivePricePerKg !== null
-                      ? `Harga efektif dari ${formatNumber(monthTotalKg)} kg pesanan bulan ini. `
-                      : 'Harga efektif muncul setelah pesanan pertama bulan ini. '}
-                    Acuan harga total saat ini:{' '}
-                    <strong>
-                      {refTotalPerKg > 0
-                        ? `${formatRupiah(refTotalPerKg)} / kg`
-                        : 'belum ditetapkan admin'}
-                    </strong>
-                    {refTotalPerKg > 0 &&
-                      ` (petani ${formatRupiah(refFarmerPerKg)} + margin ${formatRupiah(refMarginPerKg)})`}
-                    .
-                  </p>
-                  <div className="dash-fact-action">
-                    <button
-                      type="button"
-                      className="dash-outline-btn"
-                      onClick={() => onNavigate('/peternak/katalog')}
-                    >
-                      Lihat katalog lot
-                    </button>
-                  </div>
-                </section>
+              <div className="dash-summary-grid">
+                <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+                <StatusDonut data={countByStatus(orders)} judul="Pesanan per status" />
               </div>
 
               <section>
@@ -1020,6 +1011,27 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                     />
                   </div>
                 </div>
+              </div>
+
+              <div className="dash-toolbar">
+                <label className="dash-toolbar-field">
+                  <span>Urutkan katalog</span>
+                  <select value={katalogSort} onChange={(e) => setKatalogSort(e.target.value)} aria-label="Urutkan katalog">
+                    <option value="sisa">Sisa terbanyak</option>
+                    <option value="ka">Kadar air terendah</option>
+                    <option value="kode">Kode A-Z</option>
+                  </select>
+                </label>
+                <span className="dash-toolbar-count">{filteredLots.length} lot tampil</span>
+                <button
+                  type="button"
+                  className="dash-outline-btn"
+                  onClick={() => downloadCsv('katalog-lot.csv',
+                    ['Kode', 'Asal', 'Gudang', 'Kadar air %', 'Sisa kg', 'Jadwal'],
+                    filteredLots.map((l) => [l.kode, l.asal, l.lokasi_gudang, l.kadar_air, l.sisa_kg, l.jadwal_tersedia]))}
+                >
+                  Ekspor CSV
+                </button>
               </div>
 
               {orderingLot && (

@@ -8,7 +8,10 @@ import {
   ConfirmDialog,
   ConfirmState,
   DashAlert,
+  DataToolbar,
+  downloadCsv,
   EmptyState,
+  KpiCard,
   NextStepPanel,
   StatusBadge,
   useDashToast,
@@ -23,6 +26,7 @@ import {
   sapaanTanggal,
 } from '../lib/dashflow';
 import { BusyLabel, DashboardSkeleton } from './Loading';
+import { CompareBars, StatusDonut, countByStatus } from './DashCharts';
 
 interface MitraRow {
   id: string;
@@ -164,6 +168,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [releasingId, setReleasingId] = useState<string | null>(null);
   const { showToast, toastNode } = useDashToast();
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [mitraQuery, setMitraQuery] = useState('');
+  const [mitraStatus, setMitraStatus] = useState('semua');
+  const [mitraSort, setMitraSort] = useState('antrean');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -537,6 +544,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
   const hariIni = sapaanTanggal();
 
+  const mitraTampil = mitras
+    .filter((m) => m.jenis !== 'admin')
+    .filter((m) => mitraStatus === 'semua' || m.status_verifikasi === mitraStatus)
+    .filter((m) => {
+      const q = mitraQuery.trim().toLowerCase();
+      return !q || `${m.nama} ${m.kecamatan} ${m.kabupaten} ${m.hp}`.toLowerCase().includes(q);
+    })
+    .sort((a, b) => {
+      if (mitraSort === 'nama') return a.nama.localeCompare(b.nama);
+      if (mitraSort === 'terbaru') return b.dibuat_pada.localeCompare(a.dibuat_pada);
+      const urut = { menunggu: 0, ditolak: 1, terverifikasi: 2 };
+      return urut[a.status_verifikasi] - urut[b.status_verifikasi] || a.dibuat_pada.localeCompare(b.dibuat_pada);
+    });
+
   const activeSection =
     currentPath === '/admin/verifikasi'
       ? 'verifikasi'
@@ -551,7 +572,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <DashboardLayout
       currentPath={currentPath}
-      navItems={ADMIN_NAV}
+      navItems={ADMIN_NAV.map((i) =>
+        i.path === '/admin/verifikasi'
+          ? { ...i, badge: pendingMitras.length }
+          : i.path === '/sengketa'
+          ? { ...i, badge: openDisputes.length }
+          : i
+      )}
       roleLabel="Admin Saudagro"
       onNavigate={onNavigate}
     >
@@ -584,99 +611,76 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </p>
               </div>
 
-              <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+              <div className="dash-kpi-row">
+                <KpiCard
+                  label="Antrean keputusan"
+                  nilai={`${pendingMitras.length + openDisputes.length}`}
+                  konteks={`${pendingMitras.length} verifikasi mitra, ${openDisputes.length} sengketa terbuka`}
+                  nada={pendingMitras.length + openDisputes.length > 0 ? 'perhatian' : 'baik'}
+                  labelAksi="Buka verifikasi"
+                  onAksi={() => onNavigate('/admin/verifikasi')}
+                />
+                <KpiCard
+                  label="Stok lot aktif"
+                  nilai={`${formatNumber(totalStockKg)} kg`}
+                  konteks={`Dari ${activeLots.length} lot aktif kelompok tani`}
+                  labelAksi="Papan konsolidasi"
+                  onAksi={() => onNavigate('/admin/konsolidasi')}
+                />
+                <KpiCard
+                  label="Kebutuhan peternak"
+                  nilai={`${formatNumber(totalNeedKg)} kg`}
+                  konteks={`Dari ${activeCommitments.length} komitmen aktif`}
+                  nada={totalStockKg >= totalNeedKg ? 'baik' : 'perhatian'}
+                  labelAksi="Lihat konsolidasi"
+                  onAksi={() => onNavigate('/admin/konsolidasi')}
+                />
+                <KpiCard
+                  label="Harga acuan petani"
+                  nilai={latestPrice ? `${formatRupiah(latestPrice.harga_per_kg)}/kg` : 'Belum ditetapkan'}
+                  konteks={latestPrice ? `Berlaku sejak ${formatDate(latestPrice.berlaku_dari)}` : 'Tetapkan harga referensi minggu ini'}
+                  labelAksi="Harga referensi"
+                  onAksi={() => onNavigate('/admin/harga')}
+                />
+              </div>
 
-              <div className="dash-facts">
-                <section className="dash-card-primary">
-                  <p className="dash-fact-label">Kebutuhan vs stok aktif</p>
-                  <div className="dash-fact-value">
-                    {formatNumber(totalNeedKg)} kg kebutuhan,{' '}
-                    {formatNumber(totalStockKg)} kg stok
-                  </div>
-                  <p className="dash-fact-context">
-                    {totalStockKg >= totalNeedKg
-                      ? `Stok menutup kebutuhan dengan sisa ${formatNumber(totalStockKg - totalNeedKg)} kg dari ${activeLots.length} lot aktif untuk ${activeCommitments.length} komitmen peternak.`
-                      : `Stok kurang ${formatNumber(totalNeedKg - totalStockKg)} kg dari kebutuhan ${activeCommitments.length} komitmen peternak. Lot aktif saat ini ${activeLots.length}.`}
-                  </p>
-                  {(totalNeedKg > 0 || totalStockKg > 0) && (
-                    <div className="dash-balance" aria-hidden="true">
-                      <div className="dash-balance-row">
-                        <span>
-                          <span>Kebutuhan peternak</span>
-                          <strong>{formatNumber(totalNeedKg)} kg</strong>
-                        </span>
-                        <div className="dash-balance-track">
-                          <div
-                            className="dash-balance-fill need"
-                            style={{
-                              width: `${Math.min(100, (totalNeedKg / Math.max(totalNeedKg, totalStockKg, 1)) * 100)}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <div className="dash-balance-row">
-                        <span>
-                          <span>Stok lot aktif</span>
-                          <strong>{formatNumber(totalStockKg)} kg</strong>
-                        </span>
-                        <div className="dash-balance-track">
-                          <div
-                            className="dash-balance-fill"
-                            style={{
-                              width: `${Math.min(100, (totalStockKg / Math.max(totalNeedKg, totalStockKg, 1)) * 100)}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  <div className="dash-fact-action">
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      onClick={() => onNavigate('/admin/konsolidasi')}
-                    >
-                      Buka papan konsolidasi
-                    </button>
-                  </div>
-                </section>
+              <div className="dash-summary-grid">
+                <NextStepPanel langkah={langkah} onNavigate={onNavigate} />
+                <StatusDonut data={countByStatus(orders)} judul="Pesanan per status" />
+              </div>
 
-                <section className="dash-card">
-                  <p className="dash-fact-label">Antrean keputusan</p>
-                  <div className="dash-fact-value">
-                    {pendingMitras.length + openDisputes.length} menunggu
+              <div className="dash-summary-grid">
+                <CompareBars
+                  judul="Kebutuhan vs stok aktif"
+                  satuan="kg"
+                  formatNilai={(n) => formatNumber(n)}
+                  data={[
+                    { label: 'Kebutuhan', nilai: totalNeedKg },
+                    { label: 'Stok aktif', nilai: totalStockKg },
+                  ]}
+                />
+                <section className="dash-card dash-queue-card" aria-label="Antrean tindakan">
+                  <div className="dash-chart-head">
+                    <h2>Antrean tindakan</h2>
+                    <span>{orders.length} pesanan tercatat</span>
                   </div>
-                  <p className="dash-fact-context">
-                    {pendingMitras.length} mitra menunggu verifikasi dan{' '}
-                    {openDisputes.length} sengketa menunggu putusan Ketua
-                    {openDisputes.length > 0 &&
-                      (() => {
-                        const terdekat = [...openDisputes].sort((a, b) =>
-                          a.dibuat_pada.localeCompare(b.dibuat_pada)
-                        )[0];
-                        const batas = batasPutusanPada(terdekat.dibuat_pada);
-                        return batas
-                          ? `, tenggat terdekat ${tanggalDanJarak(batas)}`
-                          : '';
-                      })()}
-                    . Total pesanan tercatat {orders.length}.
-                  </p>
-                  <div className="dash-fact-action" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                    <button
-                      type="button"
-                      className="dash-outline-btn"
-                      onClick={() => onNavigate('/admin/verifikasi')}
-                    >
-                      Verifikasi mitra
-                    </button>
-                    <button
-                      type="button"
-                      className="dash-outline-btn"
-                      onClick={() => onNavigate('/admin/dana')}
-                    >
-                      Monitor dana
-                    </button>
-                  </div>
+                  <ul className="dash-queue-list">
+                    <li>
+                      <span>Verifikasi mitra menunggu</span>
+                      <strong>{pendingMitras.length}</strong>
+                      <button type="button" className="dash-outline-btn" onClick={() => onNavigate('/admin/verifikasi')}>Kerjakan</button>
+                    </li>
+                    <li>
+                      <span>Sengketa menunggu putusan</span>
+                      <strong>{openDisputes.length}</strong>
+                      <button type="button" className="dash-outline-btn" onClick={() => onNavigate('/sengketa')}>Kerjakan</button>
+                    </li>
+                    <li>
+                      <span>Dana menunggu rilis</span>
+                      <strong>{orders.filter((o) => o.dana?.status === 'DITAHAN').length}</strong>
+                      <button type="button" className="dash-outline-btn" onClick={() => onNavigate('/admin/dana')}>Pantau</button>
+                    </li>
+                  </ul>
                 </section>
               </div>
             </div>
@@ -700,6 +704,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 />
               ) : (
               <div className="dash-card">
+                <DataToolbar
+                  query={mitraQuery} onQuery={setMitraQuery} placeholder="Cari nama, kecamatan, HP…"
+                  status={mitraStatus} onStatus={setMitraStatus}
+                  statusOptions={[
+                    { value: 'semua', label: 'Semua status' },
+                    { value: 'menunggu', label: 'Menunggu' },
+                    { value: 'terverifikasi', label: 'Terverifikasi' },
+                    { value: 'ditolak', label: 'Ditolak' },
+                  ]}
+                  sort={mitraSort} onSort={setMitraSort}
+                  sortOptions={[
+                    { value: 'antrean', label: 'Antrean dulu' },
+                    { value: 'terbaru', label: 'Terbaru daftar' },
+                    { value: 'nama', label: 'Nama A-Z' },
+                  ]}
+                  jumlahTampil={mitraTampil.length}
+                  jumlahTotal={mitras.filter((m) => m.jenis !== 'admin').length}
+                  onExport={() => downloadCsv('mitra-saudagro.csv',
+                    ['Nama', 'Peran', 'HP', 'Kecamatan', 'Kabupaten', 'Kapasitas', 'Status'],
+                    mitraTampil.map((m) => [m.nama, labelStatus(m.jenis), m.hp, m.kecamatan, m.kabupaten, m.kapasitas, labelStatus(m.status_verifikasi)]))}
+                />
+                {mitraTampil.length === 0 && (
+                  <EmptyState judul="Tidak ada mitra yang cocok" isi="Ubah kata pencarian atau saringan status untuk melihat mitra lain." />
+                )}
                 <div className="dash-table-wrap">
                   <table className="dash-table">
                     <thead>
@@ -712,16 +740,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </tr>
                     </thead>
                     <tbody>
-                      {[...mitras]
-                        .filter((m) => m.jenis !== 'admin')
-                        .sort((a, b) => {
-                          const urut = { menunggu: 0, ditolak: 1, terverifikasi: 2 };
-                          return (
-                            urut[a.status_verifikasi] - urut[b.status_verifikasi] ||
-                            a.dibuat_pada.localeCompare(b.dibuat_pada)
-                          );
-                        })
-                        .map((m) => (
+                      {mitraTampil.map((m) => (
                           <tr key={m.id}>
                             <td data-label="Nama & Peran">
                               <strong>{m.nama}</strong>

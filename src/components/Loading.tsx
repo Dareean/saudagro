@@ -85,23 +85,26 @@ export const SkeletonPrice: React.FC = () => (
 export const DashboardSkeleton: React.FC<{ label: string }> = ({ label }) => (
   <div className="page-skeleton" role="status" aria-label={label}>
     <span className="skeleton-line w30" aria-hidden="true" />
-    <span className="skeleton-line w55 tall" aria-hidden="true" />
-    <span className="skeleton-line w45" aria-hidden="true" />
-    <div className="page-skeleton-next" aria-hidden="true">
-      <span className="skeleton-line light w30" />
-      <span className="skeleton-line light w70 tall" />
-      <span className="skeleton-line light w55" />
-      <span className="page-skeleton-btn" />
+    <span className="skeleton-line w45 tall" aria-hidden="true" />
+    <div className="page-skeleton-kpis" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div className="dash-card skeleton-card" key={i}>
+          <span className="skeleton-line w40" />
+          <span className="skeleton-line w70 tall" />
+          <span className="skeleton-line w55" />
+        </div>
+      ))}
     </div>
-    <div className="page-skeleton-cards" aria-hidden="true">
+    <div className="page-skeleton-grid" aria-hidden="true">
       <div className="dash-card skeleton-card">
-        <span className="skeleton-line w40" />
+        <span className="skeleton-line w30" />
         <span className="skeleton-line w70 tall" />
         <span className="skeleton-line w55" />
+        <span className="page-skeleton-btn" />
       </div>
-      <div className="dash-card skeleton-card">
+      <div className="dash-card skeleton-card skeleton-chart">
         <span className="skeleton-line w40" />
-        <span className="skeleton-line w70 tall" />
+        <span className="skeleton-donut" />
         <span className="skeleton-line w55" />
       </div>
     </div>
