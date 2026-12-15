@@ -20,7 +20,7 @@ import {
   tanggalDanJarak,
   sapaanTanggal,
 } from '../lib/dashflow';
-import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
+import { BusyLabel, DashboardSkeleton } from './Loading';
 
 interface LotRow {
   id: string;
@@ -420,7 +420,7 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
       />
 
       {loading ? (
-        <><SkeletonCards label="Memuat data kelompok tani" /><SkeletonTable label="Memuat data kelompok tani…" /></>
+        <DashboardSkeleton label="Menyiapkan lot, pesanan, dan dana kelompok Anda…" />
       ) : (
         <>
           {activeSection === 'ringkasan' && (

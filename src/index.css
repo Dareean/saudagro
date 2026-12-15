@@ -2458,7 +2458,7 @@ select.field-input {
   .mobile-cta-bar { transition: none !important; }
 }
 
-/* ---------- Transisi halaman piksel ala HMTI, versi Saudagro ---------- */
+/* ---------- Loading rantai yang tersambung ---------- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2473,51 +2473,34 @@ select.field-input {
   inset: 0;
   z-index: 1400;
   pointer-events: auto;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #0a4a2c 0%, var(--brand-dark) 62%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.page-transition-grid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(28, 1fr);
-  grid-template-rows: repeat(18, 1fr);
+.page-transition.is-cover {
+  animation: chain-cover 320ms ease both;
 }
 
-.page-transition-block {
-  display: block;
-  opacity: 0;
-}
-
-.page-transition.is-cover .page-transition-block {
-  animation: pixel-cover 240ms steps(3, end) forwards;
-  animation-delay: var(--block-delay);
-}
-
-.page-transition.is-hold .page-transition-block {
-  opacity: 1;
-}
-
-.page-transition.is-reveal .page-transition-block {
-  opacity: 1;
-  animation: pixel-reveal 280ms steps(3, end) forwards;
-  animation-delay: var(--block-delay);
-}
-
-@keyframes pixel-cover {
-  0% { opacity: 0; }
-  55% { opacity: 0.55; }
-  100% { opacity: 1; }
-}
-
-@keyframes pixel-reveal {
-  0% { opacity: 1; }
-  45% { opacity: 0.5; }
-  100% { opacity: 0; }
+.page-transition.is-reveal {
+  animation: chain-reveal 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .page-transition.is-fade {
-  background: var(--brand-dark);
   animation: page-fade 320ms ease both;
+}
+
+@keyframes chain-cover {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Lingkaran rantai membesar membuka halaman tujuan. */
+@keyframes chain-reveal {
+  from { opacity: 1; clip-path: circle(120% at 50% 50%); }
+  to { opacity: 0; clip-path: circle(0% at 50% 50%); }
 }
 
 @keyframes page-fade {
@@ -2526,69 +2509,118 @@ select.field-input {
   100% { opacity: 0; }
 }
 
-.page-transition-center {
-  position: absolute;
-  inset: 0;
+.chain-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.chain-visual {
+  position: relative;
+  display: flex;
+}
+
+.chain-ring {
+  width: min(220px, 58vw);
+  height: auto;
+  overflow: visible;
+}
+
+.chain-line {
+  fill: none;
+  stroke: rgba(126, 217, 87, 0.85);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  animation: chain-draw 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms forwards;
+}
+
+@keyframes chain-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.chain-node {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chain-node-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4) forwards;
+  animation-delay: var(--node-delay);
+}
+
+@keyframes chain-node-in {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.chain-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   pointer-events: none;
 }
 
-.page-transition-center img {
-  width: 54px;
-  height: 54px;
+.chain-center img {
+  width: 46px;
+  height: 46px;
   object-fit: contain;
-  padding: 10px;
-  border-radius: 20px;
+  padding: 8px;
+  border-radius: 16px;
   background: var(--brand-cream);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
 }
 
-.page-transition-name {
+.chain-name {
   color: var(--brand-cream);
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-.page-transition-progress {
-  display: block;
-  width: min(220px, 56vw);
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(247, 244, 236, 0.22);
-  overflow: hidden;
+.chain-message {
+  margin: 0;
+  max-width: 34ch;
+  min-height: 3em;
+  color: rgba(247, 244, 236, 0.92);
+  font-size: 1rem;
+  line-height: 1.5;
+  animation: chain-message-in 320ms ease both;
 }
 
-.page-transition-progress-bar {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--brand-highlight);
-  transform: scaleX(0);
-  transform-origin: left center;
+@keyframes chain-message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 
-.page-transition.is-cover .page-transition-progress-bar,
-.page-transition.is-hold .page-transition-progress-bar {
-  animation: pixel-progress 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+.page-transition.is-reveal .chain-loading {
+  animation: chain-open 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.page-transition.is-reveal .page-transition-center {
-  opacity: 0;
-  transition: opacity 140ms ease;
+@keyframes chain-open {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.35); opacity: 0; }
 }
 
-.page-transition.is-reveal .page-transition-progress-bar {
-  transform: scaleX(1);
-}
-
-@keyframes pixel-progress {
-  to { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .chain-line,
+  .chain-node,
+  .chain-message,
+  .page-transition.is-cover,
+  .page-transition.is-reveal,
+  .page-transition.is-reveal .chain-loading {
+    animation: none !important;
+  }
+  .chain-node { opacity: 1; }
+  .chain-line { stroke-dashoffset: 0 !important; }
 }
 
 /* ---------- Daftar isi terintegrasi di navbar yang sama ---------- */
@@ -2863,8 +2895,8 @@ select.field-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition-block,
-  .page-transition-progress-bar {
+  .chain-node,
+  .chain-line {
     animation: none !important;
   }
   .ratio-segment,
@@ -4478,4 +4510,44 @@ body:has(.dash-shell) { background: #f6f8f1; }
   }
   .dash-table td::before { grid-column: 1; grid-row: 1 / span 6; padding-top: 2px; }
   .dash-table td > * { grid-column: 2; min-width: 0; }
+}
+
+/* Dokumen legal profesional: pasal, definisi, daftar isi */
+.legal-pasal-title {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72em;
+  letter-spacing: 0.01em;
+  color: var(--brand-primary);
+}
+.legal-butir {
+  padding-left: 1.4em;
+  text-indent: -1em;
+}
+
+/* Kerangka halaman tujuan saat memuat */
+.page-skeleton { display: grid; gap: 16px; max-width: 1120px; margin: 0 auto; }
+.page-skeleton-next {
+  background: linear-gradient(145deg, #063d22, #002515 74%);
+  border-radius: 40px 40px 40px 16px;
+  padding: clamp(24px, 4vw, 40px);
+  display: grid; gap: 14px; justify-items: start;
+}
+.page-skeleton-btn {
+  width: 190px; height: 48px; border-radius: 999px;
+  background: rgba(247, 244, 236, 0.85);
+}
+.page-skeleton-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.page-skeleton-hero {
+  background: linear-gradient(145deg, #063d22, #002515 74%);
+  border-radius: 56px 56px 56px 18px;
+  padding: clamp(34px, 6vw, 64px);
+  display: grid; gap: 16px; justify-items: start;
+}
+.page-skeleton-note {
+  display: flex; align-items: center; gap: 10px;
+  color: #405447; font-weight: 600; margin: 0;
+}
+@media (max-width: 720px) {
+  .page-skeleton-cards { grid-template-columns: 1fr; }
 }

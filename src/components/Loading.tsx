@@ -76,3 +76,74 @@ export const SkeletonPrice: React.FC = () => (
     </span>
   </div>
 );
+
+/**
+ * Kerangka halaman (skeleton screen) berbentuk susunan halaman tujuan,
+ * bukan kotak abu generik: sapaan, panel langkah berikutnya, dua kartu
+ * angka, dan daftar baris seperti dashboard aslinya.
+ */
+export const DashboardSkeleton: React.FC<{ label: string }> = ({ label }) => (
+  <div className="page-skeleton" role="status" aria-label={label}>
+    <span className="skeleton-line w30" aria-hidden="true" />
+    <span className="skeleton-line w55 tall" aria-hidden="true" />
+    <span className="skeleton-line w45" aria-hidden="true" />
+    <div className="page-skeleton-next" aria-hidden="true">
+      <span className="skeleton-line light w30" />
+      <span className="skeleton-line light w70 tall" />
+      <span className="skeleton-line light w55" />
+      <span className="page-skeleton-btn" />
+    </div>
+    <div className="page-skeleton-cards" aria-hidden="true">
+      <div className="dash-card skeleton-card">
+        <span className="skeleton-line w40" />
+        <span className="skeleton-line w70 tall" />
+        <span className="skeleton-line w55" />
+      </div>
+      <div className="dash-card skeleton-card">
+        <span className="skeleton-line w40" />
+        <span className="skeleton-line w70 tall" />
+        <span className="skeleton-line w55" />
+      </div>
+    </div>
+    <div className="dash-card skeleton-table" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <div className="skeleton-row" key={i}>
+          <span className="skeleton-line w30" />
+          <span className="skeleton-line w45" />
+          <span className="skeleton-line w20" />
+        </div>
+      ))}
+    </div>
+    <p className="page-skeleton-note">
+      <CornSeeds size="sm" /> {label}
+    </p>
+  </div>
+);
+
+/** Kerangka halaman isi: judul besar, daftar isi, dan pasal-pasal. */
+export const ArticleSkeleton: React.FC<{ label: string }> = ({ label }) => (
+  <div className="page-skeleton" role="status" aria-label={label}>
+    <div className="page-skeleton-hero" aria-hidden="true">
+      <span className="skeleton-line light w30" />
+      <span className="skeleton-line light w70 tall" />
+      <span className="skeleton-line light w55" />
+    </div>
+    <div className="page-skeleton-cards" aria-hidden="true">
+      <div className="dash-card skeleton-card">
+        <span className="skeleton-line w55" />
+        <span className="skeleton-line w70" />
+        <span className="skeleton-line w45" />
+        <span className="skeleton-line w55" />
+      </div>
+      <div className="dash-card skeleton-card">
+        <span className="skeleton-line w45 tall" />
+        <span className="skeleton-line w70" />
+        <span className="skeleton-line w70" />
+        <span className="skeleton-line w30" />
+      </div>
+    </div>
+    <p className="page-skeleton-note">
+      <CornSeeds size="sm" /> {label}
+    </p>
+  </div>
+);

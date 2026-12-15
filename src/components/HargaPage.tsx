@@ -13,7 +13,7 @@ import {
   EmptyState,
   useDashToast,
 } from './DashKit';
-import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
+import { BusyLabel, DashboardSkeleton } from './Loading';
 
 interface HargaHistoryRow {
   id: string;
@@ -178,7 +178,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       />
 
       {loading ? (
-        <><SkeletonCards label="Memuat data harga referensi" /><SkeletonTable label="Memuat data harga referensi…" /></>
+        <DashboardSkeleton label="Menyiapkan harga acuan minggu ini…" />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <div className="dash-header-row" style={{ marginBottom: 0 }}>
@@ -189,7 +189,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                   : 'Harga Referensi Jagung'}
               </h1>
               <p className="section-desc">
-                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Pada awal Tahap 1, acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
+                Harga acuan mingguan dari harga petani mitra dan harga pasar wilayah kemitraan untuk pesanan baru. Awalnya acuannya harga petani Sigi dan pasar Palu. Pesanan yang sudah dibuat tetap memakai harga saat pesanan dibuat.
               </p>
             </div>
             {isAdmin && !isAdminRoute && (

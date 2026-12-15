@@ -17,7 +17,7 @@ import { KelasPage } from './components/KelasPage';
 import { TentangPage } from './components/TentangPage';
 import { LegalPage } from './components/LegalPage';
 import { DemoBanner } from './components/DemoBanner';
-import { LoadingState } from './components/Loading';
+import { DashboardSkeleton } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
 
 function normalizePath(path: string): string {
@@ -76,7 +76,7 @@ const RoleGuard: React.FC<RoleGuardProps> = ({
   if (loading) {
     return (
       <main className="container" style={{ paddingTop: 48 }}>
-        <LoadingState text="Memuat halaman Saudagro…" />
+        <DashboardSkeleton label="Menyiapkan halaman Anda…" />
       </main>
     );
   }
@@ -93,11 +93,15 @@ const AppRoutes: React.FC = () => {
     normalizePath(window.location.pathname)
   );
   const [pendingEmail, setPendingEmail] = useState('');
+  const [targetPath, setTargetPath] = useState<string>(() =>
+    normalizePath(window.location.pathname)
+  );
+  const { mitra } = useAuth();
   const reducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Transisi piksel ala HMTI: layar hijau malam menutup, halaman berganti
-  // di baliknya, blok dissolve staggered membuka halaman baru.
+  // Loading rantai tersambung: titik terhubung jadi lingkaran, halaman
+  // berganti di baliknya, lingkaran membesar membuka halaman baru.
   const [phase, setPhase] = useState<TransitionPhase>(() =>
     reducedMotion ? 'idle' : 'hold'
   );
@@ -127,13 +131,13 @@ const AppRoutes: React.FC = () => {
 
   const runReveal = useCallback(() => {
     setPhase('reveal');
-    later(finishTransition, 560);
+    later(finishTransition, 470);
   }, [finishTransition, later]);
 
   // Masuk pertama: blok piksel membuka halaman, sekali saja.
   useEffect(() => {
     if (reducedMotion) return;
-    const t = window.setTimeout(runReveal, 420);
+    const t = window.setTimeout(runReveal, 680);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -185,12 +189,13 @@ const AppRoutes: React.FC = () => {
         return;
       }
       busyRef.current = true;
+      setTargetPath(targetPath);
       setPhase('cover');
       later(() => {
         applyNavigation(to);
         setPhase('hold');
-      }, 430);
-      later(runReveal, 760);
+      }, 340);
+      later(runReveal, 720);
     },
     [applyNavigation, finishTransition, later, reducedMotion, runReveal]
   );
@@ -204,9 +209,10 @@ const AppRoutes: React.FC = () => {
       setPathname(normalizePath(window.location.pathname));
       if (reducedMotion || busyRef.current) return;
       busyRef.current = true;
+      setTargetPath(normalizePath(window.location.pathname));
       setPhase('cover');
-      later(() => setPhase('hold'), 430);
-      later(runReveal, 760);
+      later(() => setPhase('hold'), 340);
+      later(runReveal, 720);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -309,7 +315,12 @@ const AppRoutes: React.FC = () => {
   return (
     <>
       {page}
-      <PageTransition phase={phase} />
+      <PageTransition
+        phase={phase}
+        nama={mitra?.nama}
+        jenis={mitra?.jenis}
+        pathname={targetPath}
+      />
     </>
   );
 };

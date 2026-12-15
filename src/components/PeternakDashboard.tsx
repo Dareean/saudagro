@@ -22,7 +22,7 @@ import {
   useDashToast,
 } from './DashKit';
 import { labelStatus, langkahPeternak, sapaanTanggal } from '../lib/dashflow';
-import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
+import { BusyLabel, DashboardSkeleton } from './Loading';
 
 interface KomitmenRow {
   id: string;
@@ -622,7 +622,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
       />
 
       {loading ? (
-        <><SkeletonCards label="Memuat data peternak" /><SkeletonTable label="Memuat data peternak…" /></>
+        <DashboardSkeleton label="Menyiapkan komitmen, pesanan, dan harga kandang Anda…" />
       ) : (
         <>
           {activeSection === 'ringkasan' && (

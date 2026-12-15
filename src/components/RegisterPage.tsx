@@ -341,7 +341,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
                   Pendaftaran Mitra Saudagro
                 </h1>
                 <p className="section-desc">
-                  Pilih peran Anda terlebih dahulu, lalu lengkapi data usaha untuk uji coba Tahap 1.
+                  Pilih peran Anda terlebih dahulu, lalu lengkapi data usaha Anda.
                 </p>
 
                 <form onSubmit={handleSubmit} noValidate>

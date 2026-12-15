@@ -198,3 +198,29 @@ test('admin: verifikasi dulu bila sengketa masih jauh, tenang bila antrean koson
   assert.match(kurang.judul, /Stok belum menutup kebutuhan/);
   assert.match(kurang.isi, /Kekurangan 4\.000 kg/);
 });
+
+import { pesanLoading, sapaanWita } from '../src/lib/loading-copy.ts';
+
+test('sapaan loading mengikuti jam WITA', () => {
+  // 01:00 UTC = 09:00 WITA
+  assert.equal(sapaanWita(new Date('2026-12-15T01:00:00Z')), 'Selamat pagi');
+  // 12:00 UTC = 20:00 WITA
+  assert.equal(sapaanWita(new Date('2026-12-15T12:00:00Z')), 'Selamat malam');
+});
+
+test('loading mitra disapa nama dan perannya', () => {
+  const pesan = pesanLoading({
+    nama: 'Poktan Lembah Sigi',
+    jenis: 'kelompok_tani',
+    pathname: '/tani',
+    now: new Date('2026-12-15T01:00:00Z'),
+  });
+  assert.equal(pesan[0], 'Selamat pagi, Poktan Lembah Sigi.');
+  assert.match(pesan[1], /pesanan yang menunggu/);
+});
+
+test('loading pengunjung berisi aturan main, bukan angka karangan', () => {
+  const pesan = pesanLoading({ pathname: '/', now: new Date('2026-12-15T01:00:00Z') });
+  assert.equal(pesan.length, 3);
+  assert.ok(pesan.every((p) => !/Rp\s?\d/.test(p)));
+});

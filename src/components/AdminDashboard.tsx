@@ -22,7 +22,7 @@ import {
   tanggalDanJarak,
   sapaanTanggal,
 } from '../lib/dashflow';
-import { BusyLabel, SkeletonCards, SkeletonTable } from './Loading';
+import { BusyLabel, DashboardSkeleton } from './Loading';
 
 interface MitraRow {
   id: string;
@@ -570,7 +570,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       />
 
       {loading ? (
-        <><SkeletonCards label="Memuat data admin" /><SkeletonTable label="Memuat data admin…" /></>
+        <DashboardSkeleton label="Menyiapkan verifikasi, dana, dan sengketa yang menunggu…" />
       ) : (
         <>
           {activeSection === 'ringkasan' && (
@@ -1381,7 +1381,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div>
               <div className="dash-header-row">
                 <div>
-                  <h1 className="dash-title">Enam Indikator Uji Coba Tahap 1</h1>
+                  <h1 className="dash-title">Enam Indikator Kemitraan</h1>
                   <p className="section-desc">
                     Seluruh angka dihitung langsung dari data transaksi di database tanpa perkiraan.
                   </p>
