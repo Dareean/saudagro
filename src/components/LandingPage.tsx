@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 
 const HargaChart = lazy(() => import('./HargaChart'));
 const PhotoCarousel = lazy(() => import('./PhotoCarousel'));
+const PartnerHonor = lazy(() => import('./PartnerHonor'));
 gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowRight, BadgeCheck, Check, Egg, GraduationCap, HandCoins,
@@ -78,7 +79,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
   }, []);
 
   useEffect(() => {
-    const ids = ['layanan', 'apa-itu', 'cara-kerja', 'harga', 'faq'];
+    const ids = ['layanan', 'apa-itu', 'cara-kerja', 'harga', 'mitra', 'faq'];
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) setActiveSection(e.target.id); }),
       { rootMargin: '-30% 0px -60% 0px' },
@@ -160,6 +161,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
           { id: 'apa-itu', label: 'Apa itu Saudagro' },
           { id: 'cara-kerja', label: 'Cara kerja' },
           { id: 'harga', label: 'Harga transparan' },
+          { id: 'mitra', label: 'Mitra kehormatan' },
           { id: 'faq', label: 'Tanya jawab' },
         ]}
       />
@@ -425,6 +427,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* GALLERY OF HONOR MITRA */}
+        <section id="mitra" className="ag-section ag-honor-section">
+          <div className="container">
+            <p className="ag-eyebrow ag-center"><BadgeCheck size={15} aria-hidden="true" /> Gallery of honor</p>
+            <h2 className="ag-h2 ag-center">Mitra yang menjaga<span>rantai ini tetap hidup.</span></h2>
+            <p className="ag-sub ag-center">Petani dan peternak dari berbagai wilayah yang berjalan bersama Saudagro, dengan harga terbuka dan dana tercatat.</p>
+            <Suspense fallback={null}>
+              <PartnerHonor />
+            </Suspense>
           </div>
         </section>
 
