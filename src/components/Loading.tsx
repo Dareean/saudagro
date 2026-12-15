@@ -1,4 +1,5 @@
 import React from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Indikator loading bernuansa Saudagro: tiga biji jagung yang memantul
@@ -82,39 +83,33 @@ export const SkeletonPrice: React.FC = () => (
  * besar, baris buku kas di sampingnya, lalu daftar pekerjaan.
  */
 export const DashboardSkeleton: React.FC<{ label: string }> = ({ label }) => (
-  <div className="page-skeleton" role="status" aria-label={label}>
-    <span className="skeleton-line w30" aria-hidden="true" />
-    <span className="skeleton-line w45 tall" aria-hidden="true" />
-    <div className="page-skeleton-figures" aria-hidden="true">
-      <div className="skeleton-figure-main">
-        <span className="skeleton-line w55" />
-        <span className="skeleton-line w70 tall" />
-        <span className="skeleton-line w55" />
-        <span className="page-skeleton-btn" />
+  <div className="flex flex-col gap-4" role="status" aria-label={label}>
+    <Skeleton className="h-4 w-40" aria-hidden="true" />
+    <Skeleton className="h-9 w-72 max-w-full" aria-hidden="true" />
+    <div className="grid gap-4 lg:grid-cols-5" aria-hidden="true">
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-6 lg:col-span-2">
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-11 w-2/3" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-10 w-40" />
       </div>
-      <div className="skeleton-ledger">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border bg-card p-6 lg:col-span-3">
         {[0, 1, 2].map((i) => (
-          <div className="skeleton-row" key={i}>
-            <span className="skeleton-line w45" />
-            <span className="skeleton-line w20" />
+          <div className="flex items-center justify-between gap-6" key={i}>
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-6 w-24" />
           </div>
         ))}
       </div>
     </div>
-    <div className="page-skeleton-grid" aria-hidden="true">
-      <div className="skeleton-board">
-        <span className="skeleton-line w70 tall" />
-        <span className="skeleton-line w55" />
-        <span className="page-skeleton-btn" />
+    <div className="grid gap-4 lg:grid-cols-2" aria-hidden="true">
+      <div className="flex flex-col gap-3 rounded-xl border bg-card p-6">
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-10 w-44" />
       </div>
-      <div className="skeleton-board">
-        {[0, 1, 2].map((i) => (
-          <div className="skeleton-row" key={i}>
-            <span className="skeleton-line w30" />
-            <span className="skeleton-line w45" />
-            <span className="skeleton-line w20" />
-          </div>
-        ))}
+      <div className="flex flex-col gap-4 rounded-xl border bg-card p-6">
+        {[0, 1, 2].map((i) => <Skeleton className="h-5 w-full" key={i} />)}
       </div>
     </div>
     <p className="page-skeleton-note">

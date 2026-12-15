@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -850,28 +851,28 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
               ) : (
                 <div className="dash-card">
                   <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Volume</th>
-                          <th>Jadwal</th>
-                          <th>Spesifikasi Mutu</th>
-                          <th>Status</th>
-                          <th>Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="dash-table">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Volume</TableHead>
+                          <TableHead>Jadwal</TableHead>
+                          <TableHead>Spesifikasi Mutu</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Aksi</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {commitments.map((k) => (
-                          <tr key={k.id}>
-                            <td data-label="Volume">
+                          <TableRow key={k.id}>
+                            <TableCell data-label="Volume">
                               <strong>{formatNumber(k.volume_kg)} kg</strong>
-                            </td>
-                            <td data-label="Jadwal">{k.jadwal}</td>
-                            <td data-label="Spesifikasi Mutu">{k.spesifikasi_mutu}</td>
-                            <td data-label="Status">
+                            </TableCell>
+                            <TableCell data-label="Jadwal">{k.jadwal}</TableCell>
+                            <TableCell data-label="Spesifikasi Mutu">{k.spesifikasi_mutu}</TableCell>
+                            <TableCell data-label="Status">
                               <StatusBadge status={k.status} />
-                            </td>
-                            <td data-label="Aksi">
+                            </TableCell>
+                            <TableCell data-label="Aksi">
                               {k.status === 'aktif' && (
                                 <button
                                   type="button"
@@ -903,11 +904,11 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                                   Batalkan
                                 </button>
                               )}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 </div>
               )}

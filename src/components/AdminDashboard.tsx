@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Check, Truck, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -720,34 +721,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <EmptyState judul="Tidak ada mitra yang cocok" isi="Ubah kata pencarian atau saringan status untuk melihat mitra lain." />
                 )}
                 <div className="dash-table-wrap">
-                  <table className="dash-table">
-                    <thead>
-                      <tr>
-                        <th>Nama & Peran</th>
-                        <th>HP & Lokasi</th>
-                        <th>Kapasitas</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="dash-table">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Nama & Peran</TableHead>
+                        <TableHead>HP & Lokasi</TableHead>
+                        <TableHead>Kapasitas</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Aksi</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {mitraTampil.map((m) => (
-                          <tr key={m.id}>
-                            <td data-label="Nama & Peran">
+                          <TableRow key={m.id}>
+                            <TableCell data-label="Nama & Peran">
                               <strong>{m.nama}</strong>
                               <div className="field-hint">
                                 {labelStatus(m.jenis)} • daftar{' '}
                                 {tanggalDanJarak(m.dibuat_pada)}
                               </div>
-                            </td>
-                            <td data-label="HP & Lokasi">
+                            </TableCell>
+                            <TableCell data-label="HP & Lokasi">
                               <div>{m.hp}</div>
                               <div className="field-hint">
                                 Kec. {m.kecamatan}, {m.kabupaten}
                               </div>
-                            </td>
-                            <td data-label="Kapasitas">{m.kapasitas || '-'}</td>
-                            <td data-label="Status">
+                            </TableCell>
+                            <TableCell data-label="Kapasitas">{m.kapasitas || '-'}</TableCell>
+                            <TableCell data-label="Status">
                               <StatusBadge status={m.status_verifikasi} />
                               {m.diverifikasi_pada && (
                                 <div className="field-hint" style={{ marginTop: '4px' }}>
@@ -759,8 +760,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   Alasan: {m.alasan_penolakan}
                                 </div>
                               )}
-                            </td>
-                            <td data-label="Aksi">
+                            </TableCell>
+                            <TableCell data-label="Aksi">
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                 <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                   <button
@@ -883,11 +884,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </form>
                                 )}
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
               )}
@@ -1131,35 +1132,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Jadwal Pengiriman Tercatat
                 </h2>
                 <div className="dash-table-wrap">
-                  <table className="dash-table">
-                    <thead>
-                      <tr>
-                        <th>Pesanan</th>
-                        <th>Peternak & Tani</th>
-                        <th>Kuantitas</th>
-                        <th>Pengiriman</th>
-                        <th>Diputuskan Oleh</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="dash-table">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Pesanan</TableHead>
+                        <TableHead>Peternak & Tani</TableHead>
+                        <TableHead>Kuantitas</TableHead>
+                        <TableHead>Pengiriman</TableHead>
+                        <TableHead>Diputuskan Oleh</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {orders.map((o) => {
                         const ship = o.pengiriman[0];
                         return (
-                          <tr key={o.id}>
-                            <td data-label="Pesanan">
+                          <TableRow key={o.id}>
+                            <TableCell data-label="Pesanan">
                               <strong>{o.kode}</strong>
                               <div className="field-hint">
                                 {labelStatus(o.status)}
                               </div>
-                            </td>
-                            <td data-label="Peternak & Tani">
+                            </TableCell>
+                            <TableCell data-label="Peternak & Tani">
                               <div>{mitraMap.get(o.peternak_id)?.nama || '-'}</div>
                               <div className="field-hint">
                                 dari {mitraMap.get(o.kelompok_tani_id)?.nama || '-'}
                               </div>
-                            </td>
-                            <td data-label="Kuantitas">{formatNumber(o.kuantitas_kg)} kg</td>
-                            <td data-label="Pengiriman">
+                            </TableCell>
+                            <TableCell data-label="Kuantitas">{formatNumber(o.kuantitas_kg)} kg</TableCell>
+                            <TableCell data-label="Pengiriman">
                               {ship ? (
                                 <>
                                   <div>{ship.pengangkut}</div>
@@ -1170,17 +1171,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               ) : (
                                 '-'
                               )}
-                            </td>
-                            <td data-label="Diputuskan Oleh">
+                            </TableCell>
+                            <TableCell data-label="Diputuskan Oleh">
                               {ship?.diputuskan_oleh
                                 ? `${mitraMap.get(ship.diputuskan_oleh)?.nama || 'Admin'} (${formatDate(ship.diputuskan_pada)})`
                                 : '-'}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             </div>
@@ -1267,18 +1268,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   />
                 ) : (
                   <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Pesanan</th>
-                          <th>Rincian Dana</th>
-                          <th>Status Pesanan</th>
-                          <th>Status Dana</th>
-                          <th>Rilis / Tenggat</th>
-                          <th>Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="dash-table">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Pesanan</TableHead>
+                          <TableHead>Rincian Dana</TableHead>
+                          <TableHead>Status Pesanan</TableHead>
+                          <TableHead>Status Dana</TableHead>
+                          <TableHead>Rilis / Tenggat</TableHead>
+                          <TableHead>Aksi</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {orders.map((o) => {
                           const dStatus = o.dana?.status ?? 'BELUM_ADA';
                           const canManualRelease =
@@ -1288,31 +1289,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               ? rilisDanaPada(o.serah_terima.tanggal)
                               : null;
                           return (
-                            <tr key={o.id}>
-                              <td data-label="Pesanan">
+                            <TableRow key={o.id}>
+                              <TableCell data-label="Pesanan">
                                 <strong>{o.kode}</strong>
                                 <div className="field-hint">
                                   {formatDate(o.dibuat_pada)}
                                 </div>
-                              </td>
-                              <td data-label="Rincian Dana">
+                              </TableCell>
+                              <TableCell data-label="Rincian Dana">
                                 <div>Petani: {formatRupiah(o.harga_petani)}</div>
                                 <div className="field-hint">
                                   Margin: {formatRupiah(o.margin)} • Total:{' '}
                                   {formatRupiah(o.harga_total)}
                                 </div>
-                              </td>
-                              <td data-label="Status Pesanan">
+                              </TableCell>
+                              <TableCell data-label="Status Pesanan">
                                 <StatusBadge status={o.status} />
-                              </td>
-                              <td data-label="Status Dana">
+                              </TableCell>
+                              <TableCell data-label="Status Dana">
                                 <StatusBadge
                                   status={
                                     o.status === 'SENGKETA' ? 'SENGKETA' : dStatus
                                   }
                                 />
-                              </td>
-                              <td data-label="Rilis / Tenggat">
+                              </TableCell>
+                              <TableCell data-label="Rilis / Tenggat">
                                 {o.status === 'SENGKETA'
                                   ? 'Menunggu putusan Ketua'
                                   : rilis
@@ -1322,8 +1323,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   : dStatus === 'DIKEMBALIKAN'
                                   ? 'Dikembalikan ke peternak'
                                   : 'Setelah serah terima'}
-                              </td>
-                              <td data-label="Aksi">
+                              </TableCell>
+                              <TableCell data-label="Aksi">
                                 {canManualRelease ? (
                                   <button
                                     type="button"
@@ -1373,12 +1374,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 ) : (
                                   '-'
                                 )}
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </section>
@@ -1398,84 +1399,84 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <div className="dash-card">
                 <div className="dash-table-wrap">
-                  <table className="dash-table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Indikator</th>
-                        <th>Nilai Saat Ini</th>
-                        <th>Pembanding / Catatan Data</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td data-label="#">1</td>
-                        <td data-label="Indikator"><strong>Harga efektif pakan/kg vs baseline</strong></td>
-                        <td data-label="Nilai Saat Ini">
+                  <Table className="dash-table">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>#</TableHead>
+                        <TableHead>Indikator</TableHead>
+                        <TableHead>Nilai Saat Ini</TableHead>
+                        <TableHead>Pembanding / Catatan Data</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell data-label="#">1</TableCell>
+                        <TableCell data-label="Indikator"><strong>Harga efektif pakan/kg vs baseline</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">
                           {effectiveFeedPrice !== null
                             ? `${formatRupiah(effectiveFeedPrice)} / kg`
                             : 'Belum ada pesanan'}
-                        </td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           Baseline referensi:{' '}
                           {baselineTotalPrice !== null
                             ? `${formatRupiah(baselineTotalPrice)} / kg`
                             : 'Belum ditetapkan'}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="#">2</td>
-                        <td data-label="Indikator"><strong>Fill rate komitmen & ketepatan 7 hari</strong></td>
-                        <td data-label="Nilai Saat Ini">
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell data-label="#">2</TableCell>
+                        <TableCell data-label="Indikator"><strong>Fill rate komitmen & ketepatan 7 hari</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">
                           Fill rate: {fillRatePct !== null ? `${fillRatePct}%` : '-'}
-                        </td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           Ketepatan ≤ 7 hari:{' '}
                           {onTimePct !== null
                             ? `${onTimePct}% (${onTimeCount}/${deliveredWithSt.length} serah terima)`
                             : 'Belum ada serah terima'}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="#">3</td>
-                        <td data-label="Indikator"><strong>Proporsi repeat order</strong></td>
-                        <td data-label="Nilai Saat Ini">
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell data-label="#">3</TableCell>
+                        <TableCell data-label="Indikator"><strong>Proporsi repeat order</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">
                           {repeatOrderPct !== null ? `${repeatOrderPct}%` : '-'}
-                        </td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           {repeatBuyers} dari {uniqueBuyers} peternak memesan lebih dari 1 kali
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="#">4</td>
-                        <td data-label="Indikator"><strong>Proporsi transaksi di luar pencatatan</strong></td>
-                        <td data-label="Nilai Saat Ini">
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell data-label="#">4</TableCell>
+                        <TableCell data-label="Indikator"><strong>Proporsi transaksi di luar pencatatan</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">
                           {unrecordedPct !== null ? `${unrecordedPct}%` : '-'}
-                        </td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           {unrecordedDeliveries} dari {nonCancelledOrders.length} pesanan selesai tanpa bukti kirim/terima
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="#">5</td>
-                        <td data-label="Indikator"><strong>Waktu siklus pesanan hingga dana rilis</strong></td>
-                        <td data-label="Nilai Saat Ini">
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell data-label="#">5</TableCell>
+                        <TableCell data-label="Indikator"><strong>Waktu siklus pesanan hingga dana rilis</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">
                           {avgCycleDays !== null ? `${avgCycleDays} hari` : '-'}
-                        </td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           Dihitung dari {releasedOrders.length} pesanan yang dananya telah dilepas
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="#">6</td>
-                        <td data-label="Indikator"><strong>Jumlah & jenis sengketa</strong></td>
-                        <td data-label="Nilai Saat Ini">{disputes.length} sengketa</td>
-                        <td data-label="Pembanding / Catatan Data">
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell data-label="#">6</TableCell>
+                        <TableCell data-label="Indikator"><strong>Jumlah & jenis sengketa</strong></TableCell>
+                        <TableCell data-label="Nilai Saat Ini">{disputes.length} sengketa</TableCell>
+                        <TableCell data-label="Pembanding / Catatan Data">
                           Mutu: {disputeByType.mutu} • Jumlah: {disputeByType.jumlah} • Keterlambatan: {disputeByType.keterlambatan}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
             </div>

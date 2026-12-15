@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Droplets, Edit3, Plus, Truck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -812,45 +813,45 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                     <EmptyState judul="Tidak ada lot yang cocok" isi="Ubah kata pencarian atau saringan status untuk melihat lot lain." />
                   )}
                   <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Kode & Asal</th>
-                          <th>Panen & KA</th>
-                          <th>Stok</th>
-                          <th>Gudang & Jadwal</th>
-                          <th>Status</th>
-                          <th>Aksi</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="dash-table">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Kode & Asal</TableHead>
+                          <TableHead>Panen & KA</TableHead>
+                          <TableHead>Stok</TableHead>
+                          <TableHead>Gudang & Jadwal</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Aksi</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {lotTampil.map((lot) => (
-                          <tr key={lot.id}>
-                            <td data-label="Kode & Asal">
+                          <TableRow key={lot.id}>
+                            <TableCell data-label="Kode & Asal">
                               <strong>{lot.kode}</strong>
                               <div className="field-hint">{lot.asal}</div>
-                            </td>
-                            <td data-label="Panen & KA">
+                            </TableCell>
+                            <TableCell data-label="Panen & KA">
                               <div>{formatDate(lot.tanggal_panen)}</div>
                               <div className="field-hint" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                 <Droplets size={13} aria-hidden="true" />
                                 KA {lot.kadar_air}%
                               </div>
-                            </td>
-                            <td data-label="Stok">
+                            </TableCell>
+                            <TableCell data-label="Stok">
                               <strong>{formatNumber(lot.sisa_kg)} kg</strong>
                               <div className="field-hint">
                                 dari {formatNumber(lot.kuantitas_kg)} kg
                               </div>
-                            </td>
-                            <td data-label="Gudang & Jadwal">
+                            </TableCell>
+                            <TableCell data-label="Gudang & Jadwal">
                               <div>{lot.lokasi_gudang}</div>
                               <div className="field-hint">{lot.jadwal_tersedia}</div>
-                            </td>
-                            <td data-label="Status">
+                            </TableCell>
+                            <TableCell data-label="Status">
                               <StatusBadge status={lot.status} />
-                            </td>
-                            <td data-label="Aksi">
+                            </TableCell>
+                            <TableCell data-label="Aksi">
                               <button
                                 type="button"
                                 className="dash-outline-btn"
@@ -859,11 +860,11 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                                 <Edit3 size={14} aria-hidden="true" />
                                 Edit
                               </button>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 </div>
               )}
@@ -1194,18 +1195,18 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                   />
                 ) : (
                   <div className="dash-table-wrap">
-                    <table className="dash-table">
-                      <thead>
-                        <tr>
-                          <th>Kode Pesanan</th>
-                          <th>Harga Petani</th>
-                          <th>Margin (maks 5%)</th>
-                          <th>Harga Total</th>
-                          <th>Status Dana</th>
-                          <th>Perkiraan Rilis</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="dash-table">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Kode Pesanan</TableHead>
+                          <TableHead>Harga Petani</TableHead>
+                          <TableHead>Margin (maks 5%)</TableHead>
+                          <TableHead>Harga Total</TableHead>
+                          <TableHead>Status Dana</TableHead>
+                          <TableHead>Perkiraan Rilis</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {orders.map((order) => {
                           const rilis =
                             order.dana?.status === 'DITAHAN' &&
@@ -1213,24 +1214,24 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                               ? rilisDanaPada(order.serah_terima.tanggal)
                               : null;
                           return (
-                            <tr key={order.id}>
-                              <td data-label="Kode Pesanan">
+                            <TableRow key={order.id}>
+                              <TableCell data-label="Kode Pesanan">
                                 <strong>{order.kode}</strong>
                                 <div className="field-hint">
                                   {formatNumber(order.kuantitas_kg)} kg
                                 </div>
-                              </td>
-                              <td data-label="Harga Petani">{formatRupiah(order.harga_petani)}</td>
-                              <td data-label="Margin (maks 5%)">{formatRupiah(order.margin)}</td>
-                              <td data-label="Harga Total">
+                              </TableCell>
+                              <TableCell data-label="Harga Petani">{formatRupiah(order.harga_petani)}</TableCell>
+                              <TableCell data-label="Margin (maks 5%)">{formatRupiah(order.margin)}</TableCell>
+                              <TableCell data-label="Harga Total">
                                 <strong>{formatRupiah(order.harga_total)}</strong>
-                              </td>
-                              <td data-label="Status Dana">
+                              </TableCell>
+                              <TableCell data-label="Status Dana">
                                 <StatusBadge
                                   status={order.dana?.status ?? order.status}
                                 />
-                              </td>
-                              <td data-label="Perkiraan Rilis">
+                              </TableCell>
+                              <TableCell data-label="Perkiraan Rilis">
                                 {order.status === 'SENGKETA'
                                   ? 'Menunggu putusan sengketa'
                                   : rilis
@@ -1238,12 +1239,12 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                                   : order.dana?.status === 'DILEPAS'
                                   ? 'Sudah rilis'
                                   : 'Setelah serah terima'}
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           );
                         })}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </section>

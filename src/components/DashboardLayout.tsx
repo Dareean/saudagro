@@ -1,34 +1,17 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  BarChart3,
-  Boxes,
-  CalendarCheck,
-  ClipboardList,
-  Home,
-  Bell,
-  LayoutDashboard,
-  LogOut,
-  Package,
-  Scale,
-  Search,
-  ShieldCheck,
-  ShoppingBasket,
-  Tag,
-  Truck,
-  UserCheck,
-  Wallet,
-  type LucideIcon,
+  BarChart3, Bell, Boxes, CalendarCheck, ClipboardList, Home, LayoutDashboard,
+  LogOut, Package, Scale, Search, ShoppingBasket, Tag, Truck, UserCheck,
+  Wallet, type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export interface DashboardNavItem {
   path: string;
   label: string;
-  /** Jumlah antrean menunggu di menu ini, tampil sebagai lencana. */
   badge?: number;
 }
 
-/** Satu daftar menu per peran, dipakai semua halaman dashboard. */
 export const ADMIN_NAV: DashboardNavItem[] = [
   { path: '/admin', label: 'Ringkasan' },
   { path: '/admin/konsolidasi', label: 'Papan Konsolidasi' },
@@ -65,7 +48,6 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-/** Ikon menu ditentukan dari tujuan, supaya menu tiap peran konsisten. */
 function iconFor(path: string): LucideIcon {
   if (path.includes('konsolidasi')) return Boxes;
   if (path.includes('verifikasi')) return UserCheck;
@@ -82,232 +64,154 @@ function iconFor(path: string): LucideIcon {
 }
 
 function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
 }
 
-export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
-  currentPath,
-  navItems,
-  roleLabel,
-  onNavigate,
-  children,
-}) => {
+/**
+ * Kerangka dashboard mengikuti referensi user: sidebar hijau tua lengkung
+ * besar, menu aktif pil putih yang menyambung keluar ke area konten putih,
+ * ikon lonceng, pencarian, dan avatar di kanan atas konten.
+ */
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, navItems, roleLabel, onNavigate, children }) => {
   const { mitra, signOut } = useAuth();
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
-
-  const activeItem =
-    navItems.find((i) => i.path === currentPath) ?? navItems[0];
-  const today = useMemo(
-    () =>
-      new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'Asia/Makassar',
-      }).format(new Date()),
-    []
-  );
+  const totalAntrean = navItems.reduce((a, i) => a + (i.badge ?? 0), 0);
+  const today = useMemo(() => new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Makassar',
+  }).format(new Date()), []);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return navItems;
-    return navItems.filter((i) => i.label.toLowerCase().includes(q));
+    return q ? navItems.filter((i) => i.label.toLowerCase().includes(q)) : navItems;
   }, [query, navItems]);
-
-  const go = (to: string) => {
-    setQuery('');
-    setSearchOpen(false);
-    onNavigate(to);
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    onNavigate('/masuk');
-  };
-
-  const navLink = (item: DashboardNavItem, bottom = false) => {
-    const Icon = iconFor(item.path);
-    const isActive = currentPath === item.path;
-    return (
-      <a
-        key={`${bottom ? 'b' : 's'}-${item.path}`}
-        href={item.path}
-        aria-current={isActive ? 'page' : undefined}
-        className={`${bottom ? 'dash-bottom-link' : 'dash-side-link'}${isActive ? ' active' : ''}`}
-        onClick={(e) => {
-          e.preventDefault();
-          go(item.path);
-        }}
-      >
-        <Icon size={bottom ? 20 : 18} aria-hidden="true" />
-        <span>{item.label}</span>
-        {!!item.badge && item.badge > 0 && (
-          <span className="dash-nav-badge" aria-label={`${item.badge} menunggu`}>{item.badge}</span>
-        )}
-      </a>
-    );
-  };
+  const go = (to: string) => { setQuery(''); setSearchOpen(false); setBellOpen(false); onNavigate(to); };
+  const handleSignOut = async () => { await signOut(); onNavigate('/masuk'); };
 
   return (
-    <div className="dash-app">
-      <aside className="dash-sidebar" aria-label="Navigasi dashboard">
-        <a
-          href="/"
-          className="dash-side-brand"
-          onClick={(e) => {
-            e.preventDefault();
-            go('/');
-          }}
-        >
+    <div className="dash-app ref-dash">
+      <aside className="ref-side" aria-label="Navigasi dashboard">
+        <button type="button" className="ref-brand" onClick={() => go('/')} aria-label="Saudagro, ke beranda">
           <img src="/logo/02-secondary-horizontal.png" alt="Saudagro" />
-        </a>
-        <p className="dash-side-role">{roleLabel}</p>
-        <nav className="dash-side-nav">{navItems.map((i) => navLink(i))}</nav>
-        <div className="dash-side-foot">
-          <a
-            href="/"
-            className="dash-side-link"
-            onClick={(e) => {
-              e.preventDefault();
-              go('/');
-            }}
-          >
-            <Home size={18} aria-hidden="true" />
-            <span>Ke beranda</span>
-          </a>
+        </button>
+        <p className="ref-role">{roleLabel}</p>
+        <nav className="ref-nav">
+          {navItems.map((item) => {
+            const Icon = iconFor(item.path);
+            const isActive = currentPath === item.path;
+            return (
+              <button key={item.path} type="button"
+                className={`ref-nav-link${isActive ? ' active' : ''}`}
+                onClick={() => go(item.path)}
+                aria-current={isActive ? 'page' : undefined}>
+                <Icon size={19} aria-hidden="true" />
+                <span>{item.label}</span>
+                {!!item.badge && item.badge > 0 && (
+                  <em aria-label={`${item.badge} menunggu`}>{item.badge}</em>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="ref-side-foot">
+          <button type="button" className="ref-nav-link ref-foot-link" onClick={() => go('/')}>
+            <Home size={19} aria-hidden="true" /><span>Ke beranda</span>
+          </button>
           {mitra && (
-            <div className="dash-side-user">
-              <span className="dash-avatar" aria-hidden="true">
-                {initials(mitra.nama)}
-              </span>
-              <span className="dash-side-user-text">
+            <div className="ref-user">
+              <span className="ref-avatar" aria-hidden="true">{initials(mitra.nama)}</span>
+              <span className="ref-user-text">
                 <strong>{mitra.nama}</strong>
                 <small>{roleLabel}</small>
               </span>
             </div>
           )}
-          <button type="button" className="dash-side-signout" onClick={handleSignOut}>
-            <LogOut size={17} aria-hidden="true" />
-            Keluar
+          <button type="button" className="ref-signout ref-signout-desktop" onClick={handleSignOut}>
+            <LogOut size={18} aria-hidden="true" /> Keluar
           </button>
         </div>
       </aside>
 
-      <div className="dash-content">
-        <header className="dash-topbar">
-          <div className="dash-topbar-title">
-            <strong>{activeItem?.label ?? 'Dashboard'}</strong>
-            <span>{today} WITA</span>
-          </div>
-
-          <div className="dash-search">
-            <Search size={17} aria-hidden="true" />
-            <input
-              ref={searchRef}
-              type="search"
-              value={query}
-              placeholder="Cari menu…"
-              aria-label="Cari menu dashboard"
-              onFocus={() => setSearchOpen(true)}
-              onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSearchOpen(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && results[0]) go(results[0].path);
-                if (e.key === 'Escape') {
-                  setQuery('');
-                  setSearchOpen(false);
-                  searchRef.current?.blur();
-                }
-              }}
-            />
-            {searchOpen && (
-              <div className="dash-search-results" role="listbox" aria-label="Hasil pencarian menu">
-                {results.length === 0 ? (
-                  <p>Tidak ada menu yang cocok. Coba kata lain.</p>
-                ) : (
-                  results.map((item) => {
+      <div className="ref-content">
+        <header className="ref-topbar">
+          <p className="ref-date">{today} WITA</p>
+          <div className="ref-tools">
+            <div className="ref-bell-wrap">
+              <button type="button" className="ref-tool-btn" aria-label={`Notifikasi antrean, ${totalAntrean} menunggu`}
+                aria-expanded={bellOpen} onClick={() => setBellOpen((v) => !v)}>
+                <Bell size={19} aria-hidden="true" />
+                {totalAntrean > 0 && <em>{totalAntrean}</em>}
+              </button>
+              {bellOpen && (
+                <div className="ref-pop" role="menu" aria-label="Antrean menunggu">
+                  <strong>Antrean menunggu</strong>
+                  {navItems.filter((i) => (i.badge ?? 0) > 0).length === 0 ? (
+                    <p>Tidak ada antrean. Semua beres.</p>
+                  ) : navItems.filter((i) => (i.badge ?? 0) > 0).map((i) => (
+                    <button key={i.path} type="button" onClick={() => go(i.path)}>
+                      <span>{i.label}</span><em>{i.badge}</em>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="ref-search">
+              <Search size={17} aria-hidden="true" />
+              <input ref={searchRef} type="search" value={query} placeholder="Cari menu"
+                aria-label="Cari menu dashboard"
+                onFocus={() => setSearchOpen(true)}
+                onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
+                onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && results[0]) go(results[0].path);
+                  if (e.key === 'Escape') { setQuery(''); setSearchOpen(false); searchRef.current?.blur(); }
+                }} />
+              {searchOpen && (
+                <div className="ref-pop ref-search-pop" role="listbox" aria-label="Hasil pencarian menu">
+                  {results.length === 0 ? (
+                    <p>Tidak ada menu yang cocok. Coba kata lain.</p>
+                  ) : results.map((item) => {
                     const Icon = iconFor(item.path);
                     return (
                       <button key={item.path} type="button" onClick={() => go(item.path)}>
-                        <Icon size={16} aria-hidden="true" />
-                        {item.label}
+                        <Icon size={16} aria-hidden="true" /><span>{item.label}</span>
                       </button>
                     );
-                  })
-                )}
-              </div>
-            )}
-          </div>
-
-
-          <div className="dash-bell">
-            <button
-              type="button"
-              className="dash-bell-btn"
-              aria-label={`Notifikasi antrean, ${navItems.reduce((a, i) => a + (i.badge ?? 0), 0)} menunggu`}
-              aria-expanded={bellOpen}
-              onClick={() => setBellOpen((v) => !v)}
-            >
-              <Bell size={19} aria-hidden="true" />
-              {navItems.some((i) => (i.badge ?? 0) > 0) && (
-                <span className="dash-bell-count">
-                  {navItems.reduce((a, i) => a + (i.badge ?? 0), 0)}
-                </span>
+                  })}
+                </div>
               )}
-            </button>
-            {bellOpen && (
-              <div className="dash-bell-panel" role="menu" aria-label="Antrean menunggu">
-                <strong>Antrean menunggu</strong>
-                {navItems.filter((i) => (i.badge ?? 0) > 0).length === 0 ? (
-                  <p>Tidak ada antrean. Semua beres.</p>
-                ) : (
-                  navItems
-                    .filter((i) => (i.badge ?? 0) > 0)
-                    .map((i) => (
-                      <button key={i.path} type="button" onClick={() => { setBellOpen(false); go(i.path); }}>
-                        <span>{i.label}</span>
-                        <span className="dash-nav-badge">{i.badge}</span>
-                      </button>
-                    ))
-                )}
-              </div>
-            )}
-          </div>
-          <div className="dash-topbar-user">
-            <span className="dash-topbar-role">
-              <ShieldCheck size={15} aria-hidden="true" />
-              {roleLabel}
-            </span>
+            </div>
             {mitra && (
-              <span className="dash-avatar" aria-hidden="true" title={mitra.nama}>
+              <span className="ref-avatar ref-avatar-top" title={mitra.nama} aria-label={mitra.nama}>
                 {initials(mitra.nama)}
               </span>
             )}
-            <button type="button" className="dash-topbar-signout" aria-label="Keluar" onClick={handleSignOut}>
-              <LogOut size={16} aria-hidden="true" />
-              <span>Keluar</span>
+            <button type="button" className="ref-signout ref-signout-mobile" onClick={handleSignOut} aria-label="Keluar">
+              <LogOut size={18} aria-hidden="true" />
             </button>
           </div>
         </header>
-
-        <main className="dash-main">
+        <main className="dash-main ref-main">
           <div className="dash-container">{children}</div>
         </main>
       </div>
 
-      <nav className="dash-bottomnav" aria-label="Navigasi dashboard">
-        {navItems.map((i) => navLink(i, true))}
+      <nav className="ref-bottomnav" aria-label="Navigasi dashboard">
+        {navItems.map((item) => {
+          const Icon = iconFor(item.path);
+          const isActive = currentPath === item.path;
+          return (
+            <button key={item.path} type="button"
+              className={`ref-bottom-link${isActive ? ' active' : ''}`}
+              onClick={() => go(item.path)}
+              aria-current={isActive ? 'page' : undefined}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{item.label.replace('Papan ', '').replace('Harga ', '')}</span>
+              {!!item.badge && item.badge > 0 && <em>{item.badge}</em>}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

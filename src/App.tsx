@@ -130,13 +130,15 @@ const AppRoutes: React.FC = () => {
 
   const runReveal = useCallback(() => {
     setPhase('reveal');
-    later(finishTransition, 470);
+    later(finishTransition, 120);
   }, [finishTransition, later]);
 
-  // Masuk pertama: blok piksel membuka halaman, sekali saja.
+  // Muat pertama saja: rantai tampil sangat singkat, tidak menahan konten.
+  // Standar web modern: halaman siap langsung tampil, tanpa animasi
+  // layar penuh di reload berikutnya maupun navigasi biasa.
   useEffect(() => {
     if (reducedMotion) return;
-    const t = window.setTimeout(runReveal, 680);
+    const t = window.setTimeout(runReveal, 120);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -174,27 +176,10 @@ const AppRoutes: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      if (busyRef.current) {
-        queuedRef.current = to;
-        return;
-      }
-      if (reducedMotion) {
-        setPhase('fade');
-        later(() => {
-          applyNavigation(to);
-          later(finishTransition, 160);
-        }, 160);
-        busyRef.current = true;
-        return;
-      }
-      busyRef.current = true;
+      // Navigasi biasa langsung tampil. Kerangka halaman hanya muncul
+      // bila data halaman tujuan benar-benar sedang dimuat.
       setTargetPath(targetPath);
-      setPhase('cover');
-      later(() => {
-        applyNavigation(to);
-        setPhase('hold');
-      }, 340);
-      later(runReveal, 720);
+      applyNavigation(to);
     },
     [applyNavigation, finishTransition, later, reducedMotion, runReveal]
   );
@@ -206,12 +191,7 @@ const AppRoutes: React.FC = () => {
   useEffect(() => {
     const handlePopState = () => {
       setPathname(normalizePath(window.location.pathname));
-      if (reducedMotion || busyRef.current) return;
-      busyRef.current = true;
       setTargetPath(normalizePath(window.location.pathname));
-      setPhase('cover');
-      later(() => setPhase('hold'), 340);
-      later(runReveal, 720);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);

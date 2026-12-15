@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { IS_DEMO } from '../lib/supabase';
 const HargaChart = lazy(() => import('./HargaChart'));
 import { Plus } from 'lucide-react';
@@ -381,20 +382,20 @@ export const HargaPage: React.FC<HargaPageProps> = ({
               />
             ) : (
               <div className="dash-table-wrap">
-                <table className="dash-table">
-                  <thead>
-                    <tr>
-                      <th>Berlaku Dari</th>
-                      <th>Harga Petani</th>
-                      <th>Ditetapkan Oleh</th>
-                      <th>Disetujui Oleh</th>
-                      <th>Waktu Catat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table className="dash-table">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Berlaku Dari</TableHead>
+                      <TableHead>Harga Petani</TableHead>
+                      <TableHead>Ditetapkan Oleh</TableHead>
+                      <TableHead>Disetujui Oleh</TableHead>
+                      <TableHead>Waktu Catat</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {history.map((row, idx) => (
-                      <tr key={row.id}>
-                        <td data-label="Berlaku Dari">
+                      <TableRow key={row.id}>
+                        <TableCell data-label="Berlaku Dari">
                           <strong>{formatDate(row.berlaku_dari)}</strong>
                           {idx === 0 && (
                             <span
@@ -404,17 +405,17 @@ export const HargaPage: React.FC<HargaPageProps> = ({
                               Berlaku
                             </span>
                           )}
-                        </td>
-                        <td data-label="Harga Petani">
+                        </TableCell>
+                        <TableCell data-label="Harga Petani">
                           <strong>{formatRupiah(row.harga_per_kg)} / kg</strong>
-                        </td>
-                        <td data-label="Ditetapkan Oleh">{row.ditetapkan_nama}</td>
-                        <td data-label="Disetujui Oleh">{row.disetujui_nama}</td>
-                        <td data-label="Waktu Catat">{formatDate(row.dibuat_pada)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell data-label="Ditetapkan Oleh">{row.ditetapkan_nama}</TableCell>
+                        <TableCell data-label="Disetujui Oleh">{row.disetujui_nama}</TableCell>
+                        <TableCell data-label="Waktu Catat">{formatDate(row.dibuat_pada)}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
           </section>
