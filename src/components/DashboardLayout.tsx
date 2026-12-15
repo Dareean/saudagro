@@ -4,6 +4,7 @@ import {
   LogOut, Package, Scale, Search, ShoppingBasket, Tag, Truck, UserCheck,
   Wallet, type LucideIcon,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 
 export interface DashboardNavItem {
@@ -74,6 +75,10 @@ function initials(name: string): string {
  */
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, navItems, roleLabel, onNavigate, children }) => {
   const { mitra, signOut } = useAuth();
+  const reduceMotion = useReducedMotion();
+  const pillTransition = reduceMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 320, damping: 30, mass: 0.8 };
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -105,8 +110,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
                 className={`ref-nav-link${isActive ? ' active' : ''}`}
                 onClick={() => go(item.path)}
                 aria-current={isActive ? 'page' : undefined}>
+                {isActive && (
+                  <motion.span
+                    className="ref-nav-pill"
+                    layoutId="saudagro-sidebar-active-pill"
+                    transition={pillTransition}
+                    aria-hidden="true"
+                  >
+                    <span className="ref-nav-curve ref-nav-curve-top" />
+                    <span className="ref-nav-curve ref-nav-curve-bottom" />
+                  </motion.span>
+                )}
                 <Icon size={19} aria-hidden="true" />
-                <span>{item.label}</span>
+                <span className="ref-nav-label">{item.label}</span>
                 {!!item.badge && item.badge > 0 && (
                   <em aria-label={`${item.badge} menunggu`}>{item.badge}</em>
                 )}
@@ -193,7 +209,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
           </div>
         </header>
         <main className="dash-main ref-main">
-          <div className="dash-container">{children}</div>
+          <motion.div
+            key={currentPath}
+            className="dash-container"
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 
@@ -206,6 +230,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ currentPath, n
               className={`ref-bottom-link${isActive ? ' active' : ''}`}
               onClick={() => go(item.path)}
               aria-current={isActive ? 'page' : undefined}>
+              {isActive && (
+                <motion.span
+                  className="ref-bottom-pill"
+                  layoutId="saudagro-bottomnav-active-pill"
+                  transition={pillTransition}
+                  aria-hidden="true"
+                />
+              )}
               <Icon size={20} aria-hidden="true" />
               <span>{item.label.replace('Papan ', '').replace('Harga ', '')}</span>
               {!!item.badge && item.badge > 0 && <em>{item.badge}</em>}

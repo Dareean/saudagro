@@ -896,7 +896,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {activeSection === 'konsolidasi' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
               <div className="dash-header-row" style={{ marginBottom: 0 }}>
                 <div>
                   <h1 className="dash-title">Papan Konsolidasi Pasokan</h1>
@@ -1188,7 +1188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {activeSection === 'dana' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
               <div className="dash-header-row" style={{ marginBottom: 0 }}>
                 <div>
                   <h1 className="dash-title">Monitor dana</h1>

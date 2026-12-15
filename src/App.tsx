@@ -18,6 +18,7 @@ import { TentangPage } from './components/TentangPage';
 import { LegalPage } from './components/LegalPage';
 import { DashboardSkeleton } from './components/Loading';
 import { PageTransition, TransitionPhase } from './components/PageTransition';
+import { LayoutGroup } from 'motion/react';
 
 function normalizePath(path: string): string {
   const clean = path.replace(/\/+$/, '') || '/';
@@ -292,7 +293,7 @@ const AppRoutes: React.FC = () => {
   })();
 
   return (
-    <>
+    <LayoutGroup id="saudagro-dashboard-navigation">
       {page}
       <PageTransition
         phase={phase}
@@ -300,7 +301,7 @@ const AppRoutes: React.FC = () => {
         jenis={mitra?.jenis}
         pathname={targetPath}
       />
-    </>
+    </LayoutGroup>
   );
 };
 

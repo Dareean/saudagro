@@ -890,7 +890,7 @@ export const TaniDashboard: React.FC<TaniDashboardProps> = ({
                   onAksi={() => onNavigate('/tani/lot')}
                 />
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
                   {orders.map((order) => (
                     <article key={order.id} className="dash-card">
                       <div className="dash-header-row" style={{ marginBottom: '12px' }}>

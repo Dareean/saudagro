@@ -171,7 +171,7 @@ export const HargaPage: React.FC<HargaPageProps> = ({
       {loading ? (
         <DashboardSkeleton label="Menyiapkan harga acuan minggu ini…" />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
           <div className="dash-header-row" style={{ marginBottom: 0 }}>
             <div>
               <h1 className="dash-title">

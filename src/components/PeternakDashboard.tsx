@@ -1270,7 +1270,7 @@ export const PeternakDashboard: React.FC<PeternakDashboardProps> = ({
                   onAksi={() => onNavigate('/peternak')}
                 />
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
                   <section className="dash-card">
                     <div className="dash-header-row" style={{ marginBottom: '12px' }}>
                       <div>
